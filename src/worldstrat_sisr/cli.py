@@ -5,7 +5,9 @@ import os
 import re
 from pathlib import Path
 
-DEFAULT_ROOT = Path("/work2/data/worldstrat-sisr")
+DEFAULT_ROOT = Path(
+    os.environ.get("WORLDSTRAT_ROOT", "/work2/data/worldstrat-sisr")
+).expanduser()
 
 
 def run_root(root, run):
@@ -162,7 +164,13 @@ def main(argv=None):
         if args.run:
             import shutil
 
-            for name in ("index.html", "style.css", "site.js", "mark.svg"):
+            for name in (
+                "index.html",
+                "style.css",
+                "site.js",
+                "mark.svg",
+                "worldstrat.bib",
+            ):
                 shutil.copyfile(Path("docs") / name, output / name)
         print(f"Generated {len(data['scenes'])} comparisons in {output}")
 

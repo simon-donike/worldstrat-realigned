@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f0">
   <title>WorldStrat SISR · Satellite image pairs</title>
-  <meta name="description" content="Explore aligned Sentinel-2 and SPOT pairs for single-image super-resolution. Compare inputs, registration and radiometric corrections across six landscapes.">
+  <meta name="description" content="See how the WorldStrat SISR toolkit aligns Sentinel-2 and SPOT imagery. Compare six scenes, inspect quality checks and build the pairs locally.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="preload" href="images/00-after.webp" as="image">
@@ -15,8 +15,8 @@
 <body id="top">
 <header><div class="wrap bar">
   <a class="brand" href="#top"><img src="mark.svg" width="36" height="36" alt=""> WorldStrat <span>/ SISR</span></a>
-  <nav aria-label="Sections"><a href="#compare">Explorer</a><a href="#results">Results</a><a href="#method">Method</a></nav>
-  <a class="external" href="https://zenodo.org/records/15382551">Source data <span>↗</span></a>
+  <nav aria-label="Sections"><a href="#compare">Explorer</a><a href="#results">Results</a><a href="#method">Method</a><a href="#sources">Sources</a></nav>
+  <a class="external" href="https://github.com/simon-donike/worldstrat-sisr">View code <span>↗</span></a>
 </div></header>
 <main>
 <section class="wrap hero" aria-labelledby="name">
@@ -24,7 +24,7 @@
     <p class="eyebrow"><i></i> Single-image super-resolution</p>
     <h1 id="name">WorldStrat <em>SISR</em></h1>
   </div>
-  <p class="intro">One Sentinel-2 observation for each SPOT scene. Explore how the same landscape looks at 10&nbsp;m and 1.5&nbsp;m, then inspect the alignment.</p>
+  <p class="intro">One Sentinel-2 observation for each SPOT scene. Explore six examples from <a href="https://worldstrat.github.io/">WorldStrat</a> at 10&nbsp;m and 1.5&nbsp;m, then inspect the alignment.</p>
 </section>
 <section class="wrap explorer" id="compare" aria-label="Scene explorer">
   <div class="toolbar">
@@ -73,8 +73,10 @@
   </ol>
 </section>
 </main>
-<footer><div class="wrap">
-  <div class="links"><a href="https://worldstrat.github.io/">WorldStrat ↗</a><a href="https://doi.org/10.1109/LGRS.2026.3703947">SEN2NEON ↗</a><a href="https://doi.org/10.1038/s41597-024-04214-y">SEN2NAIP ↗</a><a href="https://doi.org/10.3390/data7070096">SEN2VENµS ↗</a><a href="#top">Back to top ↑</a></div>
-  <p>Adapted from <a href="https://doi.org/10.5281/zenodo.15382551">WorldStrat v1.1</a> by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis. SPOT imagery © Airbus DS 2013–2021, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Contains modified Copernicus Sentinel data. Sentinel-2 and metadata are distributed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. These previews include cropping, display stretches, registration and radiometric adjustments.</p>
+<footer id="sources"><div class="wrap">
+  <div class="links"><a href="https://worldstrat.github.io/">Original project ↗</a><a href="https://doi.org/10.5281/zenodo.15382551">WorldStrat v1.1 data ↗</a><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/a6fe99561d9eb9c90b322afe664587fd-Abstract-Datasets_and_Benchmarks.html">NeurIPS paper ↗</a><a href="worldstrat.bib" download>Download BibTeX ↓</a><a href="https://github.com/simon-donike/worldstrat-sisr">Processing code ↗</a><a href="#top">Back to top ↑</a></div>
+  <p>Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis created <a href="https://github.com/worldstrat/worldstrat">WorldStrat</a>. This independent toolkit builds pairs locally from their June 2025 release. The site hosts only previews and summary measurements.</p>
+  <p>SPOT imagery includes material © Airbus DS 2013–2021. Its derivatives are for non-commercial use under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Contains modified Copernicus Sentinel data <span id="sentinel-years">2017–2022</span>, processed by Sentinel Hub. WorldStrat distributes Sentinel-2 imagery and labels under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Previews include cropping, resampling, registration, radiometric adjustments, display stretches, contours and WebP compression. <a href="https://zenodo.org/records/15382551/files/LICENSE.txt">Source license</a>.</p>
+  <p>Methods draw on <a href="https://doi.org/10.1109/LGRS.2026.3703947">SEN2NEON</a>, <a href="https://doi.org/10.1038/s41597-024-04214-y">SEN2NAIP</a> and <a href="https://doi.org/10.3390/data7070096">SEN2VENµS</a>. We use <a href="https://doi.org/10.1038/s41597-022-01878-2">CloudSEN12</a> for cloud and shadow masking when the scene classification layer is missing.</p>
 </div></footer>
 </body></html>

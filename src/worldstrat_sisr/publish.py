@@ -117,6 +117,8 @@ def _data_card(rows: list[dict[str, Any]], revisits: list[dict[str, Any]]) -> st
         for row in rows
         if isinstance(row.get("clear_fraction"), (int, float))
     ]
+    years = sorted({str(r["lowres_date"])[:4] for r in rows if r.get("lowres_date")})
+    sentinel_years = ", ".join(years) or "2017–2022"
     stats = (
         f"Median SAM: {np.median(sam):.3f} degrees. Median clear fraction: {np.median(clear):.3f}."
         if sam and clear
@@ -174,12 +176,23 @@ are bit 0 invalid LR, bit 1 cloud, bit 2 shadow and bit 3 invalid HR.
 
 ## License and attribution
 
-The SPOT-derived HR imagery is distributed under CC BY-NC 4.0 with material
-copyright © Airbus DS 2013–2021. Sentinel-2 imagery and metadata are CC BY 4.0.
-This derivative inherits the non-commercial restriction for the complete
-container. Please cite Cornebise, Orsolic and Kalaitzis, *Open High-Resolution
-Satellite Imagery: The WorldStrat Dataset*, NeurIPS 2022, and cite the source
-release DOI above. The dataset contains modified Copernicus Sentinel data.
+Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis created
+[WorldStrat](https://worldstrat.github.io/). Please cite their
+[NeurIPS 2022 paper](https://doi.org/10.52202/068431-1884) and the
+[v1.1 data release](https://doi.org/10.5281/zenodo.15382551), Zenodo, June 2025.
+The [independent processing code](https://github.com/simon-donike/worldstrat-sisr)
+selects one observation, applies registration and radiometric corrections to
+the SPOT target and derives QA masks and measurements.
+
+The SPOT-derived HR imagery includes material © Airbus DS 2013–2021 under
+[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
+Use the paired derivative for non-commercial purposes. Contains modified
+Copernicus Sentinel data {sentinel_years}, processed by Sentinel Hub.
+WorldStrat provides Sentinel-2 imagery and labels under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See `LICENSE.txt`
+for the original terms. Where scene classification is unavailable, the build
+uses the [CloudSEN12 model](https://huggingface.co/isp-uv-es/cloudsen12_models)
+for cloud and shadow masking.
 
 Read LR as float32 reflectance in B01–B09 (including B8A), B11, B12 order.
 Divide uint16 HR samples by 10,000 and use the internal validity mask.

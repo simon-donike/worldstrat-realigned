@@ -18,7 +18,7 @@ const text = (tag, value) => {
 
 function renderResults(data) {
   const total = data.count.toLocaleString('en');
-  $('stage').textContent = data.stage === 'pilot' ? 'Pilot results' : 'Release results';
+  $('stage').textContent = data.stage === 'pilot' ? 'Pilot results' : 'Full build results';
   $('coverage').textContent = 'We compared ' + data.candidates.toLocaleString('en') +
     ' Sentinel-2 observations and kept one for each of ' + total + ' SPOT scenes. The medians below compare the images at Sentinel-2 resolution before and after alignment.';
   const metrics = [
@@ -132,6 +132,8 @@ function explorer(scenes) {
 // A local script works when opened directly from a private checkout.
 const data = window.WORLDSTRAT_DATA;
 if (data?.scenes?.length) {
+  const years = [...new Set(data.scenes.map(s => s.lrDate?.slice(0,4)).filter(Boolean))].sort();
+  if (years.length) $('sentinel-years').textContent = years.join(', ');
   renderResults(data);
   explorer(data.scenes);
 } else {

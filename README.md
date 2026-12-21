@@ -1,6 +1,10 @@
 # WorldStrat SISR
 
-Build one observed Sentinel-2 input and one co-registered, radiometrically corrected SPOT target per WorldStrat scene. The pipeline evaluates all 16 revisits for each of the 3,928 official tile IDs in [WorldStrat v1.1](https://doi.org/10.5281/zenodo.15382551).
+[Explore the comparisons](https://simon-donike.github.io/worldstrat-sisr/) · [Original WorldStrat project](https://worldstrat.github.io/) · [Source data](https://doi.org/10.5281/zenodo.15382551) · [Citation and credits](#citation-and-credits)
+
+This independent processing toolkit builds one observed Sentinel-2 input and one spatially aligned, radiometrically corrected SPOT target per [WorldStrat](https://worldstrat.github.io/) scene. It evaluates all 16 revisits for each of the 3,928 tile IDs in WorldStrat v1.1.
+
+The repository contains processing code, tests and a small set of WebP previews. Run the pipeline to create the full dataset locally. All source files come from the original providers. The pipeline has no upload step.
 
 The release contains full scenes. The number of LR pixels varies with the original geographic grid. A 157 × 159 input and a 1,054 × 1,054 target can cover the same footprint. Use the recorded transforms or the loader to match crops.
 
@@ -14,9 +18,10 @@ The HR product combines native 6 m multispectral observations with 1.5 m panchro
 
 ## Build locally
 
-Install [uv](https://docs.astral.sh/uv/), then run from the project directory. The lockfile includes CPU PyTorch for Linux. There is no training step or dependence on a GPU.
+Install [uv](https://docs.astral.sh/uv/), then run from the project directory. The lockfile includes CPU PyTorch for Linux. There is no training step or dependence on a GPU. Choose a writable location for the data, for example
 
 ```bash
+export WORLDSTRAT_ROOT="$HOME/data/worldstrat-sisr"
 uv sync --locked
 uv run worldstrat-sisr download --include-native --workers 8
 uv run worldstrat-sisr verify-sources
@@ -25,7 +30,7 @@ uv run worldstrat-sisr validate --replay
 uv run worldstrat-sisr report
 ```
 
-All commands default to `/work2/data/worldstrat-sisr`. Use `--root /path/to/data` on each command for another location. Allow about 60 GB of downloads and 120 GB of working space for the source cache, one release and indexes. Additional runs need space for their own derived assets.
+Without `WORLDSTRAT_ROOT` the default location is `/work2/data/worldstrat-sisr`. Use `--root /path/to/data` to override either location for a single command. Allow about 60 GB of downloads and 120 GB of working space for the source cache, one release and indexes. Additional runs need space for their own derived assets.
 
 The downloader uses HTTP byte ranges, pinned ZIP64 central directories and member CRCs. It skips L1C, the raw Airbus archive and display previews. `download` gets everything needed for this alignment method. `download-native` adds the separate panchromatic and multispectral TIFFs for alternative registration and fusion. Use `verify-sources --pairs-only` if you skip the native products.
 
@@ -47,13 +52,13 @@ The original files stay in `cache/` after publication. `verify-sources` works of
 Use the source bounds when opening the original SPOT rasters. Their embedded transforms can be identity matrices. To inspect an original observation and its native counterparts by tile ID, run
 
 ```python
-from pathlib import Path
 from zipfile import ZipFile
 import pandas as pd
 import rasterio
 from rasterio.io import MemoryFile
+from worldstrat_sisr.cli import DEFAULT_ROOT
 
-cache = Path("/work2/data/worldstrat-sisr/cache")
+cache = DEFAULT_ROOT / "cache"
 scene = pd.read_parquet(cache / "sources.parquet").set_index("tile").loc["Landcover-770555"]
 with ZipFile(cache / scene.s2) as visits:
     with MemoryFile(visits.read(scene.s2_visits[0])) as mem, mem.open() as src:
@@ -80,10 +85,10 @@ Use `--force` on a build to replace the derived outputs of that run after changi
 ### Read a pair
 
 ```python
-from pathlib import Path
+from worldstrat_sisr.cli import DEFAULT_ROOT
 from worldstrat_sisr.dataset import WorldStratSISR, read_pair
 
-root = Path("/work2/data/worldstrat-sisr/release")
+root = DEFAULT_ROOT / "release"
 ds = WorldStratSISR(root, split="train", quality_only=True)
 sample = ds[0]
 print(sample["id"], sample["lr"].shape, sample["hr"].shape)
@@ -94,7 +99,7 @@ The PyTorch interface returns CHW float tensors in reflectance units, `qa` and `
 
 ### Interpreting the release
 
-The portable `release/` directory is ready for a Hugging Face dataset repository. Its dataset card points to two Parquet configurations. Load the `pairs` index, filter its `split` column, and open the relative GeoTIFF paths with Rasterio. The WebP images in `docs/` are display previews only.
+The portable `release/` directory is a local build product. Its dataset card describes two Parquet configurations. Load the `pairs` index, filter its `split` column, and open the relative GeoTIFF paths with Rasterio. The WebP images in `docs/` are display previews only.
 
 - `metadata.parquet` and `metadata.jsonl` contain one row per selected pair. `revisits.parquet` includes the full candidate table, original sidecars, ranking, measurements and selection flags.
 - `lr/`, `hr/` and `masks/` contain Zstandard-compressed Cloud-Optimized GeoTIFFs. QA values combine bits 1 (invalid LR), 2 (cloud), 4 (shadow) and 8 (insufficient HR support). Use the HR file's internal mask for exact valid edges.
@@ -122,8 +127,15 @@ uv run pytest -q
 uv run worldstrat-sisr site --scenes Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028
 ```
 
-Open [docs/index.html](docs/index.html) in a browser from your local checkout. The exhibit is stored privately in the repository. GitHub Pages is disabled. The comparison tool loads local WebP previews on demand and works offline. To regenerate it, use a completed release and its source cache. The six scenes are illustrative. The statistics cover the entire indexed build.
+Use the [interactive comparison site](https://simon-donike.github.io/worldstrat-sisr/) or open [docs/index.html](docs/index.html) in a browser from a local checkout. The comparison tool loads WebP previews on demand and works offline. To regenerate it, use a completed build and its source cache. The six scenes are illustrative. The statistics cover the entire indexed build.
 
-## Attribution
+## Citation and credits
 
-Based on [WorldStrat](https://worldstrat.github.io/) by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis, NeurIPS 2022. SPOT material © Airbus DS 2013–2021 is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The paired derivative is for non-commercial use. Contains modified Copernicus Sentinel data. Sentinel-2 imagery and labels are distributed by WorldStrat under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [original license](https://zenodo.org/records/15382551/files/LICENSE.txt) for full terms.
+Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis created **WorldStrat**. Please cite their paper and the dataset version when using these pairs. [Download BibTeX](docs/worldstrat.bib).
+
+- [Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution](https://proceedings.neurips.cc/paper_files/paper/2022/hash/a6fe99561d9eb9c90b322afe664587fd-Abstract-Datasets_and_Benchmarks.html). NeurIPS 2022, Datasets and Benchmarks Track.
+- [WorldStrat v1.1](https://doi.org/10.5281/zenodo.15382551). Zenodo, June 2025. This pipeline reads the SPOT and Sentinel-2 L2A archives, metadata, official splits and license from this version. See also the [original 2022 release](https://doi.org/10.5281/zenodo.6810792) and [upstream repository](https://github.com/worldstrat/worldstrat).
+
+**Imagery and previews.** SPOT imagery includes material © Airbus DS 2013–2021, distributed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). SPOT derivatives, including the paired targets and their previews, are for non-commercial use. Contains modified Copernicus Sentinel data 2017–2022, processed by Sentinel Hub. WorldStrat distributes Sentinel-2 imagery and labels under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The previews use resampling, registration, radiometric correction, display stretches, cropping, edge overlays and WebP compression. The original source terms are in [WorldStrat LICENSE.txt](https://zenodo.org/records/15382551/files/LICENSE.txt).
+
+**Cloud masking.** When SCL is absent the pipeline uses [CloudSEN12 L2A model weights](https://huggingface.co/isp-uv-es/cloudsen12_models) under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). See Aybar et al., [CloudSEN12](https://doi.org/10.1038/s41597-022-01878-2) and [annotation quality study](https://doi.org/10.1109/IGARSS52108.2023.10282381). The weights are downloaded locally.

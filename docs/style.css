@@ -84,7 +84,9 @@ footer{padding:28px 0 44px;border-top:1px solid var(--line)}
 .links{gap:18px 30px;flex-wrap:wrap;font-size:14px;margin-bottom:20px}
 .links a:last-child{margin-left:auto}
 footer p{max-width:80em;font-size:13px}
-footer p a{text-decoration:underline}
+.intro a,footer p a{text-decoration:underline;text-underline-offset:.18em}
+.intro a{text-decoration-color:var(--line)}
+.intro a:hover{text-decoration-color:currentColor}
 @media(max-width:900px){
 .hero{display:block}.intro{width:auto;max-width:35em;margin-top:20px}
 h1{font-size:clamp(34px,10.7vw,88px)}
