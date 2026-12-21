@@ -68,6 +68,7 @@
     <div class="tabs" role="group" aria-label="Benchmark comparison">
       <button data-panel="color" aria-pressed="true">Color</button>
       <button data-panel="geometry" aria-pressed="false">Geometry</button>
+      <button data-panel="fusion" aria-pressed="false">Fusion</button>
       <button data-panel="validation" aria-pressed="false">Validation</button>
     </div>
     <p class="fine" id="protocol" aria-live="polite"></p>
@@ -75,7 +76,8 @@
       <thead><tr><th scope="col">Method</th><th scope="col" id="unit">Spectral angle</th><th scope="col">MAE</th></tr></thead>
       <tbody id="bars"></tbody>
     </table>
-    <p class="fine">Lower values indicate closer agreement. We average the four absolute band errors in reflectance units to get MAE. Each panel uses only scenes with measurements for every method shown. The baseline selected the Sentinel-2 visit using the full scene. The experiments leave that visit unchanged.</p>
+    <p class="fine">Smaller shifts, angles and mean absolute errors (MAE) indicate closer agreement. Higher detail cosine indicates better preservation of SPOT texture. We average the four absolute band errors in reflectance units to get MAE. Each panel uses only scenes with measurements for every method shown. The baseline selected the Sentinel-2 visit using the full scene. The experiments leave that visit unchanged.</p>
+    <p class="fine" id="confirmation"></p>
     <a class="notes" href="https://github.com/simon-donike/worldstrat-sisr/blob/main/BENCHMARKS.md">View protocols, failure rates and all comparisons ↗</a>
   </div>
 </div></section>

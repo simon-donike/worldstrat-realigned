@@ -19,6 +19,7 @@ import rasterio
 
 from . import (
     bench_backprojection as feedback,
+    bench_fusion,
     bench_geometry as geo,
     bench_radiometry as radio,
 )
@@ -173,9 +174,7 @@ def evaluate(root, run, tile, methods, consistency=False, rotation=0, save_to=No
             fusion, _, matcher = geom.rpartition("+")
             source_image, source_mask, guide = hr, valid, proxy
             if fusion:
-                from .bench_fusion import fuse
-
-                source_image = fuse(root, tile, fusion, hr.shape[1:])
+                source_image = bench_fusion.fuse(root, tile, fusion, hr.shape[1:])
                 source_mask = np.isfinite(source_image).all(0) & np.any(
                     source_image != 0, axis=0
                 )
@@ -335,7 +334,7 @@ def main(argv=None):
         "--fusion",
         nargs="+",
         default=["published"],
-        choices=["published", "native_upsampled", "highpass_pan", "brovey_ratio"],
+        choices=["published", *bench_fusion.METHODS],
         help="SPOT source to use before registration and calibration",
     )
     parser.add_argument(

@@ -51,6 +51,7 @@ function study(panels) {
   const tabs = Array.from(document.querySelectorAll('[data-panel]'));
   const descriptions = {
     color: 'training scenes. We kept the baseline’s full-scene registration fixed and fitted each color correction on separate blocks from those used for scoring.',
+    fusion: 'training scenes. We used the same registration and coarse color correction on each SPOT source. Detail cosine measures how closely adjacent-pixel differences follow the published SPOT image. A smooth 6 m image can score well on color while losing fine detail.',
     geometry: 'training scenes. Each matcher saw the same fit blocks. We measured the shift on withheld patches in Sentinel-2 pixels and applied the same type of affine color correction throughout.',
     validation: 'validation scenes. We rotated the held-out blocks five times with baseline registration fixed, then averaged each scene’s scores. The per-scene choice uses the lowest error on separate tuning blocks in each rotation.'
   };
@@ -59,23 +60,35 @@ function study(panels) {
     tabs.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.panel === key)));
     $('protocol').textContent = 'Median results across ' + n + ' ' + descriptions[key];
     const spatial = key === 'geometry';
-    $('unit').textContent = spatial ? 'Shift · px' : 'Angle · °';
+    const detail = key === 'fusion';
+    $('unit').textContent = detail ? 'Detail ↑' : spatial ? 'Shift · px' : 'Angle · °';
     const max = Math.max(...rows.map(row => row[1]));
-    const chart = [...rows].sort((a,b) => a[1]-b[1]).map(([method,value,mae]) => {
+    const chart = [...rows].sort((a,b) => detail ? b[1]-a[1] : a[1]-b[1]).map(([method,value,mae]) => {
       const tr = document.createElement('tr');
       const label = text('th',method);
       label.scope='row';
       const cell = document.createElement('td');
+      const meter = document.createElement('div');
+      meter.className='meter';
       const rule = document.createElement('div');
       rule.className='rule';
       rule.style.setProperty('--extent', (100*value/(max||1))+'%');
-      cell.append(rule, text('span',value.toFixed(spatial?3:2)));
+      meter.append(rule, text('span',value.toFixed(spatial||detail?3:2)));
+      cell.append(meter);
       tr.append(label,cell,text('td',mae.toFixed(5)));
       return tr;
     });
     $('bars').replaceChildren(...chart);
   }
   tabs.forEach(b => b.onclick = () => draw(b.dataset.panel));
+  if(panels.fresh) {
+    const [base,candidate] = panels.fresh.rows;
+    $('confirmation').textContent = 'We repeated the comparison on '+panels.fresh.n+
+      ' additional validation scenes outside the training and earlier validation footprints. With the same registration, the median error was '+
+      base[2].toFixed(5)+' for robust affine correction and '+candidate[2].toFixed(5)+
+      ' for coarse quadratic correction with local adjustments. The corresponding spectral angles were '+
+      fmt(base[1],'°')+' and '+fmt(candidate[1],'°')+'.';
+  }
   draw('color');
   $('study').hidden=false;
 }

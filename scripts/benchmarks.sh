@@ -29,6 +29,8 @@ case "${1:-}" in
     ;;
   native)
     run_grid fusion-train --limit 256 --fusion published native_upsampled highpass_pan brovey_ratio --geometry fixed --operator area --mapping affine multiscale
+    run_grid detail-train --limit 256 --fusion published native_upsampled highpass_pan brovey_ratio native_detail --geometry fixed --operator area --mapping coarse_multiscale quadratic
+    run_grid ratio-train --limit 256 --fusion native_ratio --operator area --mapping coarse_multiscale quadratic
     ;;
   consistency)
     run_grid consistency-train --limit 256 --operator area psf --mapping affine local_affine --feedback none adjoint backprojection ratio_smooth --consistency
@@ -43,12 +45,14 @@ case "${1:-}" in
     done
     ;;
   compare)
-    compare_grids train --runs spatial-train spectral-train feedback-train adjoint-train multiscale-train color-train coarse-train cubic-train superglue-train opensr-train fusion-train
+    compare_grids train --runs spatial-train spectral-train feedback-train adjoint-train multiscale-train color-train coarse-train cubic-train superglue-train opensr-train fusion-train detail-train ratio-train
     compare_grids factorial --runs factorial-train joint-train
     compare_grids validation --runs confirmation-val-{0..4} psf-val-{0..4} coarse-val-{0..4}
     ;;
   examples)
-    run_grid inspect-comparisons --split all --tiles Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028 --operator area --mapping affine histogram multiscale --feedback none adjoint backprojection cubic_half cubic_inverse --consistency --save-targets
+    scenes=(--split all --tiles Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028)
+    run_grid inspect-comparisons "${scenes[@]}" --operator area --mapping affine histogram multiscale --feedback none adjoint backprojection cubic_half cubic_inverse --consistency --save-targets
+    run_grid inspect-shortlist "${scenes[@]}" --operator area psf --mapping coarse_multiscale quadratic --feedback none --consistency --save-targets
     ;;
   *) echo "Usage: bash scripts/benchmarks.sh {core|optional|native|consistency|validation|compare|examples}" >&2; exit 2 ;;
 esac

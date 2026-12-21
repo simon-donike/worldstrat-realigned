@@ -18,6 +18,18 @@ The release contains full scenes. The number of LR pixels varies with the origin
 
 The HR product combines native 6 m multispectral observations with 1.5 m panchromatic detail. Its four channels approximate Sentinel-2 B04, B03, B02 and B08. SPOT has no measured equivalents for the other eight channels. The same LR observation used as the model input also informs target calibration, which matters when interpreting benchmark scores.
 
+## Baseline measurements
+
+The local v1.0.2 build selected one visit for every scene. In 3,918 of 3,928 scenes the encoded HR target had lower four-band mean absolute error against the observed Sentinel-2 image than the uncorrected SPOT values did.
+
+| Median across scenes | Before | After | Measured scenes |
+|---|---:|---:|---:|
+| Local residual shift in LR pixels | 0.650 | 0.223 | 3,813 |
+| Spectral angle on the LR-scale proxy | 3.891° | 2.576° | 3,928 |
+| MAE after area averaging the actual pixels | 0.04243 | 0.01699 | 3,928 |
+
+These are descriptive measurements on the chosen visits. The actual-pixel comparison includes fit regions. **427 pairs passed all quality checks**, including 344 train, 38 validation, 39 test and six unassigned scenes. The other 3,501 remain available with flags. The one-HR-pixel median shift criterion flagged 2,907 pairs, including cases with no reliable measurement. The manifest also identifies 165 scenes with footprints intersecting a different split or an unassigned area. Check these fields before designing an evaluation.
+
 ## Build locally
 
 Install [uv](https://docs.astral.sh/uv/), then run from the project directory. The lockfile includes CPU PyTorch for Linux. There is no training step or dependence on a GPU. Choose a writable location for the data, for example

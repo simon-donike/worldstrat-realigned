@@ -75,6 +75,7 @@ h2{font-size:clamp(44px,5vw,76px);margin:20px 0 24px}
 .value span{color:#b0b9ad}
 .value strong{font-weight:500;color:#ff7946}
 .results .fine{color:#bdc5bb;max-width:64em}
+.results .fine + .fine{margin-top:12px}
 .method{display:grid;grid-template-columns:1fr 1.25fr;gap:6vw}
 ol{list-style:none;padding:0;counter-reset:item}
 li{counter-increment:item;position:relative;border-top:1px solid var(--line);padding:23px 0 28px 54px}
@@ -114,13 +115,13 @@ dl{grid-template-columns:repeat(2,1fr);gap:18px}dt{font-size:10px}
 .study th,.study td{font-weight:400;padding:13px 0;border-bottom:1px solid #ffffff24}
 .study th:first-child{text-align:left;width:26%}
 .study thead{font:12px var(--mono);text-transform:uppercase;color:#bdc5bb}
-.study td:nth-child(2){display:flex;gap:12px;align-items:center}
-.study td:nth-child(2) span{width:3.3em}
+.study .meter{display:flex;gap:12px;align-items:center}
+.study .meter span{width:3.3em}
 .study td:last-child{width:16%}
 .rule{flex:1;background:linear-gradient(to right,#ff8756 0 var(--extent),#ffffff16 var(--extent));height:6px}
 .notes{display:inline-block;margin-top:16px;text-decoration:underline;text-underline-offset:.25em;font-size:15px}
 .notes:hover{color:#ff8756}
 @media(max-width:680px){
-.study th:first-child{width:40%}.study table{font-size:12px}.study thead{font-size:10px}.study td:nth-child(2){gap:0}.study td:last-child{width:23%}
+.study th:first-child{width:40%}.study table{font-size:12px}.study thead{font-size:10px}.study .meter{gap:0}.study td:last-child{width:23%}
 .notes{font-size:13px}.study .fine{font-size:13px}.rule{height:4px}
 }

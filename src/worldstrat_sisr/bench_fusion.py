@@ -16,12 +16,14 @@ import cv2
 import numpy as np
 import rasterio
 
-from .source import native_path
+from .source import HR, cache_path, native_path
 
 METHODS: Final[tuple[str, ...]] = (
     "native_upsampled",
     "highpass_pan",
     "brovey_ratio",
+    "native_detail",
+    "native_ratio",
 )
 
 
@@ -90,6 +92,41 @@ def _brovey(base: np.ndarray, pan: np.ndarray) -> np.ndarray:
     return base * ratio[None, ...]
 
 
+def _detail(rgbn, published, ratio=False):
+    """Replace coarse color while retaining the published per-band high-pass."""
+    shape = published.shape[1:]
+    valid = np.any(published != 0, axis=0)
+    coarse = np.stack(
+        [
+            cv2.resize(b, rgbn.shape[1:][::-1], interpolation=cv2.INTER_AREA)
+            for b in published
+        ]
+    )
+    keep = (
+        cv2.resize(
+            valid.astype("float32"), rgbn.shape[1:][::-1], interpolation=cv2.INTER_AREA
+        )
+        > 0.999
+    ) & np.all(rgbn > 0, axis=0)
+    if not keep.any():
+        raise ValueError("Missing common SPOT coverage")
+    # Native RGBN and the distributed pansharpened product can have very
+    # different gains. Tie their per-band medians before adding detail.
+    gain = np.median(coarse[:, keep], axis=1) / np.median(rgbn[:, keep], axis=1)
+    desired = rgbn * gain[:, None, None]
+    if ratio:
+        # A bounded gain avoids subtracting a coarse offset from dark detail.
+        scales = np.clip(desired / np.maximum(coarse, 1), 0.45, 2.2)
+        scales[:, ~keep] = 1
+        result = published * _native(scales, shape)
+    else:
+        delta = desired - coarse
+        delta[:, ~keep] = 0
+        result = published + _native(delta, shape)
+    result[:, ~valid] = 0
+    return result
+
+
 def fuse(root: Path, tile: str, method: str, shape: tuple[int, int]) -> np.ndarray:
     """Fuse native SPOT inputs into a ``(4, H, W)`` float32 benchmark target.
 
@@ -113,6 +150,11 @@ def fuse(root: Path, tile: str, method: str, shape: tuple[int, int]) -> np.ndarr
         output = base
     elif method == "highpass_pan":
         output = _highpass(base, _resize(pan[0], shape, order=1)[None, ...])
+    elif method in ("native_detail", "native_ratio"):
+        published = _read(cache_path(cache, tile, HR))
+        if published.shape != (4, *shape):
+            raise ValueError("Expected the published SPOT target dimensions")
+        output = _detail(rgbn, published, ratio=method == "native_ratio")
     else:
         output = _brovey(base, _resize(pan[0], shape, order=1)[None, ...])
     mask = _valid_mask(rgbn, pan, shape)

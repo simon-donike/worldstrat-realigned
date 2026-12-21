@@ -6,12 +6,12 @@ import numpy as np
 import rasterio
 from rasterio.transform import Affine
 
-from worldstrat_sisr.bench_fusion import METHODS, fuse
-from worldstrat_sisr.source import native_path
+from worldstrat_sisr.bench_fusion import METHODS, fuse, _detail
+from worldstrat_sisr.source import native_path, cache_path, HR
 
 
 def _cache(root: Path, tile: str = "synthetic") -> None:
-    for name in ("rgbn", "pan"):
+    for name in ("rgbn", "pan", "spot"):
         (root / "cache" / name).mkdir(parents=True)
     rgbn = np.array(
         [
@@ -33,9 +33,14 @@ def _cache(root: Path, tile: str = "synthetic") -> None:
         ],
         dtype=np.uint16,
     )
-    for name, array in (("rgbn", rgbn), ("pan", pan)):
+    published = np.repeat(np.repeat(rgbn, 4, axis=1), 4, axis=2)
+    for name, array in (("rgbn", rgbn), ("pan", pan), ("spot", published)):
         with rasterio.open(
-            native_path(root / "cache", tile, name),
+            (
+                cache_path(root / "cache", tile, HR)
+                if name == "spot"
+                else native_path(root / "cache", tile, name)
+            ),
             "w",
             driver="GTiff",
             height=array.shape[1],
@@ -80,3 +85,17 @@ def test_unknown_method_rejected(tmp_path: Path):
         assert "unknown method" in str(exc)
     else:
         raise AssertionError("unknown method was accepted")
+
+
+def test_native_detail_keeps_published_texture_across_gain_change():
+    native = np.full((4, 6, 8), 800, dtype="float32")
+    checkerboard = (np.indices((24, 32)).sum(0) % 2) * 20 - 10
+    published = (native.repeat(4, axis=1).repeat(4, axis=2) / 2 + checkerboard).astype(
+        "float32"
+    )
+    np.testing.assert_allclose(_detail(native, published), published)
+    np.testing.assert_allclose(_detail(native, published, ratio=True), published)
+    native[:, 0, 0] = 1
+    guarded = _detail(native, published, ratio=True)
+    assert np.min(guarded) > 0
+    assert np.min(guarded / published) >= 0.4499
