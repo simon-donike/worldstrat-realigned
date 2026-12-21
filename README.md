@@ -21,7 +21,7 @@ uv sync --locked
 uv run worldstrat-sisr download --include-native --workers 8
 uv run worldstrat-sisr verify-sources
 uv run worldstrat-sisr build --workers 6
-uv run worldstrat-sisr validate
+uv run worldstrat-sisr validate --replay
 uv run worldstrat-sisr report
 ```
 
@@ -98,7 +98,7 @@ The portable `release/` directory is ready for a Hugging Face dataset repository
 
 - `metadata.parquet` and `metadata.jsonl` contain one row per selected pair. `revisits.parquet` includes the full candidate table, original sidecars, ranking, measurements and selection flags.
 - `lr/`, `hr/` and `masks/` contain Zstandard-compressed Cloud-Optimized GeoTIFFs. QA values combine bits 1 (invalid LR), 2 (cloud), 4 (shadow) and 8 (insufficient HR support). Use the HR file's internal mask for exact valid edges.
-- `checksums.sha256` covers the release assets. The offline report is in `reports/index.html`. The validator checks SHA-256, band counts, storage types, common bounds, CRS, COG layout and one selected revisit per tile.
+- `checksums.sha256` covers the release assets. The offline report is in `reports/index.html`. The validator checks SHA-256, band counts, storage types, common bounds, CRS, COG layout and one selected revisit per tile. Add `--replay` with the original cache available to compare every LR sample with the selected source and reconstruct each HR raster and validity mask from its recorded transform and radiometric coefficients.
 - The official split table contains duplicates. We retain all source labels, collapse identical assignments, and leave the 38 missing and 11 conflicting IDs unassigned. This gives 3,109 train, 387 validation and 383 test scenes. Inspect `cross_split_overlap_ids` for intersecting footprints.
 - `cache/` holds source tiles, the cloud model and restart records. Keep it separate from the release. Regenerating the before-and-after exhibit needs the original SPOT tiles.
 

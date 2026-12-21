@@ -95,3 +95,42 @@ def test_validate_reports_bad_pair(tmp_path):
     result = validate(tmp_path, expected_count=1, workers=1)
     assert not result["valid"]
     assert any("lr_not_12_band" in x for x in result["pair_checks"][0]["errors"])
+
+
+def test_replay_checks_coefficients_even_if_release_checksums_match(tmp_path):
+    import shutil
+    import zipfile
+    from worldstrat_sisr import source
+    from worldstrat_sisr.validate import _replay_errors
+
+    cache = tmp_path / "cache"
+    release = tmp_path / "release"
+    _write(release / "lr.tif", 12)
+    _write(release / "hr.tif", 4, (96, 96), "uint16", pixel=10 / 3)
+    path = source.cache_path(cache, "a", source.LR)
+    path.parent.mkdir(parents=True)
+    name = "lr_dataset/a/L2A/a-1-L2A_data.tiff"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.write(release / "lr.tif", name)
+    spot = source.cache_path(cache, "a", source.HR)
+    spot.parent.mkdir()
+    shutil.copyfile(release / "hr.tif", spot)
+    mapping = {"source_scale": 10000, "coefficients": [[1, 0]] * 4}
+    row = {
+        "id": "a",
+        "n": 1,
+        "source_lr": name,
+        "source_lr_sha256": _sha(release / "lr.tif"),
+        "lr": "lr.tif",
+        "hr": "hr.tif",
+        "hr_scale": 10000,
+        "source_hr": "hr_dataset/a/a_ps.tiff",
+        "source_hr_sha256": _sha(spot),
+        "version": "1.0.2",
+        "warp_matrix": [1, 0, 0, 0, 1, 0],
+        "radiometry_json": json.dumps(mapping),
+    }
+    assert not _replay_errors(release, row, cache)
+    mapping["coefficients"][0] = [1, 0.1]
+    row["radiometry_json"] = json.dumps(mapping)
+    assert _replay_errors(release, row, cache) == ["hr_replay_mismatch"]

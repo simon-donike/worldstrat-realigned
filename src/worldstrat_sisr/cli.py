@@ -72,6 +72,12 @@ def main(argv=None):
                 action="store_true",
                 help="Verify just pansharpened SPOT and all L2A sources",
             )
+        if name == "validate":
+            sub.add_argument(
+                "--replay",
+                action="store_true",
+                help="Verify original LR samples and replay the recorded HR corrections",
+            )
         if name == "build":
             sub.add_argument(
                 "--follow",
@@ -133,7 +139,12 @@ def main(argv=None):
     elif args.command == "validate":
         from .validate import validate
 
-        r = validate(root, expected_count=args.limit or 3928, workers=args.workers)
+        r = validate(
+            root,
+            expected_count=args.limit or 3928,
+            workers=args.workers,
+            replay_cache=source_root / "cache" if args.replay else None,
+        )
         print({k: v for k, v in r.items() if k != "pair_checks"})
         if not r["valid"]:
             raise SystemExit(

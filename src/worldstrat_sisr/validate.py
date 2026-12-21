@@ -121,7 +121,53 @@ def _same_transform(value: Any, observed: tuple[float, ...]) -> bool:
         return False
 
 
-def _check_record(release: Path, row: Mapping[str, Any]) -> dict[str, Any]:
+def _replay_errors(release, rec, cache):
+    """Recreate a pair from its manifest, without estimating a new transform."""
+    import zipfile
+
+    from . import pipeline, radiometry, registration, source
+
+    tile = rec["id"]
+    errors = []
+    visit = f"lr_dataset/{tile}/L2A/{tile}-{int(rec['n'])}-L2A_data.tiff"
+    if rec["source_lr"] != visit:
+        errors.append("source_lr_path_mismatch")
+    with zipfile.ZipFile(source.cache_path(cache, tile, source.LR)) as archive:
+        data = archive.read(visit)
+    if hashlib.sha256(data).hexdigest() != rec["source_lr_sha256"]:
+        errors.append("source_lr_sha256_mismatch")
+    original, _, _ = pipeline.read_tiff(data)
+    with rasterio.open(release / rec["lr"]) as lr:
+        if not np.array_equal(lr.read(), original, equal_nan=True):
+            errors.append("lr_samples_changed")
+    path = source.cache_path(cache, tile, source.HR)
+    if rec["source_hr"] != f"hr_dataset/{tile}/{tile}_ps.tiff":
+        errors.append("source_hr_path_mismatch")
+    if _hash(path) != rec["source_hr_sha256"]:
+        errors.append("source_hr_sha256_mismatch")
+    with rasterio.open(path) as raw:
+        hr = raw.read().astype("float32")
+    valid = np.isfinite(hr).all(axis=0) & np.any(hr != 0, axis=0)
+    matrix = np.asarray(rec["warp_matrix"]).reshape(2, 3)
+    field = _list_value(rec.get("inverse_field_lr")) or None
+    aligned, valid = registration.warp(hr, valid, matrix, original.shape[1:], field)
+    calibrated = radiometry.apply(aligned, json.loads(rec["radiometry_json"]))
+    valid &= np.isfinite(calibrated).all(axis=0)
+    # Version 1.0.1 capped bright samples at 1.0 before storage.
+    ceiling = 10000 if rec["version"] == "1.0.1" else 65535
+    calibrated[:, ~valid] = 0
+    expected = np.rint(np.clip(calibrated * rec["hr_scale"], 0, ceiling)).astype(
+        "uint16"
+    )
+    with rasterio.open(release / rec["hr"]) as output:
+        if not np.array_equal(output.read(), expected):
+            errors.append("hr_replay_mismatch")
+        if not np.array_equal(output.dataset_mask() > 0, valid):
+            errors.append("hr_validity_mismatch")
+    return errors
+
+
+def _check_record(release: Path, row: Mapping[str, Any], cache=None) -> dict[str, Any]:
     rec = dict(row)
     errors: list[str] = []
     warnings: list[str] = []
@@ -249,6 +295,11 @@ def _check_record(release: Path, row: Mapping[str, Any]) -> dict[str, Any]:
             errors.append("invalid_dimensions")
         if rec_hh <= rec_lh or rec_hw <= rec_lw:
             errors.append("hr_not_higher_resolution")
+    if cache is not None and not errors:
+        try:
+            errors.extend(_replay_errors(release, rec, cache))
+        except Exception as exc:
+            errors.append(f"replay_failed:{type(exc).__name__}:{exc}")
     flags = rec.get("flags", [])
     if isinstance(flags, str):
         try:
@@ -269,7 +320,11 @@ def _check_record(release: Path, row: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def validate(
-    root: str | Path, *, expected_count: int | None = 3928, workers: int = 4
+    root: str | Path,
+    *,
+    expected_count: int | None = 3928,
+    workers: int = 4,
+    replay_cache: str | Path | None = None,
 ) -> dict[str, Any]:
     """Validate a release and write ``reports/validation.json``.
 
@@ -278,6 +333,7 @@ def validate(
     for an absent or unreadable manifest.
     """
     root = Path(root)
+    replay_cache = Path(replay_cache) if replay_cache is not None else None
     release = root / "release"
     metadata = _read_table(release, "metadata")
     revisits = _read_table(release, "revisits")
@@ -357,7 +413,7 @@ def validate(
     checks: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=max(1, int(workers))) as pool:
         fs = {
-            pool.submit(_check_record, release, row.to_dict()): i
+            pool.submit(_check_record, release, row.to_dict(), replay_cache): i
             for i, (_, row) in enumerate(metadata.iterrows())
         }
         for f in as_completed(fs):
@@ -368,6 +424,7 @@ def validate(
         "valid": not errors and raster_errors == 0,
         "errors": errors,
         "n_pairs": int(len(metadata)),
+        "source_replay": replay_cache is not None,
         "n_revisits": int(len(revisits)),
         "n_pair_errors": raster_errors,
         "n_quality_pass": int(sum(x["quality_pass"] for x in checks)),
