@@ -39,12 +39,14 @@ def main(argv=None):
         "build",
         "validate",
         "report",
+        "project",
         "site",
     ):
         sub = group.add_parser(name, parents=[common])
-        if name in ("build", "validate", "report", "site"):
+        if name in ("build", "validate", "report", "site", "project"):
             sub.add_argument(
                 "--run",
+                required=name == "project",
                 help="Isolate outputs under experiments/NAME and reuse the original source cache",
             )
         if name in (
@@ -52,6 +54,7 @@ def main(argv=None):
             "download-native",
             "verify-sources",
             "build",
+            "project",
             "validate",
         ):
             sub.add_argument(
@@ -91,7 +94,21 @@ def main(argv=None):
                 action="store_true",
                 help="Recompute even verified checkpoints",
             )
+        if name == "project":
+            sub.add_argument(
+                "--method", choices=("luma", "smooth", "adjoint"), default="luma"
+            )
         if name == "site":
+            view = sub.add_mutually_exclusive_group()
+            view.add_argument(
+                "--projection-run",
+                help="Overlay a completed projection experiment (default: backprojection when available)",
+            )
+            view.add_argument(
+                "--baseline-only",
+                action="store_true",
+                help="Show the unprojected baseline only",
+            )
             sub.add_argument("--output", type=Path)
             sub.add_argument(
                 "--benchmarks",
@@ -130,7 +147,22 @@ def main(argv=None):
                 root, limit=args.limit, workers=args.workers, native=not args.pairs_only
             )
         )
+    elif args.command == "project":
+        os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "1"
+        from .projection import build
+
+        print(
+            build(
+                source_root,
+                root,
+                workers=args.workers,
+                limit=args.limit,
+                method=args.method,
+            )
+        )
     elif args.command == "build":
+        if (root / "projection.json").exists():
+            parser.error("Use a new run name for a baseline build")
         from .pipeline import build
 
         os.environ["OMP_NUM_THREADS"] = "1"
@@ -144,6 +176,10 @@ def main(argv=None):
             source_root=source_root,
         )
     elif args.command == "validate":
+        os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "1"
+        import cv2
+
+        cv2.setNumThreads(1)
         from .validate import validate
 
         r = validate(
@@ -165,12 +201,23 @@ def main(argv=None):
         from .webassets import generate
 
         output = args.output or (root / "site" if args.run else Path("docs"))
+        if not (args.run or args.baseline_only or args.projection_run):
+            candidate = run_root(source_root, "backprojection")
+            if (candidate / "projection.json").is_file() and (
+                candidate / "release" / "checksums.sha256"
+            ).is_file():
+                args.projection_run = "backprojection"
         data = generate(
             root,
             output,
             args.scenes,
             source_root=source_root,
             benchmarks=args.benchmarks,
+            projection_root=(
+                run_root(source_root, args.projection_run)
+                if args.projection_run
+                else None
+            ),
         )
         if args.run:
             import shutil

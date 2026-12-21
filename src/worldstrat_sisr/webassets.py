@@ -141,6 +141,64 @@ def _record_paths(root: Path, rec: dict[str, Any]) -> tuple[Path, Path, Path | N
     return hr, lr, qa
 
 
+def _manifest(root: Path) -> list[dict[str, Any]]:
+    """Read a release manifest from an experiment root."""
+    for candidate in (
+        root / "release" / "metadata.parquet",
+        root / "release" / "metadata.csv",
+        root / "metadata.parquet",
+        root / "metadata.csv",
+    ):
+        if candidate.exists():
+            table = (
+                pd.read_parquet(candidate)
+                if candidate.suffix == ".parquet"
+                else pd.read_csv(candidate)
+            )
+            return [
+                {str(k): _jsonable(v) for k, v in row.items()}
+                for row in table.to_dict(orient="records")
+            ]
+    raise FileNotFoundError(f"No release metadata found under {root}")
+
+
+def _projection_records(
+    root: Path, baseline: list[dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    """Load and validate a projected release against every baseline asset.
+
+    A projection is an experiment layered over the immutable baseline.  The
+    ID set and the baseline HR digest are checked before any preview is read,
+    which prevents silently comparing different visits or stale outputs.
+    """
+    projected = _manifest(root)
+    base_by_id = {str(r.get("id", r.get("tile"))): r for r in baseline}
+    proj_by_id = {str(r.get("id", r.get("tile"))): r for r in projected}
+    if len(base_by_id) != len(baseline) or len(proj_by_id) != len(projected):
+        raise ValueError("Duplicate scene IDs in exhibit manifests")
+    if set(base_by_id) != set(proj_by_id):
+        missing = sorted(set(base_by_id) - set(proj_by_id))[:8]
+        extra = sorted(set(proj_by_id) - set(base_by_id))[:8]
+        raise ValueError(
+            f"Projection manifest does not match baseline IDs, missing={missing}, extra={extra}"
+        )
+    for scene_id, row in proj_by_id.items():
+        expected = base_by_id[scene_id].get("hr_sha256")
+        observed = row.get("baseline_hr_sha256")
+        if not expected or str(observed) != str(expected):
+            raise ValueError(
+                f"Projection {scene_id} was generated from a different baseline HR digest"
+            )
+        for key in ("lr_sha256", "qa_sha256"):
+            if base_by_id[scene_id].get(key) != row.get(key):
+                raise ValueError(f"Projection {scene_id} changed {key}")
+        try:
+            _record_paths(root, row)
+        except FileNotFoundError as exc:
+            raise ValueError(f"Projection is incomplete for {scene_id}") from exc
+    return proj_by_id
+
+
 def _raw_hr(root: Path, scene_id: str) -> np.ndarray:
     path = cache_path(root / "cache", scene_id, HR)
     if not path.exists():
@@ -212,6 +270,52 @@ def _matrix(row: dict[str, Any]) -> np.ndarray:
     if arr.shape != (2, 3) or not np.isfinite(arr).all():
         raise ValueError(f"manifest row {row.get('id')} has an invalid warp_matrix")
     return arr
+
+
+def _footprint(matrix, field, shape):
+    """Project the SPOT pixel edges through the registered sampling map.
+
+    Coordinates are normalized to the whole, north-up Sentinel-2 grid. A
+    local field lives at destination points. For a fixed source boundary p,
+    solve q = A (p - field(q)) + b by fixed-point iteration. Registration
+    bounds the local slope to a small fraction of a pixel per pixel.
+    """
+    h, w = shape
+    size = np.array([w, h], dtype=float)
+    t = np.linspace(0, 1, 37)[:-1] if field is not None else np.array([0.0])
+    zeros = np.zeros_like(t)
+    outline = np.concatenate(
+        [
+            np.column_stack((t, zeros)),
+            np.column_stack((zeros + 1, t)),
+            np.column_stack((1 - t, zeros + 1)),
+            np.column_stack((zeros, 1 - t)),
+        ]
+    )
+    points = outline * size - 0.5
+    linear, offset = matrix[:, :2], matrix[:, 2]
+    moved = points @ linear.T + offset
+    center = (size - 1) / 2
+    delta = linear @ center + offset - center
+    if field is not None:
+        grid = np.asarray(field, dtype=float).reshape(9, 9, 2)
+        delta -= linear @ grid[4, 4]
+        for _ in range(10):
+            uv = np.clip((moved + 0.5) * 9 / size - 0.5, 0, 8)
+            start = np.minimum(uv.astype(int), 7)
+            x, y = start.T
+            a, b = (uv - start).T[:, :, None]
+            correction = ((1 - a) * grid[y, x] + a * grid[y, x + 1]) * (1 - b) + (
+                (1 - a) * grid[y + 1, x] + a * grid[y + 1, x + 1]
+            ) * b
+            moved = (points - correction) @ linear.T + offset
+    return dict(
+        width=w,
+        height=h,
+        dx=float(delta[0]),
+        dy=float(delta[1]),
+        outline=np.round((moved + 0.5) / size, 7).tolist(),
+    )
 
 
 def _panel(table, variants, metric):
@@ -297,6 +401,7 @@ def generate(
     *,
     source_root: str | Path | None = None,
     benchmarks: bool = False,
+    projection_root: str | Path | None = None,
 ) -> dict[str, Any]:
     """Create website WebPs and a self-contained ``data.js`` index.
 
@@ -308,26 +413,15 @@ def generate(
     output.mkdir(parents=True, exist_ok=True)
     image_dir = output / "images"
     image_dir.mkdir(exist_ok=True)
-    manifest_path = root / "release" / "metadata.parquet"
-    if not manifest_path.exists():
-        manifest_path = root / "release" / "metadata.csv"
-    if not manifest_path.exists():
-        manifest_path = root / "metadata.parquet"
-    if not manifest_path.exists():
-        manifest_path = root / "metadata.csv"
-    if not manifest_path.exists():
-        raise FileNotFoundError(
-            "webassets requires release/metadata.parquet or metadata.csv"
-        )
-    table = (
-        pd.read_parquet(manifest_path)
-        if manifest_path.suffix == ".parquet"
-        else pd.read_csv(manifest_path)
-    )
-    rows = table.to_dict(orient="records")
+    rows = _manifest(root)
     chosen = _choose(rows, scene_ids)
     if not chosen:
         raise ValueError("No matching scenes available for the exhibit")
+    projection_by_id = (
+        _projection_records(Path(projection_root), rows)
+        if projection_root is not None
+        else None
+    )
     scenes: list[dict[str, Any]] = []
     for index, row0 in enumerate(chosen):
         row = {str(k): _jsonable(v) for k, v in row0.items()}
@@ -352,6 +446,33 @@ def generate(
         )
         calibrated = _read(hr_path).astype("float32") / 10000
         registered[:, ~valid] = 0.0
+        projected = None
+        projection_row = None
+        projection_stats: dict[str, Any] = {}
+        if projection_by_id is not None:
+            projection_row = projection_by_id[scene_id]
+            projected_path, projected_lr_path, projected_qa_path = _record_paths(
+                Path(projection_root), projection_row
+            )
+            projected = _read(projected_path).astype("float32") / 10000.0
+            if projected.shape != calibrated.shape:
+                raise ValueError(
+                    f"Projection {scene_id} has shape {projected.shape}, expected {calibrated.shape}"
+                )
+            if (
+                qa_path is None
+                or projected_qa_path is None
+                or not np.array_equal(_read(qa_path), _read(projected_qa_path))
+            ):
+                raise ValueError(f"Projection {scene_id} changed the QA mask")
+            # The projection must use the same LR input. This catches accidental
+            # experiments that changed the Sentinel-2 source as part of fitting.
+            if projected_lr_path.resolve() != lr_path.resolve():
+                if not np.array_equal(_read(projected_lr_path), lr, equal_nan=True):
+                    raise ValueError(
+                        f"Projection {scene_id} does not retain the baseline LR input"
+                    )
+            projection_stats = projection_row
         lr_display = np.stack(
             [
                 cv2.resize(
@@ -360,9 +481,10 @@ def generate(
                 for band in lr_rgbn
             ]
         )
-        joined = np.concatenate(
-            [x[:3, valid].ravel() for x in (registered, calibrated, lr_display)]
-        )
+        display_arrays = [registered, calibrated, lr_display]
+        if projected is not None:
+            display_arrays.append(projected)
+        joined = np.concatenate([x[:3, valid].ravel() for x in display_arrays])
         lo, hi = (
             np.percentile(joined[np.isfinite(joined)], [0.8, 99.6])
             if joined.size
@@ -379,27 +501,55 @@ def generate(
             ("registered", registered_panel),
         ):
             _save(image, image_dir / f"{stem}-{suffix}.webp", size=size, quality=86)
-        _save(after_rgb, image_dir / f"{stem}-thumb.webp", size=240, quality=81)
-        scenes.append(
-            {
-                "id": scene_id,
-                "label": str(row.get("IPCC Class", row.get("label", "Scene"))),
-                "lat": _metric(row, "lat"),
-                "lon": _metric(row, "lon"),
-                "hrDate": row.get("highres_date", row.get("hr_date")),
-                "lrDate": row.get("lowres_date", row.get("lr_date")),
-                "shift": _hypot(_metric(row, "dx_lr"), _metric(row, "dy_lr")),
-                "residualBefore": _metric(row, "residual_initial_lr"),
-                "residual": _metric(row, "residual_median_lr"),
-                "passed": bool(row.get("quality_pass", False)),
-                "flags": row.get("flags", []),
-                "samBefore": _metric(row, "sam_before_deg", "sam_before"),
-                "samAfter": _metric(row, "sam_deg", "sam_after_deg"),
-                "nccBefore": _metric(row, "ncc_before"),
-                "nccAfter": _metric(row, "ncc_after"),
-                "path": f"images/{stem}",
-            }
-        )
+        if projected is not None:
+            _save(
+                _stretch(projected, lo, hi),
+                image_dir / f"{stem}-projected.webp",
+                size=size,
+                quality=86,
+            )
+        thumbnail = after_rgb if projected is None else _stretch(projected, lo, hi)
+        _save(thumbnail, image_dir / f"{stem}-thumb.webp", size=240, quality=81)
+        scene_payload = {
+            "id": scene_id,
+            "label": str(row.get("IPCC Class", row.get("label", "Scene"))),
+            "lat": _metric(row, "lat"),
+            "lon": _metric(row, "lon"),
+            "hrDate": row.get("highres_date", row.get("hr_date")),
+            "lrDate": row.get("lowres_date", row.get("lr_date")),
+            "shift": _hypot(_metric(row, "dx_lr"), _metric(row, "dy_lr")),
+            "footprint": _footprint(matrix, row.get("inverse_field_lr"), lr.shape[1:]),
+            "residualBefore": _metric(row, "residual_initial_lr"),
+            "residual": _metric(row, "residual_median_lr"),
+            "passed": bool(row.get("quality_pass", False)),
+            "flags": row.get("flags", []),
+            "samBefore": _metric(row, "sam_before_deg", "sam_before"),
+            "samAfter": _metric(row, "sam_deg", "sam_after_deg"),
+            "nccBefore": _metric(row, "ncc_before"),
+            "nccAfter": _metric(row, "ncc_after"),
+            "path": f"images/{stem}",
+        }
+        if projection_stats:
+            scene_payload.update(
+                {
+                    "projectionBefore": _metric(
+                        projection_stats, "projection_mae_before"
+                    ),
+                    "projectionAfter": _metric(
+                        projection_stats, "projection_mae_after"
+                    ),
+                    "projectionSamBefore": _metric(
+                        projection_stats, "projection_sam_before"
+                    ),
+                    "projectionSamAfter": _metric(
+                        projection_stats, "projection_sam_after"
+                    ),
+                    "projectionDetailCosine": _metric(
+                        projection_stats, "projection_detail_cosine"
+                    ),
+                }
+            )
+        scenes.append(scene_payload)
     all_rows = rows
     data = {
         "stage": "release" if len(all_rows) == 3928 else "pilot",
@@ -417,6 +567,26 @@ def generate(
         "medianAreaMaeAfter": _median(all_rows, "area_mae_after"),
         "scenes": scenes,
     }
+    if projection_by_id is not None:
+        metric_rows = list(projection_by_id.values())
+        measured = [
+            r
+            for r in metric_rows
+            if _metric(r, "projection_mae_before") is not None
+            and _metric(r, "projection_mae_after") is not None
+        ]
+        data["projection"] = {
+            "count": len(metric_rows),
+            "measured": len(measured),
+            "improved": sum(
+                r["projection_mae_after"] < r["projection_mae_before"] for r in measured
+            ),
+            "maeBefore": _median(measured, "projection_mae_before"),
+            "maeAfter": _median(measured, "projection_mae_after"),
+            "samBefore": _median(measured, "projection_sam_before"),
+            "samAfter": _median(measured, "projection_sam_after"),
+            "detailCosine": _median(metric_rows, "projection_detail_cosine"),
+        }
     if benchmarks:
         data["benchmarks"] = _benchmarks(root)
     payload = json.dumps(_jsonable(data), indent=2, ensure_ascii=False)

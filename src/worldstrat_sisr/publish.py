@@ -124,6 +124,22 @@ def _data_card(rows: list[dict[str, Any]], revisits: list[dict[str, Any]]) -> st
         if sam and clear
         else "Quality statistics are reported in metadata.parquet."
     )
+    projection = ""
+    if rows and rows[0].get("projection_method"):
+        projection = f"""
+## Experimental back-projection
+
+The HR target uses `{rows[0]["projection_method"]}` back-projection against
+the selected Sentinel-2 B04, B03, B02 and B08 samples on clear QA pixels.
+This step deliberately transfers Sentinel-2 color into the SPOT target.
+The `projection_*` diagnostics measure input consistency after quantization.
+The same input defines both the correction and the score. Dates, masks,
+selection, proxy metrics, flags and quality decisions refer to the baseline.
+The `baseline_*` fields retain its version, HR digest and output diagnostics.
+The `area_*_after` fields measure the new target on the original raw comparison
+support. See the [method and replay instructions](https://github.com/simon-donike/worldstrat-sisr/blob/main/BENCHMARKS.md#back-projection).
+"""
+        stats = "Baseline proxy diagnostics. " + stats
     return f"""---
 license: cc-by-nc-4.0
 task_categories:
@@ -159,7 +175,7 @@ and LR is nominally 10 m.
 - Processing version: `{", ".join(versions) if versions else "unknown"}`
 
 {stats}
-
+{projection}
 The pair manifest contains source identifiers, dates, bounds, acquisition
 geometry, masks, registration shifts and residuals, spectral metrics,
 harmonization coefficients, checksums and processing provenance. The four HR

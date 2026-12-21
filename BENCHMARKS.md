@@ -4,6 +4,60 @@ Every experiment keeps the selected WorldStrat Sentinel-2 L2A image intact. The 
 
 These are exploratory processing experiments. The baseline uses the full scene to select one of 16 visits. Many experiments also reuse its geometry. A lower error indicates closer agreement with that observation at its own resolution. It does not establish true 1.5 m surface reflectance or predict the performance of a super-resolution model.
 
+## Back-projection
+
+The [scene explorer](https://simon-donike.github.io/worldstrat-sisr/#compare) shows the **luma** experiment by default. It takes local color from the selected Sentinel-2 observation and fine brightness variations from registered SPOT. The **Back-projection** tab compares this target to the previous v1.0.2 calibration, using one display stretch for the entire scene. The **Footprints** tab compares the spatial warp against fixed Sentinel-2 edges. Its diagram magnifies displacements by the indicated factor. The arrow shows the forward correction at the scene center. A field of local displacements can move different edges by different amounts.
+
+### Which version looks closest?
+
+We compared three per-image solvers on the same 128 randomly sampled training scenes, with identical observations, masks, registration and UInt16 encoding. The table gives medians of scene scores. The four-band error and angle use area averages of the decoded targets. The two RGB scores compare high-resolution samples to bilinearly interpolated Sentinel-2, using every third row and column where every contributing pixel is clear. That comparison favors matching visible color and can reward smoothing. The final two columns check whether the direction and magnitude of single-pixel differences remain similar to the previous SPOT target.
+
+| Target | Four-band MAE | Angle | RGB MAE | RGB angle | Detail cosine | Detail norm ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| Previous calibration | 0.0165199 | 2.3621° | 0.01615 | 1.923° | 1.000 | 1.000 |
+| Area transpose | 0.0000184 | 0.0071° | 0.01061 | 1.169° | 0.899 | 1.010 |
+| Smooth residual | 0.0000033 | 0.0014° | 0.01019 | 1.128° | **0.949** | 0.966 |
+| **Local color + back-projection** | **0.0000033** | **0.0013°** | **0.00873** | **0.842°** | 0.935 | 0.847 |
+
+We prioritized the visible color match. The smooth residual option preserves more SPOT contrast. These are **in-sample consistency checks**. Both the correction and the score use the selected input. A temporal change, registration error or missed cloud can transfer into the HR target. Keep the original QA flags and evaluate independent detail and geolocation separately. The [guarded experiments](#what-the-experiments-found) below address a different question by withholding regions during fitting.
+
+### Full-scene results
+
+On all **3,928 scenes**, the decoded local-color targets had lower four-band MAE and lower spectral angle than the previous targets on the same clear pixels. The selected visits and the LR and QA file hashes agree with the baseline for every pair. The comparison covers 91,769,234 clear LR locations. Medians give each scene equal weight.
+
+| Metric | Baseline | Projected |
+|---|---:|---:|
+| Area-averaged RGBN MAE | 0.0169905 | 0.0000033 |
+| Area-averaged RGBN spectral angle | 2.5567° | 0.00134° |
+| Detail cosine relative to baseline | 1 | 0.933 |
+| Detail norm ratio relative to baseline | 1 | 0.858 |
+
+**Limits of the correction.** 2,573 scenes reached the floating-point tolerance. Another 1,355 reached the 12-update cap. The 99th percentile of the saved per-scene MAE was 0.000009. Ten scenes still exceeded 0.1° and two exceeded 1°. In those two scenes, more than 99% of clear pixels with angles above 1° had a band at or below 0.0001 reflectance. Angles are sensitive to small absolute changes in such dark spectra. Detail cosine was below 0.8 on 309 scenes. The target can look substantially different from the source there. Inspect the flags and `projection_detail_cosine` before using those targets.
+
+### Reproduce the projected pairs
+
+Start with the complete baseline and its original source cache. The first command reproduces the [sample comparison](results/projection.csv). The next two generate a separate, loader-compatible release and replay every projected pixel from the original observations.
+
+```bash
+OPENBLAS_NUM_THREADS=1 uv run python scripts/compare_projection.py --limit 128
+uv run worldstrat-sisr project --run backprojection --method luma --workers 8
+uv run worldstrat-sisr validate --run backprojection --replay --workers 8
+uv run worldstrat-sisr site --projection-run backprojection --benchmarks \
+  --scenes Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028
+```
+
+Omit `--benchmarks` if you have not run the guarded comparisons. Point the loader to `DEFAULT_ROOT / "experiments" / "backprojection" / "release"`. For a pilot, use a fresh name and pass the same `--limit` to projection and validation. The comparative exhibit requires both releases to contain the same scene IDs. Each named experiment resumes from completed checkpoints, verifies asset hashes and retains the original visit choices, LR rasters, QA masks and split labels. Only the HR samples change. A full projected copy needs roughly 31 GiB of extra storage.
+
+### What changes in the solver?
+
+We adapted the unblurred [OpenSR-model correction](https://github.com/ESAOpenSR/opensr-model/blob/84c060caba313227faaf5f17790df7cdb992eaf6/opensr_model/spectral_correction.py) to unequal fractional scales. Let `D` be area averaging from the native SPOT grid to the Sentinel-2 grid. Each update adds the transpose of the masked difference `y − D(x)`, scaled by the HR/LR pixel count ratio. At an integer scale this spreads the residual evenly across the matching block. At fractional scale an HR pixel receives contributions from up to four adjacent LR cells.
+
+- `adjoint` starts with the stored baseline and uses only that update.
+- `smooth` starts with a smooth correction. It solves for a bicubic field whose area averages reproduce the clear residual and have zero change on excluded cells before clipping. This reduces visible block boundaries.
+- `luma` first modulates the interpolated clear Sentinel-2 RGB colors by the ratio of SPOT mean RGB brightness to its interpolated area average. We add 0.02 to both brightness terms to stabilize dark areas. Masked LR colors are replaced by baseline averages before interpolation. NIR retains its separate SPOT initialization. We then apply the same smooth step and iterate on all four bands.
+
+Every iteration fixes invalid HR pixels at zero and limits values to the representable range of 0 to 6.5535. Only finite observations where `qa == 0` enter the residual. Smooth fields can extend into masked areas, which remain flagged. We stop at masked RMSE ≤ 0.000002 or 12 updates. Rounding to 0.0001 reflectance steps and clipping can leave residual error. The manifest records `projection_steps`, `projection_converged`, `projection_float_rmse`, per-band errors and the baseline hashes. All reported target scores use the decoded UInt16 samples. The separate `area_*` diagnostics retain the baseline's stricter common support with raw SPOT.
+
 ## What the experiments found
 
 On **128 fresh validation footprints** the coarse quadratic correction with multiscale residuals lowered mean absolute error on 127 scenes and spectral angle on all 128 compared with the robust affine control. Across scenes, median MAE fell from **0.01423 to 0.01081** and median spectral angle from **2.287° to 1.604°**. The median paired MAE change was −0.00207, with a 95% tile bootstrap interval of −0.00279 to −0.00190. Median detail cosine was 0.9970 and the median detail norm ratio was 1.060. This method kept the direction of local differences close to the SPOT reference while increasing their overall magnitude. The result is conditional on the baseline warp and chosen visit. See the [confirmation protocol](#separate-confirmation-cohort).

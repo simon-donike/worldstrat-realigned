@@ -8,7 +8,6 @@
   <meta name="description" content="See how the WorldStrat SISR toolkit aligns Sentinel-2 and SPOT imagery. Compare six scenes, inspect quality checks and build the pairs locally.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-  <link rel="preload" href="images/00-after.webp" as="image">
   <script src="data.js"></script>
   <script defer src="site.js"></script>
 </head>
@@ -30,14 +29,15 @@
   <div class="toolbar">
     <div class="tabs" role="group" aria-label="Compare images">
       <button data-mode="input" aria-pressed="true">Input &amp; target</button>
-      <button data-mode="registration" aria-pressed="false">Registration</button>
+      <button data-mode="registration" aria-pressed="false">Footprints</button>
       <button data-mode="radiometry" aria-pressed="false">Radiometry</button>
+      <button data-mode="projection" id="projection-tab" aria-pressed="false" hidden>Back-projection</button>
     </div>
     <div class="loc"><span id="coords"></span><span id="id"></span></div>
   </div>
   <div id="viewer" class="viewer">
     <div class="stack">
-      <img id="after" alt="" draggable="false" fetchpriority="high" src="images/00-after.webp">
+      <img id="after" alt="" draggable="false" fetchpriority="high">
       <img id="before" alt="" draggable="false" fetchpriority="high" src="images/00-lr.webp">
     </div>
     <div class="labels"><b id="left">Sentinel-2 · 10 m</b><b id="right">SPOT · 1.5 m</b></div>
@@ -46,13 +46,35 @@
     <button id="zoom" aria-pressed="false" aria-label="Toggle two times magnification">2×</button>
     <span class="scene" id="scene"></span>
   </div>
+  <div class="footprint-overlay" id="footprint-overlay" hidden>
+    <svg class="footprint-inset" viewBox="-20 -20 140 140" aria-label="Registered extent of the SPOT scene on the Sentinel-2 grid" role="img">
+      <defs>
+        <marker id="arrow-head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 7 3 0 6Z" fill="#ff8756"/></marker>
+      </defs>
+      <path class="s2-grid" d="M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100"/>
+      <rect class="s2-outline" x="0" y="0" width="100" height="100"/>
+      <polygon id="footprint-after"/>
+      <line id="shift-line" x1="50" y1="50" x2="50" y2="50" marker-end="url(#arrow-head)"/>
+      <circle cx="50" cy="50" r="2" fill="#ff8756"/>
+    </svg>
+    <div class="footprint-info">
+      <span class="eyebrow">Center shift · LR pixels</span>
+      <strong id="shift-label"></strong>
+      <span class="footprint-legend"><i></i>Sentinel-2 grid <i></i>SPOT footprint</span>
+    </div>
+    <div class="motion">
+      <label for="alignment">Preview the correction <output id="applied" for="alignment">100%</output></label>
+      <input id="alignment" type="range" min="0" max="100" value="100" aria-label="Fraction of registration applied to the footprint diagram">
+      <div><span>Original</span><span id="offset-scale"></span><span>Registered</span></div>
+    </div>
+  </div>
   <div class="under">
     <p id="description" aria-live="polite">Drag the divider to compare the images.</p>
     <div class="controls"><button id="prev" aria-label="Previous scene">←</button><span id="counter"></span><button id="next" aria-label="Next scene">→</button></div>
   </div>
   <div class="strip" id="strip" role="group" aria-label="Choose a landscape"></div>
   <dl id="detail"></dl>
-  <p class="fine" id="credit"><strong id="pair-quality"></strong> The SPOT targets are pansharpened observations. The nominal pixel sizes describe the source imagery.</p>
+  <p class="fine" id="credit"><strong id="pair-quality"></strong> The targets use pansharpened SPOT imagery. Pixel sizes refer to the original sensors.</p>
   <noscript>Enable JavaScript to move the divider and select scenes. All images and measurements are served from this site.</noscript>
 </section>
 <section class="results" id="results"><div class="wrap">
@@ -62,6 +84,13 @@
   <div class="metrics" id="metrics"></div>
   <p class="fine" id="pixels"></p>
   <p class="fine" id="quality"></p>
+  <aside class="projection-note" id="projection-summary" hidden>
+    <p class="eyebrow"><i></i> Direct spectral correction</p>
+    <h3>How closely does the new target reproduce its input?</h3>
+    <p id="projection-copy"></p>
+    <p class="fine">We chose local color transfer with back-projection for these previews. Across 128 training scenes it gave the closest visible color match to interpolated Sentinel-2, with a median RGB angle of 0.84° compared with 1.92° for the previous targets. <a class="detail-link" href="https://github.com/simon-donike/worldstrat-sisr/blob/main/BENCHMARKS.md#back-projection">Compare the three methods ↗</a></p>
+    <p class="fine">These in-sample scores measure agreement with the same pixels used to adjust the targets. The correction can transfer changes between acquisition dates into the target and reduce fine contrast. It cannot verify the true surface reflectance at 1.5 m.</p>
+  </aside>
   <div class="study" id="study" hidden>
     <p class="eyebrow"><i></i> Alignment experiments</p>
     <h2>Which corrections help?</h2>
@@ -86,7 +115,8 @@
   <ol>
     <li><h3>Find a clear view</h3><p>We compare all 16 Sentinel-2 Level-2A observations for each SPOT scene. Cloud and shadow masks, the gap between dates and measured agreement all influence the choice. The manifest retains every candidate.</p></li>
     <li><h3>Line up the terrain</h3><p>We recover the geographic footprint, then match small patches of terrain to measure shifts smaller than a Sentinel-2 pixel. A more flexible warp must improve the fit in separate patches. We resample the original SPOT image once.</p></li>
-    <li><h3>Match the common bands</h3><p>We estimate blur and radiometric corrections separately for each pair. The SPOT target has red, green, blue and near-infrared bands. The original Sentinel-2 input keeps all 12 bands. We check the fit on separate regions of the scene.</p></li>
+    <li><h3>Match the common bands</h3><p>We estimate blur and radiometric corrections separately for each pair. The SPOT target has red, green, blue and near-infrared bands. The original Sentinel-2 input keeps all 12 bands. We check the initial fit on separate regions of the scene.</p></li>
+    <li><h3>Bring in Sentinel-2 color</h3><p>For the targets in the viewer, we combine local Sentinel-2 color with SPOT brightness detail. We then average all four bands over each clear Sentinel-2 pixel and project the remaining differences back onto the finer grid. The original input stays unchanged.</p></li>
     <li><h3>Keep the uncertainty visible</h3><p>SPOT combines 6 m multispectral imagery with a 1.5 m panchromatic band. Its corrected values approximate Sentinel-2 reflectance. Time gaps, terrain and different sensor responses can still affect the match. Each pair includes quality flags and validity masks.</p></li>
   </ol>
 </section>
@@ -95,6 +125,6 @@
   <div class="links"><a href="https://worldstrat.github.io/">Original project ↗</a><a href="https://doi.org/10.5281/zenodo.15382551">WorldStrat v1.1 data ↗</a><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/a6fe99561d9eb9c90b322afe664587fd-Abstract-Datasets_and_Benchmarks.html">NeurIPS paper ↗</a><a href="worldstrat.bib" download>Download BibTeX ↓</a><a href="https://github.com/simon-donike/worldstrat-sisr">Processing code ↗</a><a href="#top">Back to top ↑</a></div>
   <p>Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis created <a href="https://github.com/worldstrat/worldstrat">WorldStrat</a>. This independent toolkit builds pairs locally from their June 2025 release. The site hosts only previews and summary measurements.</p>
   <p>SPOT imagery includes material © Airbus DS 2013–2021. Its derivatives are for non-commercial use under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Contains modified Copernicus Sentinel data <span id="sentinel-years">2017–2022</span>, processed by Sentinel Hub. WorldStrat distributes Sentinel-2 imagery and labels under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Previews include cropping, resampling, registration, radiometric adjustments, display stretches, contours and WebP compression. <a href="https://zenodo.org/records/15382551/files/LICENSE.txt">Source license</a>.</p>
-  <p>Methods draw on <a href="https://doi.org/10.1109/LGRS.2026.3703947">SEN2NEON</a>, <a href="https://doi.org/10.1038/s41597-024-04214-y">SEN2NAIP</a> and <a href="https://doi.org/10.3390/data7070096">SEN2VENµS</a>. We use <a href="https://doi.org/10.1038/s41597-022-01878-2">CloudSEN12</a> for cloud and shadow masking when the scene classification layer is missing.</p>
+  <p>Methods draw on <a href="https://doi.org/10.1109/LGRS.2026.3703947">SEN2NEON</a>, <a href="https://doi.org/10.1038/s41597-024-04214-y">SEN2NAIP</a> and <a href="https://doi.org/10.3390/data7070096">SEN2VENµS</a>. We adapted <a href="https://github.com/ESAOpenSR/opensr-model/blob/main/opensr_model/spectral_correction.py">OpenSR-model back-projection</a> to fractional pixel grids. We use <a href="https://doi.org/10.1038/s41597-022-01878-2">CloudSEN12</a> for cloud and shadow masking when the scene classification layer is missing.</p>
 </div></footer>
 </body></html>
