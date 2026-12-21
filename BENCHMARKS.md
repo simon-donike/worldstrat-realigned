@@ -1,0 +1,79 @@
+# Matching SPOT targets to unchanged Sentinel-2 inputs
+
+Every experiment keeps the selected WorldStrat Sentinel-2 L2A image intact. The runner reads the original ZIP member, verifies its SHA-256 and compares all 12 decoded bands with the stored LR raster. Only the SPOT target changes. The comparative measurements use red, green, blue and near infrared, corresponding to Sentinel-2 B04, B03, B02 and B08.
+
+These are exploratory processing experiments. The baseline uses the full scene to select one of 16 visits. Many experiments also reuse its geometry. A lower error indicates closer agreement with that observation at its own resolution. It does not establish true 1.5 m surface reflectance or predict the performance of a super-resolution model.
+
+## Reproduce the experiments
+
+Follow the [build instructions](README.md#build-locally) first. These commands use the same local `WORLDSTRAT_ROOT` and do not upload imagery. For a small trial after a full baseline build, run
+
+```bash
+uv run worldstrat-benchmark --name my-trial --limit 16 --workers 4 \
+  --geometry fixed ecc_translation dense_local --operator area adaptive \
+  --mapping affine histogram multiscale quadratic --feedback none backprojection
+```
+
+The runner crosses the supplied lists. Each name identifies a resumable experiment in `benchmarks/NAME/`. It verifies the ordered baseline checkpoint digest and rejects a different grid under the same name. Use a new name after changing algorithms or dependencies. The `--run` option reads a separate baseline from `experiments/NAME/`. Use `--split all --tiles Landcover-770555` for one scene. The split defaults to train. A partial build must contain every selected tile.
+
+```bash
+bash scripts/benchmarks.sh core
+bash scripts/benchmarks.sh native
+bash scripts/benchmarks.sh consistency
+bash scripts/benchmarks.sh validation
+```
+
+For SuperGlue and OpenSR on Linux, use the separate CPU environment below. Set `PYTHON_BIN` to an environment's Python and `WORKERS` to the desired worker count. The first SuperGlue run downloads the public pretrained checkpoint, or set `WORLDSTRAT_SUPERGLUE_MODEL` to a local Transformers model directory.
+
+```bash
+export UV_PROJECT_ENVIRONMENT="$HOME/.venvs/worldstrat-options"
+uv sync --locked --no-dev
+uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" \
+  --index https://download.pytorch.org/whl/cpu --no-deps 'torchvision==0.24.1+cpu'
+uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" \
+  -r requirements-degradation.txt -r requirements-superglue.txt
+PYTHON_BIN="$UV_PROJECT_ENVIRONMENT/bin/python" WORKERS=2 bash scripts/benchmarks.sh optional
+unset UV_PROJECT_ENVIRONMENT
+bash scripts/benchmarks.sh compare
+```
+
+Inspect `failures.csv` for unavailable packages or model weights. A failed matcher is counted as a failure even if another method succeeded. To keep the candidate targets for visual inspection, pass `--save-targets` on a fresh grid or run `bash scripts/benchmarks.sh examples` for the six illustrated scenes. This last command deliberately fits on all available clear pixels and writes 90 full-resolution diagnostic Cloud-Optimized GeoTIFFs. The benchmark directory contains their relative paths and checksums. The LR raster stays in the baseline.
+
+## What changes in each experiment
+
+A variant name has the form `geometry/operator/mapping/feedback`. A fusion method, when present, prefixes the geometry with `+`. The controls are the original SPOT DN divided by 10,000, the already calibrated `stored` baseline, and `fixed/area/affine/none` fitted on the current grid's fit blocks. The last of these is the default reference for paired comparisons.
+
+| Stage | Available methods |
+|---|---|
+| Source | Published pansharpened SPOT, bilinear 6 m RGBN upsampling, additive high-pass 1.5 m PAN injection, local PAN-to-blurred-PAN ratio injection |
+| Registration | Geographic bounds, fixed baseline warp, refitted baseline matcher, phase correlation, multiscale ECC translation or affine, SIFT and RANSAC, regularized Farnebäck flow, SuperPoint and SuperGlue with a robust similarity transform |
+| Degradation | Area integration, fixed Gaussian blur (σ 0.52 LR pixels) after integration, Gaussian blur (σ 0.5 HR pixels) before integration, per-band adaptive blur, OpenSR optical degradation |
+| Global color | Identity, mean and standard deviation, robust per-band affine, 128-point histogram transfer, slope-constrained 32-point transfer, regularized cross-band affine, covariance transport, variance-scaled robust multiband affine or quadratic response |
+| Local color | Residuals smoothed at 2 or 15 LR pixels, multiscale residuals at 18, 7 and 2.5 pixels, coarse-scale multiband adjustments that retain per-band gains on fine SPOT texture |
+| Feedback | None, additive or ratio updates globally or spatially, five damped smooth back-projection steps, five bounded normalized area-transpose updates, full or half-strength inverse cubic correction |
+
+All coefficients, shifts and local fields are estimated per scene. No cross-scene training is performed. The coarse color variants fit a multiband response on degraded SPOT. They apply its difference from a per-band affine prediction at LR scale, then interpolate that difference to the HR image. The multiscale version also estimates residual surfaces using the fit pixels. The quadratic response uses four linear terms, their squares with linear tails and an intercept.
+
+The area transpose uses fractional pixel overlaps separately on each axis. With an additional blur, it is an approximate update direction. The cubic inverse solves the separable area-average response of bicubic interpolation, with zero residual outside the fit support. Its correction is bounded to ±0.12 reflectance before weighting. Exact consistency can be lost at masked pixels, during clipping or on UInt16 encoding. The smooth and inverse methods can transfer real temporal changes, cloud contamination or LR artifacts to an HR target.
+
+- [SuperGlue, Sarlin et al., CVPR 2020](https://arxiv.org/abs/1911.11763) uses the [outdoor model](https://huggingface.co/magic-leap-community/superglue_outdoor/tree/f4041f88aa6789c46558efaafc98316c6b58a382). Observe the [upstream terms](https://github.com/magicleap/SuperGluePretrainedNetwork/blob/master/LICENSE) when using these weights. The benchmark rejects insufficient matches and out-of-bounds warps.
+- [ESA OpenSR degradation](https://github.com/ESAOpenSR/opensr-degradation) uses the deterministic per-band blur and reduction stage of `opensr-degradation==1.0.1`, with noise disabled. We area-resample SPOT to a 4× LR working grid to match the package's NAIPd scale. This is an optical approximation. The NAIP radiometry networks are unused.
+- [WorldStrat sources, papers and imagery licenses](README.md#citation-and-credits) also apply to these experiments.
+
+## Scoring and safeguards
+
+1. **Keep the visit fixed.** Use the baseline's chosen Sentinel-2 observation for every method on a tile. The training sample follows a deterministic shuffle stratified by source and IPCC class. This deliberately gives uncommon categories more weight than their prevalence in the release.
+2. **Hide LR values during fitting.** Divide each scene into 5 × 5 spatial blocks, 15 for fitting, five for tuning and five for scoring. Exclude image edges, block margins, invalid pixels, cloud and shadow. Fill withheld LR samples for feature extraction using only the visible fit values. Reject any transformation that loses even one tuning or scoring pixel. Fixed geometry and the stored baseline retain full-scene information from their original processing.
+3. **Use common measurements.** Simulate the saved UInt16 target and reduce it to the LR grid by area averaging, irrespective of how a candidate was fitted. A second measurement uses the same fixed blur for every method. Report MAE, RMSE, signed bias, channel errors, spectral angle in degrees and an edge correlation. The residual shift comes from local template matches in scoring blocks with subpixel peak interpolation. Ambiguous or missing matches reduce coverage.
+4. **Inspect texture.** Compare adjacent-pixel HR differences with those of uncorrected pansharpened SPOT under the same warp, including for `stored` and native fusion experiments. Cosine measures direction agreement and the norm ratio measures strength. A constant gain can preserve the cosine while changing contrast considerably. These statistics cannot detect every artifact or judge the warp itself.
+5. **Compare like with like.** Pair results by tile. Negative median differences favor the candidate. For correlation the sign is reversed. The 95% intervals are percentile intervals from 1,000 tile bootstrap draws with seed 42. Nearby or overlapping footprints can be correlated. Intervals are exploratory and unadjusted for the number of methods examined.
+6. **Choose without viewing the score block.** The optional per-scene selector minimizes tuning MAE among successful candidates, excluding `stored` and `original`. On the five-rotation validation sweep we select separately inside each rotation, average within each tile, and only then compute medians and bootstrap intervals. Incomplete tiles are excluded per method. The split is for exploration. Final test scenes are excluded from the method sweeps.
+
+The separate `--consistency` diagnostic exposes clear scoring pixels to radiometric fitting with the baseline warp held fixed. This measures how closely a target can be forced to reproduce its own LR input. The comparison tool rejects these runs. Use them to inspect artifacts and target leakage, never as independent accuracy estimates.
+
+## Local outputs
+
+- `benchmarks/NAME/config.json` stores the grid, tile order, split and baseline digest. `scenes/` holds resumable measurements. Per-scene visit numbers, LR digests, fit counts, errors and rejection reasons are in `measurements.parquet`.
+- `summary.csv` provides medians and paired intervals. `selected_on_tune.parquet` records guarded choices only. Each run also writes a failure breakdown when applicable.
+- `comparisons/NAME/` merges compatible runs, checks common observations, removes repeated controls and writes a combined `summary.csv`, `selections.parquet` and `per_scene.parquet`. Example usage is `uv run worldstrat-compare --name joint --runs spatial-train superglue-train`.
+- For a later full audit, select the candidate list first, then use a new benchmark name with `--split all --limit 3928`. Keep the test split out of method selection. The benchmark commands never replace the baseline manifest.

@@ -18,7 +18,7 @@ const text = (tag, value) => {
 
 function renderResults(data) {
   const total = data.count.toLocaleString('en');
-  $('stage').textContent = data.stage === 'pilot' ? 'Pilot results' : 'Full build results';
+  $('stage').textContent = data.stage === 'pilot' ? 'Pilot results' : 'Full baseline · Experimental';
   $('coverage').textContent = 'We compared ' + data.candidates.toLocaleString('en') +
     ' Sentinel-2 observations and kept one for each of ' + total + ' SPOT scenes. The medians below compare the images at Sentinel-2 resolution before and after alignment.';
   const metrics = [
@@ -45,6 +45,39 @@ function renderResults(data) {
   $('quality').textContent = 'We could measure local shifts in ' + data.measured.toLocaleString('en') +
     ' scenes. Missing measurements are excluded from the medians. ' + data.passed.toLocaleString('en') +
     ' of ' + total + ' pairs passed all checks, including at least 90% clear overlap, a gap of at most 40 days, a median residual of at most one SPOT pixel, a 90th percentile residual of at most half a Sentinel-2 pixel and a spectral angle of at most 2°. The other pairs are flagged.';
+}
+
+function study(panels) {
+  const tabs = Array.from(document.querySelectorAll('[data-panel]'));
+  const descriptions = {
+    color: 'training scenes. We kept the baseline’s full-scene registration fixed and fitted each color correction on separate blocks from those used for scoring.',
+    geometry: 'training scenes. Each matcher saw the same fit blocks. We measured the shift on withheld patches in Sentinel-2 pixels and applied the same type of affine color correction throughout.',
+    validation: 'validation scenes. We rotated the held-out blocks five times with baseline registration fixed, then averaged each scene’s scores. The per-scene choice uses the lowest error on separate tuning blocks in each rotation.'
+  };
+  function draw(key) {
+    const {n, rows} = panels[key];
+    tabs.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.panel === key)));
+    $('protocol').textContent = 'Median results across ' + n + ' ' + descriptions[key];
+    const spatial = key === 'geometry';
+    $('unit').textContent = spatial ? 'Shift · px' : 'Angle · °';
+    const max = Math.max(...rows.map(row => row[1]));
+    const chart = [...rows].sort((a,b) => a[1]-b[1]).map(([method,value,mae]) => {
+      const tr = document.createElement('tr');
+      const label = text('th',method);
+      label.scope='row';
+      const cell = document.createElement('td');
+      const rule = document.createElement('div');
+      rule.className='rule';
+      rule.style.setProperty('--extent', (100*value/(max||1))+'%');
+      cell.append(rule, text('span',value.toFixed(spatial?3:2)));
+      tr.append(label,cell,text('td',mae.toFixed(5)));
+      return tr;
+    });
+    $('bars').replaceChildren(...chart);
+  }
+  tabs.forEach(b => b.onclick = () => draw(b.dataset.panel));
+  draw('color');
+  $('study').hidden=false;
 }
 
 function explorer(scenes) {
@@ -129,12 +162,13 @@ function explorer(scenes) {
   render();
 }
 
-// A local script works when opened directly from a private checkout.
+// A local script keeps the comparisons available in an offline checkout.
 const data = window.WORLDSTRAT_DATA;
 if (data?.scenes?.length) {
   const years = [...new Set(data.scenes.map(s => s.lrDate?.slice(0,4)).filter(Boolean))].sort();
   if (years.length) $('sentinel-years').textContent = years.join(', ');
   renderResults(data);
+  if(data.benchmarks) study(data.benchmarks);
   explorer(data.scenes);
 } else {
   $('description').textContent='The scene index is missing. Regenerate the exhibit to restore it.';

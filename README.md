@@ -1,10 +1,12 @@
 # WorldStrat SISR
 
-[Explore the comparisons](https://simon-donike.github.io/worldstrat-sisr/) · [Original WorldStrat project](https://worldstrat.github.io/) · [Source data](https://doi.org/10.5281/zenodo.15382551) · [Citation and credits](#citation-and-credits)
+[Explore the comparisons](https://simon-donike.github.io/worldstrat-sisr/) · [Matching benchmarks](BENCHMARKS.md) · [Original WorldStrat project](https://worldstrat.github.io/) · [Source data](https://doi.org/10.5281/zenodo.15382551) · [Citation and credits](#citation-and-credits)
 
 This independent processing toolkit builds one observed Sentinel-2 input and one spatially aligned, radiometrically corrected SPOT target per [WorldStrat](https://worldstrat.github.io/) scene. It evaluates all 16 revisits for each of the 3,928 tile IDs in WorldStrat v1.1.
 
-The repository contains processing code, tests and a small set of WebP previews. Run the pipeline to create the full dataset locally. All source files come from the original providers. The pipeline has no upload step.
+The repository contains processing code, tests, aggregate measurements and a small set of WebP previews. Run the pipeline to create the full dataset locally. All source files come from the original providers. The pipeline has no upload step.
+
+**Experimental baseline.** The current build preserves the original Sentinel-2 values and calibrates SPOT separately for each pair. The [benchmark suite](BENCHMARKS.md) tests other registration, fusion, optical and color corrections, including SuperGlue, OpenSR, histogram matching and back-projection. Running a benchmark leaves the baseline intact. A final processing method has yet to be selected.
 
 The release contains full scenes. The number of LR pixels varies with the original geographic grid. A 157 × 159 input and a 1,054 × 1,054 target can cover the same footprint. Use the recorded transforms or the loader to match crops.
 
@@ -71,6 +73,15 @@ with rasterio.open(cache / scene.rgbn) as src:
 
 ### Try another alignment
 
+To compare methods on an existing baseline without rebuilding all 16 visits, run
+
+```bash
+uv run worldstrat-benchmark --name trial-colors --limit 16 --operator area psf \
+  --mapping affine histogram multiscale quadratic coarse_multiscale
+```
+
+See the [benchmark protocol and results](BENCHMARKS.md) for masked evaluation, paired comparisons, optional dependencies and full-resolution experimental outputs.
+
 Give each experiment a new name. The following commands read the existing source cache and write separate checkpoints, rasters, indexes, QA reports and an offline exhibit under `experiments/trial-01/`. They leave the main release and other experiments intact.
 
 ```bash
@@ -127,7 +138,7 @@ uv run pytest -q
 uv run worldstrat-sisr site --scenes Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028
 ```
 
-Use the [interactive comparison site](https://simon-donike.github.io/worldstrat-sisr/) or open [docs/index.html](docs/index.html) in a browser from a local checkout. The comparison tool loads WebP previews on demand and works offline. To regenerate it, use a completed build and its source cache. The six scenes are illustrative. The statistics cover the entire indexed build.
+Use the [interactive comparison site](https://simon-donike.github.io/worldstrat-sisr/) or open [docs/index.html](docs/index.html) in a browser from a local checkout. The comparison tool loads WebP previews on demand and works offline. To regenerate it, use a completed build and its source cache. Append `--benchmarks` after generating the [benchmark comparisons](BENCHMARKS.md#reproduce-the-experiments) to include the experimental charts. The six scenes are illustrative. The before-and-after statistics cover the indexed baseline. Each experimental chart states its own sample size.
 
 ## Citation and credits
 

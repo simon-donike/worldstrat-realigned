@@ -94,6 +94,11 @@ def main(argv=None):
         if name == "site":
             sub.add_argument("--output", type=Path)
             sub.add_argument(
+                "--benchmarks",
+                action="store_true",
+                help="Include aggregate charts from the train and validation comparisons",
+            )
+            sub.add_argument(
                 "--scenes", nargs="+", help="Explicit scene IDs in display order"
             )
     args = parser.parse_args(argv)
@@ -160,7 +165,13 @@ def main(argv=None):
         from .webassets import generate
 
         output = args.output or (root / "site" if args.run else Path("docs"))
-        data = generate(root, output, args.scenes, source_root=source_root)
+        data = generate(
+            root,
+            output,
+            args.scenes,
+            source_root=source_root,
+            benchmarks=args.benchmarks,
+        )
         if args.run:
             import shutil
 

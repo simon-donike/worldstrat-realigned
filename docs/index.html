@@ -62,6 +62,22 @@
   <div class="metrics" id="metrics"></div>
   <p class="fine" id="pixels"></p>
   <p class="fine" id="quality"></p>
+  <div class="study" id="study" hidden>
+    <p class="eyebrow"><i></i> Alignment experiments</p>
+    <h2>Which corrections help?</h2>
+    <div class="tabs" role="group" aria-label="Benchmark comparison">
+      <button data-panel="color" aria-pressed="true">Color</button>
+      <button data-panel="geometry" aria-pressed="false">Geometry</button>
+      <button data-panel="validation" aria-pressed="false">Validation</button>
+    </div>
+    <p class="fine" id="protocol" aria-live="polite"></p>
+    <table aria-describedby="protocol">
+      <thead><tr><th scope="col">Method</th><th scope="col" id="unit">Spectral angle</th><th scope="col">MAE</th></tr></thead>
+      <tbody id="bars"></tbody>
+    </table>
+    <p class="fine">Lower values indicate closer agreement. We average the four absolute band errors in reflectance units to get MAE. Each panel uses only scenes with measurements for every method shown. The baseline selected the Sentinel-2 visit using the full scene. The experiments leave that visit unchanged.</p>
+    <a class="notes" href="https://github.com/simon-donike/worldstrat-sisr/blob/main/BENCHMARKS.md">View protocols, failure rates and all comparisons ↗</a>
+  </div>
 </div></section>
 <section id="method" class="wrap method">
   <div><p class="eyebrow"><i></i> Processing</p><h2>From 16 visits <br>to one pair</h2></div>
