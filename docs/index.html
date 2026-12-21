@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f0">
   <title>WorldStrat SISR · Satellite image pairs</title>
-  <meta name="description" content="See how the WorldStrat SISR toolkit aligns Sentinel-2 and SPOT imagery. Compare six scenes, inspect quality checks and build the pairs locally.">
+  <meta name="description" content="Train single-image super-resolution models on real Sentinel-2 inputs paired with aligned 1.5 m SPOT targets. Compare eight landscapes from WorldStrat and inspect the full dataset results.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script src="data.js"></script>
@@ -23,7 +23,7 @@
     <p class="eyebrow"><i></i> Single-image super-resolution</p>
     <h1 id="name">WorldStrat <em>SISR</em></h1>
   </div>
-  <p class="intro">One Sentinel-2 observation for each SPOT scene. Explore six examples from <a href="https://worldstrat.github.io/">WorldStrat</a> at 10&nbsp;m and 1.5&nbsp;m, then inspect the alignment.</p>
+  <p class="intro">Train a model to sharpen a single Sentinel-2 image. Each pair combines a real 10 m observation with a 1.5 m SPOT target aligned to the same features and colors.</p>
 </section>
 <section class="wrap explorer" id="compare" aria-label="Scene explorer">
   <div class="toolbar">
@@ -72,10 +72,30 @@
     <p id="description" aria-live="polite">Drag the divider to compare the images.</p>
     <div class="controls"><button id="prev" aria-label="Previous scene">←</button><span id="counter"></span><button id="next" aria-label="Next scene">→</button></div>
   </div>
+  <p class="selection-note" id="selection-note" hidden></p>
   <div class="strip" id="strip" role="group" aria-label="Choose a landscape"></div>
   <dl id="detail"></dl>
-  <p class="fine" id="credit"><strong id="pair-quality"></strong> The targets use pansharpened SPOT imagery. Pixel sizes refer to the original sensors.</p>
+  <p class="fine" id="credit"><strong id="pair-quality"></strong> The 1.5 m target combines SPOT panchromatic detail with multispectral color. It is an estimate of how the scene might look at finer resolution.</p>
   <noscript>Enable JavaScript to move the divider and select scenes. All images and measurements are served from this site.</noscript>
+</section>
+<section class="wrap use-pairs" id="why-sisr" aria-labelledby="why-heading">
+  <p class="eyebrow"><i></i> Training data</p>
+  <h2 id="why-heading">Why use these pairs for SISR?</h2>
+  <div class="use-grid">
+    <article>
+      <h3>Start with a real observation</h3>
+      <p>A model deployed on Sentinel-2 sees the sensor’s blur, noise and spectral response. Simply shrinking a sharper image can miss those properties. We select one Level-2A visit from <a href="https://worldstrat.github.io/">WorldStrat</a> and preserve all 12 supplied bands on the 10 m grid.</p>
+    </article>
+    <article>
+      <h3>Keep edges in the right place</h3>
+      <p>If a road shifts between images, a pixel loss can penalize a correctly placed edge. We register SPOT to Sentinel-2 at subpixel precision and match red, green, blue and near-infrared values per scene. SPOT supplies the finer spatial detail.</p>
+    </article>
+    <article>
+      <h3>Choose training patches</h3>
+      <p>Start with pairs that passed the quality checks. The loader maps a crop across both grids, even when the scale ratio is fractional. Use the clear-pixel and target validity masks to exclude clouds, shadows and missing coverage.</p>
+      <a class="example-link" href="https://github.com/simon-donike/worldstrat-sisr#read-a-pair">Load a pair in Python ↗</a>
+    </article>
+  </div>
 </section>
 <section class="results" id="results"><div class="wrap">
   <p class="eyebrow"><i></i> <span id="stage">Measured results</span></p>

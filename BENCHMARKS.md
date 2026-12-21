@@ -42,8 +42,7 @@ Start with the complete baseline and its original source cache. The first comman
 OPENBLAS_NUM_THREADS=1 uv run python scripts/compare_projection.py --limit 128
 uv run worldstrat-sisr project --run backprojection --method luma --workers 8
 uv run worldstrat-sisr validate --run backprojection --replay --workers 8
-uv run worldstrat-sisr site --projection-run backprojection --benchmarks \
-  --scenes Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028
+uv run worldstrat-sisr site --projection-run backprojection --benchmarks
 ```
 
 Omit `--benchmarks` if you have not run the guarded comparisons. Point the loader to `DEFAULT_ROOT / "experiments" / "backprojection" / "release"`. For a pilot, use a fresh name and pass the same `--limit` to projection and validation. The comparative exhibit requires both releases to contain the same scene IDs. Each named experiment resumes from completed checkpoints, verifies asset hashes and retains the original visit choices, LR rasters, QA masks and split labels. Only the HR samples change. A full projected copy needs roughly 31 GiB of extra storage.
@@ -101,7 +100,7 @@ uv run worldstrat-benchmark --name my-trial --limit 16 --workers 4 \
   --mapping affine histogram multiscale quadratic --feedback none backprojection
 ```
 
-The runner crosses the supplied lists. Each name identifies a resumable experiment in `benchmarks/NAME/`. It verifies the ordered baseline checkpoint digest and rejects a different grid under the same name. Use a new name after changing algorithms or dependencies. The `--run` option reads a separate baseline from `experiments/NAME/`. Use `--split all --tiles Landcover-770555` for one scene. The split defaults to train. A partial build must contain every selected tile.
+The runner crosses the supplied lists. Each name identifies a resumable experiment in `benchmarks/NAME/`. It verifies the ordered baseline checkpoint digest and rejects a different grid under the same name. Use a new name after changing algorithms or dependencies. The `--run` option reads a separate baseline from `experiments/NAME/`. Use `--split all --tiles Landcover-730059` for one scene. The split defaults to train. A partial build must contain every selected tile.
 
 ```bash
 bash scripts/benchmarks.sh core
@@ -158,7 +157,7 @@ The area transpose uses fractional pixel overlaps separately on each axis. With 
 3. **Use common measurements.** Simulate the saved UInt16 target and reduce it to the LR grid by area averaging, irrespective of how a candidate was fitted. A second measurement uses the same fixed blur for every method. Report MAE, RMSE, signed bias, channel errors, spectral angle in degrees and an edge correlation. The residual shift comes from local template matches in scoring blocks with subpixel peak interpolation. Ambiguous or missing matches reduce coverage.
 4. **Inspect texture.** Compare adjacent-pixel HR differences with those of uncorrected pansharpened SPOT under the same warp, including for `stored` and native fusion experiments. Cosine measures direction agreement and the norm ratio measures strength. A constant gain can preserve the cosine while changing contrast considerably. These statistics cannot detect every artifact or judge the warp itself.
 5. **Compare like with like.** Pair results by tile. Negative median differences favor the candidate. For correlation the sign is reversed. The 95% intervals are percentile intervals from 1,000 tile bootstrap draws with seed 42. Nearby or overlapping footprints can be correlated. Intervals are exploratory and unadjusted for the number of methods examined.
-6. **Choose without viewing the score block.** The optional per-scene selector minimizes tuning MAE among successful candidates, excluding `stored` and `original`. On the five-rotation validation sweep we select separately inside each rotation, average within each tile, and only then compute medians and bootstrap intervals. Incomplete tiles are excluded per method. The split is for exploration. The method rankings exclude all test scenes. One illustrative tile, `Landcover-770555`, belongs to the test split and was used for display, smoke tests and unranked in-sample examples.
+6. **Choose without viewing the score block.** The optional per-scene selector minimizes tuning MAE among successful candidates, excluding `stored` and `original`. On the five-rotation validation sweep we select separately inside each rotation, average within each tile, and only then compute medians and bootstrap intervals. Incomplete tiles are excluded per method. The split is for exploration. The method rankings exclude all test scenes. An earlier illustration used a test tile for display, smoke tests and unranked in-sample examples. The current gallery draws exclusively from the training split.
 
 The separate `--consistency` diagnostic exposes clear scoring pixels to radiometric fitting with the baseline warp held fixed. This measures how closely a target can be forced to reproduce its own LR input. The comparison tool rejects these runs. Use them to inspect artifacts and target leakage, never as independent accuracy estimates.
 

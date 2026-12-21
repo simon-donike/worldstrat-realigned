@@ -50,9 +50,9 @@ case "${1:-}" in
     compare_grids validation --runs confirmation-val-{0..4} psf-val-{0..4} coarse-val-{0..4}
     ;;
   examples)
-    scenes=(--split all --tiles Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028)
-    run_grid inspect-comparisons "${scenes[@]}" --operator area --mapping affine histogram multiscale --feedback none adjoint backprojection cubic_half cubic_inverse --consistency --save-targets
-    run_grid inspect-shortlist "${scenes[@]}" --operator area psf --mapping coarse_multiscale quadratic --feedback none --consistency --save-targets
+    scenes=(--split train --tiles Landcover-730059 Landcover-750496 Landcover-771485 Landcover-1210235 Landcover-1568936 Landcover-322020 Landcover-975316 Landcover-864892)
+    run_grid showcase-comparisons "${scenes[@]}" --operator area --mapping affine histogram multiscale --feedback none adjoint backprojection cubic_half cubic_inverse --consistency --save-targets
+    run_grid showcase-shortlist "${scenes[@]}" --operator area psf --mapping coarse_multiscale quadratic --feedback none --consistency --save-targets
     ;;
   *) echo "Usage: bash scripts/benchmarks.sh {core|optional|native|consistency|validation|compare|examples}" >&2; exit 2 ;;
 esac

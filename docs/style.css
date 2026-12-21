@@ -80,7 +80,7 @@ em{color:var(--orange);font-style:normal}
 .controls{flex-shrink:0;gap:15px}
 .controls button{width:37px;height:37px;border:1px solid var(--line);border-radius:100%;font-size:21px}
 .controls button:hover{border-color:var(--ink)}
-.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
 .strip button{text-align:left;overflow:hidden;padding-bottom:7px;border-bottom:3px solid transparent}
 .strip button[aria-pressed=true]{border-color:var(--orange)}
 .strip img{display:block;width:100%;aspect-ratio:1.8;object-fit:cover}
@@ -119,7 +119,7 @@ footer p{max-width:80em;font-size:13px}
 h1{font-size:clamp(34px,10.7vw,88px)}
 #id{display:none}.viewer{aspect-ratio:1.5}
 .metrics{gap:20px}.metric h3{font-size:18px}
-.strip{gap:9px}.strip span{font-size:10px}.method{display:block}.method br{display:none}.method h2 br:after{content:" "}
+.strip{gap:9px;grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}.strip span{font-size:10px}.method{display:block}.method br{display:none}.method h2 br:after{content:" "}
 }
 @media(max-width:680px){
 .wrap{width:91%}.bar{height:62px;justify-content:space-between}.brand{font-size:17px}.brand img{width:29px;height:29px}.external{padding:6px 10px}.bar a.external{font-size:12px}
@@ -127,7 +127,7 @@ nav,.loc{display:none}.hero{padding-block:34px 26px}.eyebrow{font-size:10px}.int
 .toolbar{height:51px}.tabs{gap:0;justify-content:space-between;width:100%}.tabs button{font-size:14px}
 .viewer{aspect-ratio:.96}.labels{padding:10px}.labels b,.scene{font-size:9px;padding:6px 7px}.scene{bottom:11px;left:10px}#zoom{bottom:10px;right:10px;padding:8px}
 .divider span{height:39px;width:39px}.under{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:13px}.under p{font-size:13px;min-height:40px}
-.controls{width:100%;justify-content:space-between}.strip{grid-template-columns:repeat(3,1fr)}.strip span{font-size:9px}.strip img{aspect-ratio:1.55}
+.controls{width:100%;justify-content:space-between}.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.strip span{font-size:9px;overflow-wrap:anywhere}.strip img{aspect-ratio:1.55}
 .toolbar .tabs button{font-size:clamp(11px,3.5vw,14px)}
 #detail dd{font-size:clamp(14px,4vw,16px);overflow-wrap:anywhere}
 dl{grid-template-columns:repeat(2,1fr);gap:18px}dt{font-size:10px}
@@ -159,3 +159,12 @@ dl{grid-template-columns:repeat(2,1fr);gap:18px}dt{font-size:10px}
 .notes{font-size:13px}.study .fine{font-size:13px}.rule{height:4px}
 .projection-note{padding:18px 14px}.projection-note h3{font-size:21px}
 }
+.selection-note{margin:0 0 12px;color:var(--muted);font:11px/1.6 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.use-pairs{border-top:1px solid var(--line);margin-top:clamp(36px,5vw,76px);padding-top:clamp(36px,5vw,76px)}
+.use-pairs h2{font-size:clamp(35px,4.2vw,64px);letter-spacing:-.06em;line-height:1.04}
+.use-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,70px);margin-top:clamp(26px,3vw,44px)}
+.use-grid h3{margin:0 0 10px;font-size:clamp(20px,1.75vw,26px);font-weight:550;letter-spacing:-.04em;line-height:1.14}
+.use-grid p{line-height:1.6;color:var(--muted);font-size:16px}
+.use-grid a{text-decoration:underline;text-underline-offset:.2em}
+.example-link{display:inline-block;margin-top:12px}
+@media(max-width:850px){.use-grid{grid-template-columns:1fr;gap:24px}.use-grid p{max-width:60ch}.selection-note{font-size:10px}}

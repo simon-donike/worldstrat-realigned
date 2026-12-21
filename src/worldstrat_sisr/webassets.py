@@ -220,6 +220,60 @@ def _metric(row: dict[str, Any], *names: str) -> float | None:
     return None
 
 
+# The titles describe visible landmarks. The original source labels stay
+# in the manifest. Each example has a different dominant WorldCover class.
+SHOWCASE = {
+    "Landcover-730059": (
+        "Farmland",
+        "Follow the road across the lower half of the fields. Look for the narrow tracks that meet it.",
+    ),
+    "Landcover-750496": (
+        "Wetland",
+        "Trace the green channel between the dark pools and the ridges of pale vegetation.",
+    ),
+    "Landcover-771485": (
+        "Town edge",
+        "Follow the diagonal road where closely spaced roofs give way to open ground.",
+    ),
+    "Landcover-1210235": (
+        "Ice field",
+        "Find the dark fractures near the center. The fine streaks in the ice are easiest to see on the right.",
+    ),
+    "Landcover-1568936": (
+        "Forest",
+        "Compare the straight edges of the clearings with the uneven texture of the surrounding canopy.",
+    ),
+    "Landcover-322020": (
+        "Shrubland",
+        "Follow the pale tracks over the low ridges. Look for individual shrubs along their edges.",
+    ),
+    "Landcover-975316": (
+        "Dry grassland",
+        "Trace the diagonal bands of red soil and the scattered dark patches of vegetation.",
+    ),
+    "Landcover-864892": (
+        "Desert",
+        "Look for the fine channels that join the broad, pale wash at the foot of the slope.",
+    ),
+}
+
+
+def _showcase_candidate(row):
+    """Check baseline quality before using a scene as a public highlight."""
+    return (
+        row.get("source") == "Landcover"
+        and row.get("split") == "train"
+        and row.get("quality_pass") is True
+        and not row.get("cross_split_overlap")
+        and (_metric(row, "clear_fraction") or 0) >= 0.92
+        and (gap := _metric(row, "delta_days")) is not None
+        and abs(gap) <= 1
+        and (after := _metric(row, "residual_median_lr")) is not None
+        and after < 0.15
+        and after < (_metric(row, "residual_initial_lr") or 0)
+    )
+
+
 def _choose(
     rows: list[dict[str, Any]], scene_ids: Iterable[str] | None
 ) -> list[dict[str, Any]]:
@@ -230,32 +284,35 @@ def _choose(
         if missing:
             raise ValueError(f"Unknown scene IDs: {missing}")
         return [by_id[x] for x in wanted]
-    sensitive = {"amnesty", "unhcr", "asmspotter"}
-    safe = [r for r in rows if str(r.get("source", "")).lower() not in sensitive]
-    candidates = [r for r in safe if str(r.get("source", "")).lower() == "landcover"]
-    if len(candidates) < 6:
-        candidates += [
-            r for r in safe if str(r.get("source", "")).lower() != "landcover"
-        ]
-    # Prefer measurable improvements and spread examples across the source.
-    candidates.sort(
-        key=lambda r: (
-            -(_metric(r, "ncc_after") or -1) + (_metric(r, "ncc_before") or 0),
-            _metric(r, "sam_deg") if _metric(r, "sam_deg") is not None else 999,
-        )
+    # The complete build has a fixed order so site regeneration cannot swap
+    # a showcase scene for a flagged or held-out tile. Keep small local
+    # pilots useful even when they contain few eligible examples.
+    by_id = {r["id"]: r for r in rows if r.get("id") and _showcase_candidate(r)}
+    reviewed = [by_id[key] for key in SHOWCASE if key in by_id]
+    if len(reviewed) == len(SHOWCASE):
+        return reviewed
+    candidates = sorted(
+        by_id.values(), key=lambda r: (float(r["residual_median_lr"]), r["id"])
     )
-    result: list[dict[str, Any]] = []
-    labels: set[str] = set()
-    for row in candidates:
-        label = str(row.get("IPCC Class", row.get("label", "Scene")))
-        if label not in labels or len(result) >= 6:
-            result.append(row)
-            labels.add(label)
-        if len(result) == 6:
-            break
-    return (
-        result + [r for r in candidates if r["id"] not in {a["id"] for a in result}]
-    )[:6]
+    if not candidates:
+        candidates = [
+            r for r in rows if str(r.get("source", "")).lower() == "landcover"
+        ]
+        candidates.sort(key=lambda r: (not r.get("quality_pass"), r["id"]))
+    selected = list(reviewed)
+    seen = {r["id"] for r in selected}
+    classes = {r.get("IPCC Class") for r in selected}
+    for unique in (True, False):
+        for row in candidates:
+            category = row.get("IPCC Class")
+            if row["id"] in seen or (unique and category in classes):
+                continue
+            selected.append(row)
+            seen.add(row["id"])
+            classes.add(category)
+            if len(selected) == len(SHOWCASE):
+                return selected
+    return selected
 
 
 def _matrix(row: dict[str, Any]) -> np.ndarray:
@@ -529,6 +586,8 @@ def generate(
             "nccAfter": _metric(row, "ncc_after"),
             "path": f"images/{stem}",
         }
+        if scene_id in SHOWCASE:
+            scene_payload["title"], scene_payload["landmark"] = SHOWCASE[scene_id]
         if projection_stats:
             scene_payload.update(
                 {
@@ -567,6 +626,10 @@ def generate(
         "medianAreaMaeAfter": _median(all_rows, "area_mae_after"),
         "scenes": scenes,
     }
+    if [scene["id"] for scene in scenes] == list(SHOWCASE) and all(
+        _showcase_candidate(row) for row in chosen
+    ):
+        data["curated"] = True
     if projection_by_id is not None:
         metric_rows = list(projection_by_id.values())
         measured = [

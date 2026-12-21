@@ -7,8 +7,7 @@ const modes = {
   radiometry: ['before', 'after', 'Raw registered SPOT', 'Harmonized SPOT', 'Both views use the registered SPOT footprint. The left view shows raw digital numbers divided by 10,000.'],
   projection: ['after', 'projected', 'Baseline harmonized', 'Back-projected', 'Compare the previous scene-wide calibration with local Sentinel-2 color transfer and back-projection. Both use the same SPOT registration and display stretch.']
 };
-const labels = {'Landcover-613267':'Rock formations'};
-const label = scene => labels[scene.id] || scene.label || scene.id;
+const label = scene => scene.title || scene.label || scene.id;
 const fmt = (v, unit='', digits=2) => Number.isFinite(v) ? v.toFixed(digits) + unit : '—';
 const coord = (v, pos, neg) => Math.abs(v).toFixed(3) + '°' + (v<0 ? neg : pos);
 const text = (tag, value) => {
@@ -18,9 +17,14 @@ const text = (tag, value) => {
 };
 
 function renderResults(data) {
+  const highlights = $('selection-note');
+  if (data.curated) {
+    highlights.textContent = 'Selected examples · ' + data.scenes.length + ' training pairs that passed all checks · Same day or one day apart';
+    highlights.hidden = false;
+  }
   const total = data.count.toLocaleString('en');
   $('stage').textContent = data.stage === 'pilot' ? 'Pilot results' : 'Full baseline · Experimental';
-  $('coverage').textContent = 'We compared ' + data.candidates.toLocaleString('en') +
+  $('coverage').textContent = (data.curated ? 'The results below cover the entire dataset. ' : '') + 'We compared ' + data.candidates.toLocaleString('en') +
     ' Sentinel-2 observations and kept one for each of ' + total + ' SPOT scenes. The medians below compare the images at Sentinel-2 resolution before and after alignment.';
   const metrics = [
     ['Baseline · residual shift', 'Sentinel-2 pixels · lower is better', data.medianResidualBefore, data.medianResidualAfter, ''],
@@ -194,10 +198,12 @@ function explorer(scenes) {
     $('before').src = files[0];
     $('after').src = files[1];
     $('before').alt = label(s)+' – '+left;
-    $('after').alt = label(s)+' – '+right;
+    $('after').alt = label(s)+' – '+right+(s.landmark ? '. '+s.landmark : '');
     $('left').textContent = left;
     $('right').textContent = right;
-    $('description').textContent = note;
+    $('description').textContent = selectedMode === 'input' && s.landmark
+      ? s.landmark+' Drag to compare the original input with the aligned target at the same color stretch.'
+      : note;
     $('id').textContent = s.id;
     $('coords').textContent = coord(s.lat,'N','S')+'  '+coord(s.lon,'E','W');
     const badge = $('scene');

@@ -2,7 +2,9 @@
 
 [Explore the comparisons](https://simon-donike.github.io/worldstrat-sisr/) · [Matching benchmarks](BENCHMARKS.md) · [Original WorldStrat project](https://worldstrat.github.io/) · [Source data](https://doi.org/10.5281/zenodo.15382551) · [Citation and credits](#citation-and-credits)
 
-This independent processing toolkit builds one observed Sentinel-2 input and one spatially aligned, radiometrically corrected SPOT target per [WorldStrat](https://worldstrat.github.io/) scene. It evaluates all 16 revisits for each of the 3,928 tile IDs in WorldStrat v1.1.
+**Single-image super-resolution for real Sentinel-2 observations.** This adaptation of [WorldStrat](https://worldstrat.github.io/) pairs one unchanged Sentinel-2 Level-2A image with an aligned, color-matched SPOT target. We compare all 16 revisits for each of the 3,928 scenes in WorldStrat v1.1. The input retains the blur, noise and spectral response a model will encounter when it runs on Sentinel-2 imagery.
+
+The [gallery](https://simon-donike.github.io/worldstrat-sisr/#compare) shows eight handpicked training pairs across eight landscapes. Each pair passed every quality check, with acquisitions at most one day apart and a median residual shift below 0.15 Sentinel-2 pixels. The previews use [local color transfer and back-projection](BENCHMARKS.md#back-projection). Because the input supplies the target’s coarse color, agreement at 10 m cannot establish accuracy at 1.5 m.
 
 The repository contains processing code, tests, aggregate measurements and a small set of WebP previews. Run the pipeline to create the full dataset locally. All source files come from the original providers. The pipeline has no upload step.
 
@@ -73,7 +75,7 @@ from rasterio.io import MemoryFile
 from worldstrat_sisr.cli import DEFAULT_ROOT
 
 cache = DEFAULT_ROOT / "cache"
-scene = pd.read_parquet(cache / "sources.parquet").set_index("tile").loc["Landcover-770555"]
+scene = pd.read_parquet(cache / "sources.parquet").set_index("tile").loc["Landcover-730059"]
 with ZipFile(cache / scene.s2) as visits:
     with MemoryFile(visits.read(scene.s2_visits[0])) as mem, mem.open() as src:
         first_visit = src.read()
@@ -147,10 +149,10 @@ For a check on the encoded pixels, compare `area_mae_before` with `area_mae_afte
 
 ```bash
 uv run pytest -q
-uv run worldstrat-sisr site --scenes Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028
+uv run worldstrat-sisr site
 ```
 
-Use the [interactive comparison site](https://simon-donike.github.io/worldstrat-sisr/) or open [docs/index.html](docs/index.html) in a browser from a local checkout. The comparison tool loads WebP previews on demand and works offline. To regenerate it, use a completed build and its source cache. Append `--benchmarks` after generating the [benchmark comparisons](BENCHMARKS.md#reproduce-the-experiments) to include the experimental charts. The six scenes are illustrative. The before-and-after statistics cover the indexed baseline. Each experimental chart states its own sample size.
+Use the [interactive comparison site](https://simon-donike.github.io/worldstrat-sisr/) or open [docs/index.html](docs/index.html) in a browser from a local checkout. The comparison tool loads WebP previews on demand and works offline. To regenerate it, use a completed build and its source cache. Append `--benchmarks` after generating the [benchmark comparisons](BENCHMARKS.md#reproduce-the-experiments) to include the experimental charts. The eight examples are handpicked training scenes that passed the baseline checks. The before-and-after statistics cover the indexed baseline. Each experimental chart states its own sample size.
 
 ## Citation and credits
 
