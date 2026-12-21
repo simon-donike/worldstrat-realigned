@@ -20,7 +20,7 @@ function renderResults(data) {
   const total = data.count.toLocaleString('en');
   $('stage').textContent = data.stage === 'pilot' ? 'Pilot results' : 'Release results';
   $('coverage').textContent = 'We compared ' + data.candidates.toLocaleString('en') +
-    ' Sentinel-2 observations and kept one for each of ' + total + ' SPOT scenes. These are median measurements before and after processing.';
+    ' Sentinel-2 observations and kept one for each of ' + total + ' SPOT scenes. The medians below compare the images at Sentinel-2 resolution before and after alignment.';
   const metrics = [
     ['Residual shift', 'Sentinel-2 pixels · lower is better', data.medianResidualBefore, data.medianResidualAfter, ''],
     ['Image correlation', 'Normalized · higher is better', data.medianNccBefore, data.medianNccAfter, ''],
@@ -36,6 +36,11 @@ function renderResults(data) {
     value.append(text('span', fmt(a,unit) + ' → '), text('strong', fmt(b,unit)));
     item.append(text('h3', title), direction, value);
     $('metrics').append(item);
+  }
+  if ([data.medianAreaMaeBefore, data.medianAreaMaeAfter].every(Number.isFinite)) {
+    $('pixels').textContent = 'We also checked the stored pixels. After area averaging to the Sentinel-2 grid, the median four-band absolute error changed from ' +
+      data.medianAreaMaeBefore.toFixed(4) + ' for raw SPOT values divided by 10,000 to ' + data.medianAreaMaeAfter.toFixed(4) +
+      ' for the corrected targets. This comparison uses the same clear pixels, including those used for calibration.';
   }
   $('quality').textContent = 'We could measure local shifts in ' + data.measured.toLocaleString('en') +
     ' scenes. Missing measurements are excluded from the medians. ' + data.passed.toLocaleString('en') +
@@ -97,13 +102,22 @@ function explorer(scenes) {
     $('id').textContent = s.id;
     $('coords').textContent = coord(s.lat,'N','S')+'  '+coord(s.lon,'E','W');
     $('scene').textContent = label(s);
+    const flags = {
+      limited_clear_area: 'limited clear area', temporal_gap: 'date gap',
+      uncertain_registration: 'uncertain registration', uncertain_radiometry: 'uncertain radiometry',
+      median_shift: 'median shift', local_shift: 'local shift', spectral_angle: 'spectral angle',
+      cloud_model_error: 'cloud mask', date_mismatch: 'date mismatch'
+    };
+    const reasons = (s.flags || []).map(k => flags[k] || k.replaceAll('_',' '));
+    $('pair-quality').textContent = s.passed ? 'This pair passes all quality checks.' :
+      'This pair is flagged' + (reasons.length ? ' for ' + reasons.join(', ') : '') + '.';
     $('counter').textContent = String(index+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0');
     cards.forEach((card,i) => card.setAttribute('aria-pressed',String(i===index)));
     tabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode)));
     const details = [
       ['Sentinel-2 date', s.lrDate],['SPOT date',s.hrDate],
       ['Shift applied',fmt(s.shift,' LR px')],
-      mode==='registration' ? ['Residual shift',fmt(s.residual,' LR px')] :
+      mode==='registration' ? ['Residual shift',fmt(s.residualBefore)+' → '+fmt(s.residual,' LR px')] :
         ['Spectral angle',fmt(s.samBefore,'°')+' → '+fmt(s.samAfter,'°')]
     ];
     $('detail').replaceChildren(...details.map(([title,value])=>{
@@ -115,7 +129,11 @@ function explorer(scenes) {
   render();
 }
 
-fetch('data.json').then(response => response.json()).then(data => {
+// A local script works when opened directly from a private checkout.
+const data = window.WORLDSTRAT_DATA;
+if (data?.scenes?.length) {
   renderResults(data);
   explorer(data.scenes);
-}).catch(() => { $('description').textContent='The measurements could not load. Refresh to retry.'; });
+} else {
+  $('description').textContent='The scene index is missing. Regenerate the exhibit to restore it.';
+}

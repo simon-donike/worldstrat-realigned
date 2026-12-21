@@ -304,6 +304,10 @@ def _html(df: pd.DataFrame, images: list[str], generated: str) -> str:
         ("ncc_after", "NCC after"),
         ("residual_initial_lr", "residual before · LR px"),
         ("residual_median_lr", "residual after · LR px"),
+        ("area_mae_before", "Area-averaged MAE · original SPOT"),
+        ("area_mae_after", "Area-averaged MAE · stored target"),
+        ("area_sam_deg_before", "Area-averaged SAM · original SPOT (°)"),
+        ("area_sam_deg_after", "Area-averaged SAM · stored target (°)"),
     )
     table = "".join(
         f"<tr><th>{html.escape(label)}</th><td>{summary(field)}</td></tr>"

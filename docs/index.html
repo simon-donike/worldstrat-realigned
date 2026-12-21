@@ -9,6 +9,7 @@
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <link rel="preload" href="images/00-after.webp" as="image">
+  <script src="data.js"></script>
   <script defer src="site.js"></script>
 </head>
 <body id="top">
@@ -51,7 +52,7 @@
   </div>
   <div class="strip" id="strip" role="group" aria-label="Choose a landscape"></div>
   <dl id="detail"></dl>
-  <p class="fine" id="credit">Selected examples from WorldStrat. The SPOT targets are pansharpened observations. The nominal pixel sizes describe the source imagery.</p>
+  <p class="fine" id="credit"><strong id="pair-quality"></strong> The SPOT targets are pansharpened observations. The nominal pixel sizes describe the source imagery.</p>
   <noscript>Enable JavaScript to move the divider and select scenes. All images and measurements are served from this site.</noscript>
 </section>
 <section class="results" id="results"><div class="wrap">
@@ -59,6 +60,7 @@
   <h2>How close is the match?</h2>
   <p class="lead" id="coverage"></p>
   <div class="metrics" id="metrics"></div>
+  <p class="fine" id="pixels"></p>
   <p class="fine" id="quality"></p>
 </div></section>
 <section id="method" class="wrap method">

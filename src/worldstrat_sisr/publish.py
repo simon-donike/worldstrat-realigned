@@ -183,6 +183,12 @@ release DOI above. The dataset contains modified Copernicus Sentinel data.
 
 Read LR as float32 reflectance in B01–B09 (including B8A), B11, B12 order.
 Divide uint16 HR samples by 10,000 and use the internal validity mask.
+Bright surfaces can exceed 1.0. The clipped_fraction field counts values
+outside the stored range [0, 6.5535]. The area_mae_before and area_mae_after
+fields compare raw SPOT DN divided by 10,000 and the encoded target to
+Sentinel-2 after area averaging on the same clear pixels. These full-scene
+diagnostics include fitting regions. The separate sam_deg and mae fields
+describe the matched low-resolution proxy on evaluation pixels.
 SPOT combines 6 m multispectral measurements and 1.5 m panchromatic detail.
 The HR values approximate the paired observation. They do not measure true
 Sentinel-2 surface reflectance at 1.5 m. The selected observation is also
@@ -194,7 +200,7 @@ per-scene provenance and `checksums.sha256` for asset integrity.
 """
 
 
-def publish(root: str | Path, tiles: list[str]) -> Path:
+def publish(root: str | Path, tiles: list[str], *, source_root=None) -> Path:
     """Publish completed checkpoints and return the metadata Parquet path."""
     root = Path(root)
     release = root / "release"
@@ -206,7 +212,7 @@ def publish(root: str | Path, tiles: list[str]) -> Path:
     pq.write_table(pair_table, release / "metadata.parquet", compression="zstd")
     pq.write_table(revisit_table, release / "revisits.parquet", compression="zstd")
     _write_jsonl(pair_table, release / "metadata.jsonl")
-    license_path = root / "cache" / "LICENSE.txt"
+    license_path = Path(source_root or root) / "cache" / "LICENSE.txt"
     if license_path.exists():
         shutil.copyfile(license_path, release / "LICENSE.txt")
     (release / "README.md").write_text(_data_card(pairs, revisits), encoding="utf-8")

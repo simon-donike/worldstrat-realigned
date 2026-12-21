@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "worldstrat-sisr"
-version = "1.0.1"
+version = "1.0.2"
 description = "Single-image super-resolution pairs from WorldStrat v1.1"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"

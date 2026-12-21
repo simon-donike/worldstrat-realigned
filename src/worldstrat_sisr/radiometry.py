@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 
 
-def _finite_metrics(pred: np.ndarray, target: np.ndarray) -> dict[str, Any]:
+def comparison_metrics(pred: np.ndarray, target: np.ndarray) -> dict[str, Any]:
     """Return robust, JSON-safe metrics for arrays shaped (N, C)."""
     if pred.size == 0:
         return {
@@ -249,15 +249,15 @@ def fit(
     slopes, offsets, constant = _linear_fit(train_x, train_y)
     select_linear = _predict_linear(select_x, slopes, offsets)
     pred = _predict_linear(test_x, slopes, offsets)
-    before = _finite_metrics(test_x, test_y)
-    after_linear = _finite_metrics(pred, test_y)
+    before = comparison_metrics(test_x, test_y)
+    after_linear = comparison_metrics(pred, test_y)
 
     method = "linear"
     # Allow less flexible, colour-preserving gains for scenes where free
     # per-band offsets overfit shadows or changes in land cover.
     if not selection_is_fit_fallback and detailed:
-        baseline = _finite_metrics(select_linear, select_y)
-        raw_score = _finite_metrics(select_x, select_y)
+        baseline = comparison_metrics(select_linear, select_y)
+        raw_score = comparison_metrics(select_x, select_y)
         ratio = np.clip(
             np.median(train_y / np.maximum(train_x, 1e-4), axis=0), 0.1, 3.0
         )
@@ -265,7 +265,7 @@ def fit(
             ("gain", ratio),
             ("shared_gain", np.full_like(ratio, np.median(ratio))),
         ):
-            candidate_metrics = _finite_metrics(select_x * gain, select_y)
+            candidate_metrics = comparison_metrics(select_x * gain, select_y)
             angle = candidate_metrics["sam_deg"]
             best = baseline["sam_deg"]
             if angle is None or best is None or raw_score["sam_deg"] is None:
@@ -304,8 +304,8 @@ def fit(
             candidate.append((xp, yp))
             select_lut[:, b] = _interp_extrap(select_x[:, b], xp, yp)
             lut_pred[:, b] = _interp_extrap(test_x[:, b], xp, yp)
-        lm = _finite_metrics(select_lut, select_y)
-        linear_sel = _finite_metrics(select_linear, select_y)
+        lm = comparison_metrics(select_lut, select_y)
+        linear_sel = comparison_metrics(select_linear, select_y)
         # LUT selection must improve both angular and absolute errors. A global
         # spread check prevents a quantile mapping from erasing HR texture.
         lut_texture = _texture_score(select_lut, select_y)
@@ -335,7 +335,7 @@ def fit(
                 for xp, yp in candidate
             ]
 
-    final = _finite_metrics(chosen_pred, test_y)
+    final = comparison_metrics(chosen_pred, test_y)
     mapping = {
         "version": 1,
         "source_scale": float(source_scale),
@@ -355,7 +355,7 @@ def fit(
     )
     per_band = []
     for b in range(p.shape[0]):
-        bm = _finite_metrics(chosen_pred[:, b : b + 1], test_y[:, b : b + 1])
+        bm = comparison_metrics(chosen_pred[:, b : b + 1], test_y[:, b : b + 1])
         per_band.append(
             {k: bm[k] for k in ("mae", "rmse", "bias", "correlation", "psnr")}
         )

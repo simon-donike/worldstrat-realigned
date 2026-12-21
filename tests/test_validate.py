@@ -15,20 +15,17 @@ def _write(path: Path, count: int, shape=(32, 32), dtype="float32", pixel=10):
     with rasterio.open(
         path,
         "w",
-        driver="GTiff",
+        driver="COG",
         height=shape[0],
         width=shape[1],
         count=count,
         dtype=dtype,
         crs="EPSG:32631",
         transform=from_origin(0, 320, pixel, pixel),
-        tiled=True,
-        blockxsize=16,
-        blockysize=16,
+        blocksize=128,
         compress="deflate",
     ) as dst:
         dst.write(np.ones((count, *shape), dtype=dtype))
-        dst.update_tags(LAYOUT="COG")
 
 
 def _sha(path):
@@ -61,7 +58,6 @@ def test_validate_small_release(tmp_path):
         "crs": "EPSG:32631",
         "lr_transform": [10, 0, 0, 0, -10, 320],
         "hr_transform": [10 / 3, 0, 0, 0, -10 / 3, 320],
-        "qa_transform": [10, 0, 0, 0, -10, 320],
     }
     (release / "metadata.jsonl").write_text(json.dumps(row) + "\n")
     pd.DataFrame([row]).to_parquet(release / "metadata.parquet")

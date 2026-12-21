@@ -55,9 +55,11 @@ def test_generate_webp_and_json(tmp_path):
     ).to_parquet(release / "metadata.parquet")
     data = generate(root, tmp_path / "site", scene_ids=["one"], size=96)
     assert data["count"] == 1
-    assert (tmp_path / "site" / "data.json").exists()
+    assert (tmp_path / "site" / "data.js").exists()
     assert len(list((tmp_path / "site" / "images").glob("00-*.webp"))) == 6
     assert (
-        json.loads((tmp_path / "site" / "data.json").read_text())["scenes"][0]["id"]
+        json.loads(
+            (tmp_path / "site" / "data.js").read_text().split("= ", 1)[1].rstrip(";\n")
+        )["scenes"][0]["id"]
         == "one"
     )

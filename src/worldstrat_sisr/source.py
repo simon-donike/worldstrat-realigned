@@ -10,6 +10,7 @@ import random
 import threading
 import time
 import zipfile
+import zlib
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -27,7 +28,33 @@ HR = "hr_dataset.zip"
 LR = "lr_dataset_l2a.zip"
 # Total length, start of the remote ZIP64 central directory (or slightly before).
 ARCHIVES = {HR: (40829062202, 40826292000), LR: (25493197186, 25431158090)}
+# Digests of the exact directory byte ranges in the pinned v1.1 release.
+INDEX_SHA256 = {
+    HR: "f040ff6b44c3e3df5bb0e0ea7f90d4c549b49c4f995837906953b19241a1deac",
+    LR: "51e5835aba9f8f892909eb39130245749b2ce7eb9e06480736929e8be4974477",
+}
 _local = threading.local()
+_request_lock = threading.Lock()
+_next_request = 0.0
+
+
+def _pace():
+    """Space requests across workers, including retries, to avoid bursts."""
+    global _next_request
+    while True:
+        with _request_lock:
+            now = time.monotonic()
+            wait = _next_request - now
+            if wait <= 0:
+                _next_request = now + 0.55
+                return
+        time.sleep(wait)
+
+
+def _pause_requests(seconds):
+    global _next_request
+    with _request_lock:
+        _next_request = max(_next_request, time.monotonic() + seconds)
 
 
 def digest(path, algorithm="sha256"):
@@ -45,6 +72,7 @@ def fetch(name, span=None):
     for attempt in range(12):
         delay = min(90, 2**attempt) + random.random()
         try:
+            _pace()
             with _local.http.get(
                 BASE + name + "/content",
                 headers=headers,
@@ -52,7 +80,9 @@ def fetch(name, span=None):
                 stream=True,
             ) as resp:
                 if resp.status_code == 429:
-                    delay = max(delay, int(resp.headers.get("Retry-After", "60")))
+                    retry = resp.headers.get("Retry-After", "60")
+                    delay = max(delay, int(retry) if retry.isdigit() else 60)
+                    _pause_requests(delay)
                 resp.raise_for_status()
                 if span is not None and (
                     resp.status_code != 206
@@ -150,16 +180,25 @@ class Slice(io.BytesIO):
         )
 
 
-def index(cache, name):
+def index(cache, name, suffixes=("_ps.tiff",), *, offline=False):
     size, start = ARCHIVES[name]
     path = cache / (name + ".index")
-    if not path.exists() or path.stat().st_size != size - start:
-        atomic_bytes(path, fetch(name, (start, size)))
+    if (
+        not path.exists()
+        or path.stat().st_size != size - start
+        or digest(path) != INDEX_SHA256[name]
+    ):
+        if offline:
+            raise FileNotFoundError(f"Missing or incomplete source index: {path}")
+        data = fetch(name, (start, size))
+        if hashlib.sha256(data).hexdigest() != INDEX_SHA256[name]:
+            raise IOError(f"Unexpected central directory for {name}")
+        atomic_bytes(path, data)
     grouped = defaultdict(list)
     with zipfile.ZipFile(Slice(path.read_bytes(), start)) as z:
         for member in z.infolist():
             if member.is_dir() or (
-                name == HR and not member.filename.endswith("_ps.tiff")
+                name == HR and not member.filename.endswith(suffixes)
             ):
                 continue
             grouped[member.filename.split("/")[1]].append(member)
@@ -188,7 +227,7 @@ def read_members(archive, members):
     )
     if end - start > 64 * 1024**2:
         raise ValueError(f"unusually large or fragmented tile at offset {start}")
-    span = Slice(fetch(archive, (start, end)), start)
+    span = Slice(fetch(archive, (start, min(end, ARCHIVES[archive][0]))), start)
     # A ZipFile opened in read mode can read ZipInfo objects from the parent index.
     with zipfile.ZipFile(io.BytesIO(b"PK\x05\x06" + bytes(18))) as z:
         z.fp = span
@@ -196,60 +235,146 @@ def read_members(archive, members):
             yield member.filename, z.read(member)
 
 
-def download_tile(cache, tile, archive, members):
-    path = cache_path(cache, tile, archive)
-    if path.exists():
-        if archive == LR:
-            if zipfile.is_zipfile(path):
-                return 0
-        elif path.stat().st_size == members[0].file_size:
-            import zlib
+def valid_tiff(path, member):
+    return (
+        path.is_file()
+        and path.stat().st_size == member.file_size
+        and zlib.crc32(path.read_bytes()) == member.CRC
+    )
 
-            if zlib.crc32(path.read_bytes()) == members[0].CRC:
-                return 0
-    stream = read_members(archive, members)
-    if archive == HR:
-        [(name, data)] = stream
-        atomic_bytes(path, data)
+
+def valid_zip(path, members):
+    """Check all cached member contents and names against the upstream index."""
+    try:
+        with zipfile.ZipFile(path) as z:
+            return (
+                len(z.infolist()) == len(members)
+                and all(
+                    (z.getinfo(m.filename).CRC, z.getinfo(m.filename).file_size)
+                    == (m.CRC, m.file_size)
+                    for m in members
+                )
+                and z.testzip() is None
+            )
+    except (OSError, KeyError, zipfile.BadZipFile, zlib.error, EOFError):
+        return False
+
+
+def native_path(cache, tile, product):
+    if product not in ("pan", "rgbn"):
+        raise ValueError(f"Unexpected native SPOT product: {product}")
+    return cache / product / (key(tile) + ".tif")
+
+
+def _pending(cache, tiles, archive, products):
+    """Yield every missing local file and its original member list."""
+    if archive == LR:
+        grouped = index(cache, LR)
+        for tile in tiles:
+            path = cache_path(cache, tile, LR)
+            members = grouped[tile]
+            if not members:
+                raise ValueError(f"No L2A files indexed for {tile}")
+            if not valid_zip(path, members):
+                yield path, members
     else:
-        tmp = path.with_suffix(".part")
-        with zipfile.ZipFile(
-            tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1
-        ) as out:
-            for name, data in stream:
-                out.writestr(name, data)
-        tmp.replace(path)
+        grouped = index(cache, HR, tuple(f"_{p}.tiff" for p in products))
+        for tile in tiles:
+            members = {m.filename: m for m in grouped[tile]}
+            for product in products:
+                m = members[f"hr_dataset/{tile}/{tile}_{product}.tiff"]
+                path = (
+                    cache_path(cache, tile, HR)
+                    if product == "ps"
+                    else native_path(cache, tile, product)
+                )
+                if not valid_tiff(path, m):
+                    yield path, [m]
+
+
+def _batches(pending, max_bytes=24 * 1024**2):
+    """Merge contiguous ranges, never bridging a full preview or cached asset."""
+    batch = []
+    first = end = 0
+    for path, members in sorted(pending, key=lambda a: a[1][0].header_offset):
+        start = members[0].header_offset
+        last = members[-1]
+        stop = last.header_offset + last.compress_size
+        if batch and (start - end > 1024 or stop - first > max_bytes):
+            yield batch
+            batch = []
+        if not batch:
+            first = start
+        batch.append((path, members))
+        end = stop
+    if batch:
+        yield batch
+
+
+def _download_batch(archive, batch):
+    members = [m for _, files in batch for m in files]
+    stream = read_members(archive, members)
+    for path, files in batch:
+        if archive == HR:
+            if len(files) != 1:
+                raise ValueError("Expected one SPOT TIFF per output")
+            _, data = next(stream)
+            atomic_bytes(path, data)
+        else:
+            tmp = path.with_suffix(".zip.part")
+            with zipfile.ZipFile(
+                tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1
+            ) as out:
+                for _ in files:
+                    name, data = next(stream)
+                    out.writestr(name, data)
+            tmp.replace(path)
     return sum(m.compress_size for m in members)
 
 
-def download(root, limit=None, workers=8, archives=(HR, LR)):
+def download(root, limit=None, workers=8, *, include_native=False, native_only=False):
     cache = Path(root) / "cache"
     tables(cache)
-    scenes = catalogue(cache)
-    tiles = ids(scenes, limit)
-    for d in ("spot", "s2"):
+    tiles = ids(catalogue(cache), limit)
+    products = [] if native_only else ["ps"]
+    if native_only or include_native:
+        products.extend(["pan", "rgbn"])
+    for d in ("spot", "s2", "pan", "rgbn"):
         (cache / d).mkdir(exist_ok=True)
-    start = time.monotonic()
-    indexes = {a: index(cache, a) for a in archives}
+    jobs = []
+    for archive in ([HR] if native_only else [HR, LR]):
+        for batch in _batches(_pending(cache, tiles, archive, products)):
+            # The two archives share tile order. Interleave them so a following
+            # build can start processing as soon as both inputs are available.
+            position = batch[0][1][0].header_offset / ARCHIVES[archive][0]
+            jobs.append((position, archive, batch))
+    print(f"{len(jobs)} byte ranges needed for {len(tiles)} scenes.", flush=True)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         tasks = {
-            pool.submit(download_tile, cache, tile, a, idx[tile]): (tile, a)
-            for tile in tiles
-            for a, idx in indexes.items()
+            pool.submit(_download_batch, archive, batch): (
+                archive,
+                batch[0][1][0].filename,
+            )
+            for _, archive, batch in sorted(jobs, key=lambda job: job[0])
         }
-        count = total = 0
-        errors = []
-        for future in as_completed(tasks):
-            try:
-                total += future.result()
-            except Exception as e:
-                errors.append(tasks[future])
-                print("failed", tasks[future], repr(e), flush=True)
-            count += 1
-            if count % 16 == 0 or count == len(tasks) or count == 1:
-                print(
-                    f"{count}/{len(tasks)} assets, {total/1e9:.2f} GB at {total/1e6/(time.monotonic()-start):.2f} MB/s, {len(errors)} failures",
-                    flush=True,
-                )
+        _progress(tasks, "ranges")
+    print(f"Requested source files ready for {len(tiles)} scenes.", flush=True)
+
+
+def _progress(tasks, unit):
+    start = time.monotonic()
+    total = 0
+    errors = []
+    for count, future in enumerate(as_completed(tasks), 1):
+        try:
+            total += future.result()
+        except Exception as e:
+            errors.append(tasks[future])
+            print("failed", tasks[future], repr(e), flush=True)
+        if count % 16 == 0 or count == len(tasks) or count == 1:
+            print(
+                f"{count}/{len(tasks)} {unit}, {total/1e9:.2f} GB at {total/1e6/(time.monotonic()-start):.2f} MB/s, {len(errors)} failures",
+                flush=True,
+            )
     if errors:
         raise IOError(f"{len(errors)} failed downloads. Re-run to retry: {errors[:5]}")

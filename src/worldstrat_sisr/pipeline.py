@@ -35,7 +35,42 @@ S2 = [
 ]
 COMMON = ["B04", "B03", "B02", "B08"]
 MODEL = "cloudsen12-s2-l2a-1.0.0.pt"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
+HR_SCALE = 10000
+
+
+def encode_hr(calibrated, mask):
+    """Keep bright observations above 1.0 within the UInt16 storage range."""
+    upper = np.iinfo(np.uint16).max / HR_SCALE
+    valid = calibrated[:, mask]
+    fraction = float(((valid < 0) | (valid > upper)).mean()) if valid.size else None
+    scaled = np.where(mask[None], calibrated, 0)
+    encoded = np.rint(np.clip(scaled, 0, upper) * HR_SCALE).astype("uint16")
+    return encoded, fraction
+
+
+def output_metrics(raw, raw_valid, encoded, valid, lr, qa):
+    """Compare actual stored samples to a raw baseline on common clear support.
+
+    Both reductions use pixel area alone, independently of the fitted response.
+    These are descriptive full-scene measurements, including fit regions.
+    """
+    h, w = qa.shape
+
+    def area(x):
+        return cv2.resize(x.astype("float32"), (w, h), interpolation=cv2.INTER_AREA)
+
+    common = (qa == 0) & (area(raw_valid & valid) >= 0.999)
+    reference = lr[[3, 2, 1, 7]][:, common].T.astype("float64")
+    metrics = {"area_pixels": int(common.sum())}
+    for label, image in (("before", raw), ("after", encoded)):
+        reduced = np.stack([area(band)[common] for band in image], axis=-1)
+        values = radiometry.comparison_metrics(
+            reduced.astype("float64") / HR_SCALE, reference
+        )
+        for key in ("mae", "rmse", "sam_deg"):
+            metrics[f"area_{key}_{label}"] = values[key]
+    return metrics
 
 
 def read_tiff(data):
@@ -238,9 +273,9 @@ def checkpoint(root, tile):
     return root / "cache" / "computed" / (source.key(tile) + ".json")
 
 
-def compute(root, records, force=False):
+def compute(root, records, force=False, source_root=None):
     tile = records[0]["tile"]
-    cache = root / "cache"
+    cache = (source_root or root) / "cache"
     release = root / "release"
     state = checkpoint(root, tile)
     if state.exists() and not force:
@@ -281,14 +316,13 @@ def compute(root, records, force=False):
     )
     calibrated = radiometry.apply(corrected, mapping)
     mask &= np.isfinite(calibrated).all(axis=0)
-    clipped = ((calibrated < 0) | (calibrated > 1))[:, mask]
-    calibrated[:, ~mask] = 0
-    quantized = np.rint(np.clip(calibrated, 0, 1) * 10000).astype("uint16")
+    quantized, clipped_fraction = encode_hr(calibrated, mask)
     support = cv2.resize(mask.astype("float32"), (w, h), interpolation=cv2.INTER_AREA)
     qa[support < 0.98] |= 8
     ht = from_bounds(*winner["bounds"], hw, hh)
     pair = {
         **winner,
+        **output_metrics(hr, valid_hr, quantized, mask, lr, qa),
         "id": tile,
         "version": VERSION,
         "hr_height": hh,
@@ -299,10 +333,10 @@ def compute(root, records, force=False):
         "source_hr_sha256": source.digest(path),
         "hr_bands": COMMON,
         "lr_bands": S2,
-        "hr_scale": 10000,
+        "hr_scale": HR_SCALE,
         "hr_valid_fraction": float(mask.mean()),
         "clear_fraction": float(np.mean(qa == 0)),
-        "clipped_fraction": float(clipped.mean()) if clipped.size else None,
+        "clipped_fraction": clipped_fraction,
         "radiometry_json": json.dumps(mapping, separators=(",", ":"), allow_nan=False),
         "selection_reason": (
             "passed_quality_checks" if winner["quality_pass"] else "best_available"
@@ -317,10 +351,12 @@ def compute(root, records, force=False):
     if pair["clear_fraction"] < 0.9 and "limited_clear_area" not in pair["flags"]:
         pair["flags"] = pair["flags"] + ["limited_clear_area"]
         pair["quality_pass"] = False
+    if not pair["quality_pass"]:
+        pair["selection_reason"] = "best_available"
     ident = source.key(tile)
     for k, data, t, names, valid, scale in (
         ("lr", lr, transform, S2, (qa & 1) == 0, 1.0),
-        ("hr", quantized, ht, COMMON, mask, 1e-4),
+        ("hr", quantized, ht, COMMON, mask, 1 / HR_SCALE),
         ("qa", qa[None], transform, ["quality_bits"], None, 1.0),
     ):
         rel = f"{'masks' if k=='qa' else k}/{ident[:2]}/{ident}.tif"
@@ -334,12 +370,21 @@ def compute(root, records, force=False):
     return tile
 
 
-def build(root, limit=None, workers=4, follow=False, force=False):
+def build(root, limit=None, workers=4, follow=False, force=False, *, source_root=None):
     """Bound CPU/memory, process completed downloads, then publish a consistent index."""
     root = Path(root)
-    cache = root / "cache"
+    source_root = Path(source_root or root)
+    cache = source_root / "cache"
     scenes = source.catalogue(cache)
     tiles = source.ids(scenes, limit)
+    index = root / "release" / "metadata.parquet"
+    if index.exists() and limit is not None:
+        import pyarrow.parquet as pq
+
+        if pq.read_metadata(index).num_rows > len(tiles):
+            raise ValueError(
+                "This would shrink a published manifest. Use a new --run name for the subset."
+            )
     masks.prepare_model(cache / MODEL, sha256=masks.CLOUDSEN12_MODEL_SHA256)
     pending = set(tiles)
     jobs = {}
@@ -354,7 +399,9 @@ def build(root, limit=None, workers=4, follow=False, force=False):
                     source.cache_path(cache, tile, a).exists()
                     for a in (source.LR, source.HR)
                 ):
-                    jobs[pool.submit(compute, root, scenes[tile], force)] = tile
+                    jobs[
+                        pool.submit(compute, root, scenes[tile], force, source_root)
+                    ] = tile
                     pending.remove(tile)
             if not jobs:
                 if not follow or time.monotonic() - last_progress > 1800:
@@ -377,4 +424,4 @@ def build(root, limit=None, workers=4, follow=False, force=False):
                     )
     from .publish import publish
 
-    publish(root, tiles)
+    publish(root, tiles, source_root=source_root)

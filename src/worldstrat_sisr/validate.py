@@ -66,15 +66,12 @@ def _raster(path: Path) -> dict[str, Any]:
         arr = src.read()
         transform = tuple(float(x) for x in src.transform[:6])
         tiled = bool(src.profile.get("tiled", False))
-        overviews = [src.overviews(1)] if src.count else []
+        overviews = src.overviews(1) if src.count else []
         finite = bool(np.isfinite(arr.astype(np.float32, copy=False)).all())
         image_tags = {
             str(k).upper(): str(v).upper()
             for k, v in src.tags(ns="IMAGE_STRUCTURE").items()
         }
-        image_tags.update(
-            {str(k).upper(): str(v).upper() for k, v in src.tags().items()}
-        )
         return {
             "height": int(src.height),
             "width": int(src.width),
@@ -88,6 +85,9 @@ def _raster(path: Path) -> dict[str, Any]:
             "finite": finite,
             "layout": image_tags.get("LAYOUT"),
             "bounds": tuple(float(x) for x in src.bounds),
+            "block_shapes": tuple((int(h), int(w)) for h, w in src.block_shapes),
+            "minimum": float(np.nanmin(arr)) if arr.size else None,
+            "maximum": float(np.nanmax(arr)) if arr.size else None,
         }
 
 
@@ -132,6 +132,11 @@ def _check_record(release: Path, row: Mapping[str, Any]) -> dict[str, Any]:
             errors.append(f"missing_{key}")
             continue
         p = _path(release, value)
+        if Path(str(value)).is_absolute() or not p.resolve().is_relative_to(
+            release.resolve()
+        ):
+            errors.append(f"{key}_outside_release")
+            continue
         if not p.is_file():
             errors.append(f"missing_{key}_file")
             continue
@@ -151,8 +156,29 @@ def _check_record(release: Path, row: Mapping[str, Any]) -> dict[str, Any]:
             errors.append(f"{key}_not_tiled")
         if assets[key]["layout"] != "COG":
             errors.append(f"{key}_missing_cog_layout")
-        declared_dims = (rec.get(f"{key}_height"), rec.get(f"{key}_width"))
-        if all(x is not None and str(x).lower() != "nan" for x in declared_dims):
+        if assets[key]["compression"] in (None, "Compression.none"):
+            errors.append(f"{key}_not_compressed")
+        if any(h <= 0 or w <= 0 for h, w in assets[key]["block_shapes"]):
+            errors.append(f"{key}_invalid_blocks")
+        # Tiny scenes are valid COGs without overviews.  Larger assets should
+        # carry an overview pyramid, as produced by rasterio's COG driver.
+        if (
+            max(assets[key]["height"], assets[key]["width"]) >= 512
+            and not assets[key]["overviews"]
+        ):
+            errors.append(f"{key}_missing_overviews")
+        # QA is co-gridded with the selected observation. A separate QA
+        # transform is optional, but check it as well when provided.
+        grid = "lr" if key == "qa" else key
+        declared_dims = tuple(
+            rec.get(f"{key}_{d}", rec.get(f"{grid}_{d}")) for d in ("height", "width")
+        )
+        if not all(
+            x is not None and str(x).lower() not in ("nan", "none", "")
+            for x in declared_dims
+        ):
+            errors.append(f"{key}_dimensions_missing")
+        else:
             try:
                 if tuple(int(x) for x in declared_dims) != (
                     assets[key]["height"],
@@ -161,15 +187,14 @@ def _check_record(release: Path, row: Mapping[str, Any]) -> dict[str, Any]:
                     errors.append(f"{key}_dimensions_mismatch")
             except (TypeError, ValueError):
                 errors.append(f"{key}_dimensions_invalid")
-        if rec.get(f"{key}_transform") is not None and not _same_transform(
-            rec.get(f"{key}_transform"), assets[key]["transform"]
-        ):
+        transform = rec.get(f"{key}_transform", rec.get(f"{grid}_transform"))
+        if transform is None:
+            errors.append(f"{key}_transform_missing")
+        elif not _same_transform(transform, assets[key]["transform"]):
             errors.append(f"{key}_transform_mismatch")
-        if (
-            rec.get("crs") is not None
-            and str(rec.get("crs")) not in ("", "nan", "None")
-            and str(rec.get("crs")) != assets[key]["crs"]
-        ):
+        if rec.get("crs") is None or str(rec.get("crs")) in ("", "nan", "None"):
+            errors.append("manifest_crs_missing")
+        elif str(rec.get("crs")) != assets[key]["crs"]:
             errors.append(f"{key}_crs_manifest_mismatch")
 
     if "lr" in assets:
@@ -177,10 +202,22 @@ def _check_record(release: Path, row: Mapping[str, Any]) -> dict[str, Any]:
             errors.append("lr_not_12_band")
         if assets["lr"]["dtype"] != "float32":
             errors.append("lr_not_float32")
+        if assets["lr"]["minimum"] is not None and (
+            assets["lr"]["minimum"] < -0.05 or assets["lr"]["maximum"] > 1.5
+        ):
+            # L2A inputs are preserved. Bright surfaces can legitimately exceed 1.
+            warnings.append("lr_reflectance_out_of_range")
     if "hr" in assets and assets["hr"]["dtype"] != "uint16":
         errors.append("hr_not_uint16")
+    if "hr" in assets and assets["hr"]["maximum"] == 65535:
+        warnings.append("hr_at_storage_ceiling")
     if "qa" in assets and assets["qa"]["dtype"] != "uint8":
         errors.append("qa_not_uint8")
+    if "qa" in assets and (
+        assets["qa"]["minimum"] is not None
+        and (assets["qa"]["minimum"] < 0 or assets["qa"]["maximum"] > 15)
+    ):
+        errors.append("qa_bits_out_of_range")
     if "hr" in assets and assets["hr"]["count"] != 4:
         errors.append("hr_not_4_band")
     if {"lr", "hr", "qa"} <= set(assets):
@@ -260,17 +297,22 @@ def validate(
         errors.append("metadata_jsonl_missing")
     if "id" not in metadata.columns:
         errors.append("metadata_missing_id")
+    if "n" not in metadata.columns:
+        errors.append("metadata_missing_selected_revisit")
     if metadata.empty:
         errors.append("metadata_empty")
     if metadata.get("id", pd.Series(dtype=str)).astype(str).duplicated().any():
         errors.append("metadata_duplicate_id")
     if expected_count is not None and len(metadata) != expected_count:
         errors.append(f"metadata_count:{len(metadata)}!={expected_count}")
-    if "tile" not in revisits.columns or "n" not in revisits.columns:
+    has_keys = {"tile", "n"}.issubset(revisits.columns)
+    if not has_keys:
         errors.append("revisits_missing_tile_or_n")
-    if not revisits.empty and revisits.duplicated(["tile", "n"]).any():
+    if has_keys and not revisits.empty and revisits.duplicated(["tile", "n"]).any():
         errors.append("revisits_duplicate_tile_n")
-    if "selected" in revisits.columns:
+    if "selected" not in revisits.columns:
+        errors.append("revisits_missing_selected")
+    elif has_keys and "id" in metadata:
         selected = revisits[
             revisits.selected.astype(str).str.lower().isin(("true", "1", "yes"))
         ]
@@ -302,8 +344,6 @@ def validate(
                 index[tile]
             ):
                 errors.append(f"selected_revisit_mismatch:{tile}")
-    else:
-        errors.append("revisits_missing_selected")
     if "source_splits" in metadata.columns:
         for _, row in metadata.iterrows():
             split = str(row.get("split", "unassigned")).lower()
