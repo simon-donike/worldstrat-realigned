@@ -1,0 +1,79 @@
+# WorldStrat SISR
+
+Build one observed Sentinel-2 input and one co-registered, radiometrically corrected SPOT target per WorldStrat scene. The pipeline evaluates all 16 revisits for each of the 3,928 official tile IDs in [WorldStrat v1.1](https://doi.org/10.5281/zenodo.15382551).
+
+The release contains full scenes. The number of LR pixels varies with the original geographic grid. A 157 × 159 input and a 1,054 × 1,054 target can cover the same footprint. Use the recorded transforms or the loader to match crops.
+
+| Asset | Data | Stored values |
+|---|---|---|
+| `lr` | 12 Sentinel-2 L2A bands on the supplied nominal 10 m grid | Float32 reflectance, unchanged |
+| `hr` | Pansharpened SPOT 6/7 on a nominal 1.5 m grid, matched to red, green, blue and NIR | UInt16 divided by 10,000 |
+| `qa` | Aligned bit mask on the LR grid | UInt8, zero for clear overlap |
+
+The HR product combines native 6 m multispectral observations with 1.5 m panchromatic detail. Its four channels approximate Sentinel-2 B04, B03, B02 and B08. SPOT has no measured equivalents for the other eight channels. The same LR observation used as the model input also informs target calibration, which matters when interpreting benchmark scores.
+
+## Build locally
+
+Install [uv](https://docs.astral.sh/uv/), then run from the project directory. The lockfile includes CPU PyTorch for Linux. There is no training step or dependence on a GPU.
+
+```bash
+uv sync --locked
+uv run worldstrat-sisr download --workers 8
+uv run worldstrat-sisr build --workers 6
+uv run worldstrat-sisr validate
+uv run worldstrat-sisr report
+```
+
+All commands default to `/work2/data/worldstrat-sisr`. Use `--root /path/to/data` on each command for another location. Allow about 52 GB of downloads and 110 GB of working space including cache, generated rasters and indexes. Most build time is spent waiting for Zenodo. The downloader needs HTTP byte ranges. It checks the source tables against their published digests and each selected ZIP member against its CRC. It skips L1C, raw Airbus, PAN, previews and native RGBN tiles.
+
+For a reproducible pilot, add `--limit 64` to download, build and validate. Use a separate root for experiments after a full build. A full run can reuse pilot checkpoints. To overlap network and CPU work, start `build --follow` after the metadata and model have arrived. It waits up to 30 minutes without progress. Rerun an interrupted command to resume. Use `build --force` when changing the processing algorithms. The manifest is finalized only after every requested tile has a checkpoint.
+
+### Read a pair
+
+```python
+from pathlib import Path
+from worldstrat_sisr.dataset import WorldStratSISR, read_pair
+
+root = Path("/work2/data/worldstrat-sisr/release")
+ds = WorldStratSISR(root, split="train", quality_only=True)
+sample = ds[0]
+print(sample["id"], sample["lr"].shape, sample["hr"].shape)
+crop = read_pair(root, ds.metadata.iloc[0], window=(8, 8, 96, 96))
+```
+
+The PyTorch interface returns CHW float tensors in reflectance units, `qa` and `hr_valid`. The NumPy interface accepts an LR window in row, column, height, width order. The loader maps both window edges to the nearest HR pixel edge without interpolating. Use single examples or a custom collator because crop dimensions can vary by one pixel. LR band order is B01, B02, B03, B04, B05, B06, B07, B08, B8A, B09, B11, B12. NumPy indices `[3, 2, 1, 7]` select RGBN.
+
+### Interpreting the release
+
+The portable `release/` directory is ready for a Hugging Face dataset repository. Its dataset card points to two Parquet configurations. Load the `pairs` index, filter its `split` column, and open the relative GeoTIFF paths with Rasterio. The WebP images in `docs/` are display previews only.
+
+- `metadata.parquet` and `metadata.jsonl` contain one row per selected pair. `revisits.parquet` includes the full candidate table, original sidecars, ranking, measurements and selection flags.
+- `lr/`, `hr/` and `masks/` contain Zstandard-compressed Cloud-Optimized GeoTIFFs. QA values combine bits 1 (invalid LR), 2 (cloud), 4 (shadow) and 8 (insufficient HR support). Use the HR file's internal mask for exact valid edges.
+- `checksums.sha256` covers the release assets. The offline report is in `reports/index.html`. The validator checks SHA-256, band counts, storage types, common bounds, CRS, COG layout and one selected revisit per tile.
+- The official split table contains duplicates. We retain all source labels, collapse identical assignments, and leave the 38 missing and 11 conflicting IDs unassigned. This gives 3,109 train, 387 validation and 383 test scenes. Inspect `cross_split_overlap_ids` for intersecting footprints.
+- `cache/` holds source tiles, the cloud model and restart records. Keep it separate from the release. Regenerating the before-and-after exhibit needs the original SPOT tiles.
+
+## Processing and limitations
+
+1. **Mask and compare.** Use dataMask, CLM, CLP and scene classification where available. For scenes without SCL, use the checksum-pinned [CloudSEN12 L2A](https://huggingface.co/isp-uv-es/cloudsen12_models) model for cloud and shadow masking only. Expand exclusions before fitting. Check dates against per-revisit metadata.
+2. **Register each revisit independently.** Recover SPOT placement from the published bounds and check them against the LR transform. Compare an area-averaged, low-pass SPOT proxy with the four common LR channels. Phase correlation gives a coarse displacement. Local template matches and parabolic peak interpolation give subpixel control points. Fit translation, then test bounded affine and smooth local corrections on separate check windows. Reject corrections that lose image correlation. Apply the accepted transform once to the full HR grid, marking invalid borders.
+3. **Fit the radiometry per scene.** Select additional blur for each band using the fit regions. Compare robust gains, affine fits and a monotone quantile transfer on spatial blocks. Reserve separate blocks for reporting spectral angle, errors and global SSIM. An uncalibrated DN divided by 10,000 is a numerical baseline. Unknown sensor response, seasonal change and terrain can limit the fit. Weak or unavailable fits are flagged. The saved HR is clipped to [0,1] and quantized, with clipping fraction recorded.
+4. **Select the pair.** Give priority to candidates passing all quality checks. Rank the remainder using clear overlap, absolute date gap, spectral angle, residual shift and correlation, with penalties for uncertain estimates. Break ties with date gap and revisit index. A fully obscured scene can have no defensible image correction. Its best available pair remains auditable and excluded from the recommended subset.
+
+`quality_pass` requires reliable spatial and spectral estimates, at least 90% clear overlap, a date gap of at most 40 days, median residual at most 1 HR pixel, 90th percentile residual at most 0.5 LR pixels and mean spectral angle at most 2°. Missing measurements fail the relevant checks. Reported alignment metrics describe the matched LR-scale proxy and held-out control regions. They are relative to the chosen Sentinel-2 image and do not establish absolute positioning accuracy. Revisit selection uses these diagnostics, so they are not independent estimates of model performance.
+
+`warp_matrix` is a row-major forward affine from the SPOT proxy to the Sentinel-2 pixel-centre grid. Positive x points right and positive y down. `inverse_field_lr`, when present, is a flattened 9 × 9 × 2 field of additional inverse displacements in LR pixels. `dx_lr` and `dy_lr` report the central correction. `radiometry_json` preserves the replayable coefficients or lookup table. This workflow adapts ideas from [SEN2NEON](https://doi.org/10.1109/LGRS.2026.3703947), [SEN2NAIP](https://doi.org/10.1038/s41597-024-04214-y) and [SEN2VENµS](https://doi.org/10.3390/data7070096).
+
+## Exhibit and tests
+
+```bash
+uv run pytest -q
+uv run worldstrat-sisr site --scenes Landcover-770555 Landcover-750496 Landcover-613267 Landcover-46368 Landcover-1832865 Landcover-260028
+python3 -m http.server 8000 --directory docs
+```
+
+Only `docs/` is served on GitHub Pages. The comparison tool loads local WebP previews on demand. To regenerate it, use a completed release and its source cache. The six scenes are illustrative. The statistics cover the entire indexed build.
+
+## Attribution
+
+Based on [WorldStrat](https://worldstrat.github.io/) by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis, NeurIPS 2022. SPOT material © Airbus DS 2013–2021 is licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The paired derivative is for non-commercial use. Contains modified Copernicus Sentinel data. Sentinel-2 imagery and labels are distributed by WorldStrat under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [original license](https://zenodo.org/records/15382551/files/LICENSE.txt) for full terms.

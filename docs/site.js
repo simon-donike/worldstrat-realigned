@@ -1,0 +1,121 @@
+'use strict';
+
+const $ = id => document.getElementById(id);
+const modes = {
+  input: ['lr', 'after', 'Sentinel-2 · 10 m', 'SPOT · 1.5 m', 'Drag to compare the observed input with the aligned SPOT target. Both use the same display stretch.'],
+  registration: ['initial', 'registered', 'Original position', 'Registered', 'Orange lines trace the same Sentinel-2 edges on both sides. Look for roads and field boundaries moving into place.'],
+  radiometry: ['before', 'after', 'Original colors', 'Harmonized', 'Both views use registered SPOT imagery and a shared display stretch. The left view uses raw digital numbers divided by 10,000.']
+};
+const labels = {'Landcover-613267':'Rock formations'};
+const label = scene => labels[scene.id] || scene.label || scene.id;
+const fmt = (v, unit='') => Number.isFinite(v) ? v.toFixed(2) + unit : '—';
+const coord = (v, pos, neg) => Math.abs(v).toFixed(3) + '°' + (v<0 ? neg : pos);
+const text = (tag, value) => {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+};
+
+function renderResults(data) {
+  const total = data.count.toLocaleString('en');
+  $('stage').textContent = data.stage === 'pilot' ? 'Pilot results' : 'Release results';
+  $('coverage').textContent = 'We compared ' + data.candidates.toLocaleString('en') +
+    ' Sentinel-2 observations and kept one for each of ' + total + ' SPOT scenes. These are median measurements before and after processing.';
+  const metrics = [
+    ['Residual shift', 'Sentinel-2 pixels · lower is better', data.medianResidualBefore, data.medianResidualAfter, ''],
+    ['Image correlation', 'Normalized · higher is better', data.medianNccBefore, data.medianNccAfter, ''],
+    ['Spectral angle', 'Degrees · lower is better', data.medianSamBefore, data.medianSamAfter, '°']
+  ];
+  for (const [title, hint, a, b, unit] of metrics) {
+    const item = document.createElement('article');
+    item.className = 'metric';
+    const direction = text('p', hint);
+    direction.className = 'direction';
+    const value = document.createElement('div');
+    value.className = 'value';
+    value.append(text('span', fmt(a,unit) + ' → '), text('strong', fmt(b,unit)));
+    item.append(text('h3', title), direction, value);
+    $('metrics').append(item);
+  }
+  $('quality').textContent = 'We could measure local shifts in ' + data.measured.toLocaleString('en') +
+    ' scenes. Missing measurements are excluded from the medians. ' + data.passed.toLocaleString('en') +
+    ' of ' + total + ' pairs passed all checks, including at least 90% clear overlap, a gap of at most 40 days, a median residual of at most one SPOT pixel, a 90th percentile residual of at most half a Sentinel-2 pixel and a spectral angle of at most 2°. The other pairs are flagged.';
+}
+
+function explorer(scenes) {
+  let index = 0, mode = 'input', generation = 0;
+  const tabs = Array.from(document.querySelectorAll('[data-mode]'));
+  const viewer = $('viewer');
+  const slider = $('slider');
+  slider.oninput = () => viewer.style.setProperty('--split',slider.value+'%');
+  $('zoom').onclick = () => {
+    const on = document.querySelector('.stack').classList.toggle('zoomed');
+    $('zoom').setAttribute('aria-pressed',String(on));
+    $('zoom').textContent=on?'1×':'2×';
+  };
+  function choose(i) {
+    index = (i+scenes.length)%scenes.length;
+    render();
+  }
+  const cards = scenes.map((s,i) => {
+    const button = document.createElement('button');
+    const img = new Image();
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = s.path+'-thumb.webp';
+    button.append(img,text('span',label(s)));
+    button.onclick = () => choose(i);
+    $('strip').append(button);
+    return button;
+  });
+  tabs.forEach(tab => tab.onclick = () => {mode=tab.dataset.mode;render();});
+  $('prev').onclick = () => choose(index-1);
+  $('next').onclick = () => choose(index+1);
+  async function render() {
+    const current = ++generation;
+    const s = scenes[index];
+    const [a,b,left,right,note] = modes[mode];
+    const files = [a,b].map(suffix => s.path+'-'+suffix+'.webp');
+    const images = files.map(src => {
+      const img = new Image();
+      img.src = src;
+      return img.decode();
+    });
+    try { await Promise.all(images); }
+    catch {
+      if(current===generation) $('description').textContent='This image could not load. Select another scene or retry.';
+      return;
+    }
+    if(current!==generation)return;
+    $('before').src = files[0];
+    $('after').src = files[1];
+    $('before').alt = label(s)+' – '+left;
+    $('after').alt = label(s)+' – '+right;
+    $('left').textContent = left;
+    $('right').textContent = right;
+    $('description').textContent = note;
+    $('id').textContent = s.id;
+    $('coords').textContent = coord(s.lat,'N','S')+'  '+coord(s.lon,'E','W');
+    $('scene').textContent = label(s);
+    $('counter').textContent = String(index+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0');
+    cards.forEach((card,i) => card.setAttribute('aria-pressed',String(i===index)));
+    tabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab.dataset.mode===mode)));
+    const details = [
+      ['Sentinel-2 date', s.lrDate],['SPOT date',s.hrDate],
+      ['Shift applied',fmt(s.shift,' LR px')],
+      mode==='registration' ? ['Residual shift',fmt(s.residual,' LR px')] :
+        ['Spectral angle',fmt(s.samBefore,'°')+' → '+fmt(s.samAfter,'°')]
+    ];
+    $('detail').replaceChildren(...details.map(([title,value])=>{
+      const div = document.createElement('div');
+      div.append(text('dt',title),text('dd',value));
+      return div;
+    }));
+  }
+  render();
+}
+
+fetch('data.json').then(response => response.json()).then(data => {
+  renderResults(data);
+  explorer(data.scenes);
+}).catch(() => { $('description').textContent='The measurements could not load. Refresh to retry.'; });

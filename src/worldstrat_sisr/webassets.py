@@ -1,0 +1,341 @@
+"""Generate compact, reproducible visual assets for the project website.
+
+The site deliberately consumes only local WebP files and a small JSON index.
+This module keeps display processing separate from the scientific rasters and
+never writes a modified raster back into the dataset release.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Any, Iterable
+
+import cv2
+import numpy as np
+import pandas as pd
+import rasterio
+from PIL import Image
+
+from .registration import warp
+from .source import HR, cache_path
+
+
+def _jsonable(value: Any) -> Any:
+    if isinstance(value, np.generic):
+        return value.item()
+    if isinstance(value, (list, tuple, np.ndarray)):
+        return [_jsonable(v) for v in value]
+    if isinstance(value, dict):
+        return {str(k): _jsonable(v) for k, v in value.items()}
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
+
+def _as_path(root: Path, value: Any) -> Path:
+    path = Path(str(value))
+    return path if path.is_absolute() else root / path
+
+
+def _read(path: Path) -> np.ndarray:
+    with rasterio.open(path) as src:
+        return src.read()
+
+
+def _find_path(root: Path, rec: dict[str, Any], name: str) -> Path | None:
+    value = rec.get(name)
+    if value not in (None, "", "nan"):
+        path = _as_path(root, value)
+        if path.exists():
+            return path
+    return None
+
+
+def _square(array: np.ndarray, size: int) -> np.ndarray:
+    """Center-crop an HWC array to a square and resize with area filtering."""
+    h, w = array.shape[:2]
+    side = min(h, w)
+    y, x = (h - side) // 2, (w - side) // 2
+    crop = array[y : y + side, x : x + side]
+    if side == size:
+        return crop
+    return cv2.resize(
+        crop,
+        (size, size),
+        interpolation=cv2.INTER_AREA if side > size else cv2.INTER_CUBIC,
+    )
+
+
+def _stretch(
+    chw: np.ndarray, lo: float | None = None, hi: float | None = None
+) -> np.ndarray:
+    """RGB display conversion with one shared robust scene stretch."""
+    rgb = np.asarray(chw, dtype=np.float32)[:3]
+    if lo is None or hi is None:
+        finite = rgb[np.isfinite(rgb)]
+        if finite.size == 0:
+            lo, hi = 0.0, 1.0
+        else:
+            lo, hi = np.percentile(finite, [1.0, 99.0]).tolist()
+    if not math.isfinite(float(hi)) or hi <= lo:
+        hi = lo + 1.0
+    out = np.clip((rgb - float(lo)) / (float(hi) - float(lo)), 0.0, 1.0)
+    # A gentle display gamma keeps vegetation and built-up areas legible.
+    out = np.power(out, 0.82)
+    return np.moveaxis(out, 0, -1)
+
+
+def _save(array: np.ndarray, path: Path, size: int = 900, quality: int = 88) -> None:
+    image = (_square(np.clip(array, 0.0, 1.0), size) * 255.0 + 0.5).astype(np.uint8)
+    Image.fromarray(image).save(path, format="WEBP", quality=quality, method=6)
+
+
+def _gray(chw: np.ndarray) -> np.ndarray:
+    x = np.asarray(chw, dtype=np.float32)[:3]
+    if x.shape[0] == 0:
+        return np.zeros(x.shape[1:], np.float32)
+    return np.tensordot(
+        np.array([0.299, 0.587, 0.114], np.float32)[: x.shape[0]], x, axes=(0, 0)
+    )
+
+
+def _registration_panel(
+    before: np.ndarray, after: np.ndarray, lr: np.ndarray, size: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Create grayscale before/after panels with the same S2 edge overlay."""
+    # Upsampling before edge detection makes the S2 geometry a thin contour
+    # after the final crop, instead of a blocky one-pixel-per-LR-cell overlay.
+    lrgray = cv2.resize(
+        _gray(lr), (before.shape[2], before.shape[1]), interpolation=cv2.INTER_CUBIC
+    )
+    edge = cv2.Canny(
+        np.uint8(np.clip(_stretch(np.stack([lrgray] * 3))[:, :, 0] * 255, 0, 255)),
+        45,
+        115,
+    )
+    edge = cv2.GaussianBlur(edge, (3, 3), 0)
+    lo, hi = np.percentile(_gray(before), [0.8, 99.6])
+
+    def panel(source: np.ndarray) -> np.ndarray:
+        image = _gray(source)
+        display = _stretch(np.stack([image, image, image]), lo, hi)
+        display = _square(display, size)
+        e = cv2.resize(edge, (size, size), interpolation=cv2.INTER_AREA) > 32
+        display[e] = np.array([1.0, 0.29, 0.04], np.float32)
+        return display
+
+    return panel(before), panel(after)
+
+
+def _record_paths(root: Path, rec: dict[str, Any]) -> tuple[Path, Path, Path | None]:
+    release = root / "release"
+    hr = _find_path(release, rec, "hr") or _find_path(root, rec, "hr")
+    lr = _find_path(release, rec, "lr") or _find_path(root, rec, "lr")
+    qa = _find_path(release, rec, "qa") or _find_path(root, rec, "qa")
+    if hr is None or lr is None:
+        raise FileNotFoundError(
+            f"manifest row has no readable hr/lr paths: {rec.get('id')}"
+        )
+    return hr, lr, qa
+
+
+def _raw_hr(root: Path, scene_id: str) -> np.ndarray:
+    path = cache_path(root / "cache", scene_id, HR)
+    if not path.exists():
+        raise FileNotFoundError(
+            f"raw SPOT HR is required for website comparisons: {path}"
+        )
+    return _read(path)
+
+
+def _metric(row: dict[str, Any], *names: str) -> float | None:
+    for name in names:
+        value = row.get(name)
+        try:
+            value = float(value)
+            if math.isfinite(value):
+                return value
+        except (TypeError, ValueError):
+            pass
+    return None
+
+
+def _choose(
+    rows: list[dict[str, Any]], scene_ids: Iterable[str] | None
+) -> list[dict[str, Any]]:
+    if scene_ids is not None:
+        wanted = list(scene_ids)
+        by_id = {str(r.get("id", r.get("tile"))): r for r in rows}
+        return [by_id[x] for x in wanted if x in by_id]
+    sensitive = {"amnesty", "unhcr", "asmspotter"}
+    safe = [r for r in rows if str(r.get("source", "")).lower() not in sensitive]
+    candidates = [r for r in safe if str(r.get("source", "")).lower() == "landcover"]
+    if len(candidates) < 6:
+        candidates += [
+            r for r in safe if str(r.get("source", "")).lower() != "landcover"
+        ]
+    # Prefer measurable improvements and spread examples across the source.
+    candidates.sort(
+        key=lambda r: (
+            -(_metric(r, "ncc_after") or -1) + (_metric(r, "ncc_before") or 0),
+            _metric(r, "sam_deg") if _metric(r, "sam_deg") is not None else 999,
+        )
+    )
+    result: list[dict[str, Any]] = []
+    labels: set[str] = set()
+    for row in candidates:
+        label = str(row.get("IPCC Class", row.get("label", "Scene")))
+        if label not in labels or len(result) >= 6:
+            result.append(row)
+            labels.add(label)
+        if len(result) == 6:
+            break
+    return (
+        result + [r for r in candidates if r["id"] not in {a["id"] for a in result}]
+    )[:6]
+
+
+def _matrix(row: dict[str, Any]) -> np.ndarray:
+    value = row.get("warp_matrix")
+    if value in (None, "", "nan"):
+        raise ValueError(f"manifest row {row.get('id')} has no warp_matrix")
+    if isinstance(value, str):
+        value = json.loads(value)
+    arr = np.asarray(value, dtype=np.float64)
+    if arr.size == 6:
+        arr = arr.reshape(2, 3)
+    if arr.shape != (2, 3) or not np.isfinite(arr).all():
+        raise ValueError(f"manifest row {row.get('id')} has an invalid warp_matrix")
+    return arr
+
+
+def generate(
+    root: str | Path,
+    output: str | Path,
+    scene_ids: Iterable[str] | None = None,
+    size: int = 900,
+) -> dict[str, Any]:
+    """Create website WebPs and ``data.json`` from a materialised release."""
+    root, output = Path(root), Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    image_dir = output / "images"
+    image_dir.mkdir(exist_ok=True)
+    manifest_path = root / "release" / "metadata.parquet"
+    if not manifest_path.exists():
+        manifest_path = root / "release" / "metadata.csv"
+    if not manifest_path.exists():
+        manifest_path = root / "metadata.parquet"
+    if not manifest_path.exists():
+        manifest_path = root / "metadata.csv"
+    if not manifest_path.exists():
+        raise FileNotFoundError(
+            "webassets requires release/metadata.parquet or metadata.csv"
+        )
+    table = (
+        pd.read_parquet(manifest_path)
+        if manifest_path.suffix == ".parquet"
+        else pd.read_csv(manifest_path)
+    )
+    rows = table.to_dict(orient="records")
+    chosen = _choose(rows, scene_ids)
+    scenes: list[dict[str, Any]] = []
+    for index, row0 in enumerate(chosen):
+        row = {str(k): _jsonable(v) for k, v in row0.items()}
+        scene_id = str(row.get("id", row.get("tile", f"scene-{index:02d}")))
+        hr_path, lr_path, qa_path = _record_paths(root, row)
+        hr = _raw_hr(root, scene_id).astype(np.float32)
+        lr = _read(lr_path).astype(np.float32)
+        if lr.shape[0] >= 12:
+            lr_rgbn = lr[[3, 2, 1, 7]]
+        else:
+            lr_rgbn = lr[:4]
+        if not np.isfinite(hr).any():
+            raise ValueError(f"raw HR for {scene_id} contains no finite pixels")
+        raw = hr / 10000.0
+        matrix = _matrix(row)
+        registered, valid = warp(
+            raw,
+            np.any(hr != 0, axis=0),
+            matrix,
+            lr.shape[1:],
+            row.get("inverse_field_lr"),
+        )
+        calibrated = _read(hr_path).astype("float32") / 10000
+        registered[:, ~valid] = 0.0
+        lr_display = np.stack(
+            [
+                cv2.resize(
+                    band, (raw.shape[2], raw.shape[1]), interpolation=cv2.INTER_CUBIC
+                )
+                for band in lr_rgbn
+            ]
+        )
+        joined = np.concatenate(
+            [x[:3, valid].ravel() for x in (registered, calibrated, lr_display)]
+        )
+        lo, hi = (
+            np.percentile(joined[np.isfinite(joined)], [0.8, 99.6])
+            if joined.size
+            else (0.0, 1.0)
+        )
+        initial, registered_panel = _registration_panel(raw, registered, lr_rgbn, size)
+        stem = f"{index:02d}"
+        after_rgb = _stretch(calibrated, lo, hi)
+        for suffix, image in (
+            ("before", _stretch(registered, lo, hi)),
+            ("after", after_rgb),
+            ("lr", _stretch(lr_display, lo, hi)),
+            ("initial", initial),
+            ("registered", registered_panel),
+        ):
+            _save(image, image_dir / f"{stem}-{suffix}.webp", size=size, quality=86)
+        _save(after_rgb, image_dir / f"{stem}-thumb.webp", size=240, quality=81)
+        scenes.append(
+            {
+                "id": scene_id,
+                "label": str(row.get("IPCC Class", row.get("label", "Scene"))),
+                "lat": _metric(row, "lat"),
+                "lon": _metric(row, "lon"),
+                "hrDate": row.get("highres_date", row.get("hr_date")),
+                "lrDate": row.get("lowres_date", row.get("lr_date")),
+                "shift": _hypot(_metric(row, "dx_lr"), _metric(row, "dy_lr")),
+                "residual": _metric(row, "residual_median_lr"),
+                "samBefore": _metric(row, "sam_before_deg", "sam_before"),
+                "samAfter": _metric(row, "sam_deg", "sam_after_deg"),
+                "nccBefore": _metric(row, "ncc_before"),
+                "nccAfter": _metric(row, "ncc_after"),
+                "path": f"images/{stem}",
+            }
+        )
+    all_rows = rows
+    data = {
+        "stage": "release" if len(all_rows) == 3928 else "pilot",
+        "count": len(all_rows),
+        "candidates": len(all_rows) * 16,
+        "medianResidualBefore": _median(all_rows, "residual_initial_lr"),
+        "medianResidualAfter": _median(all_rows, "residual_median_lr"),
+        "measured": sum(_metric(r, "residual_median_lr") is not None for r in all_rows),
+        "passed": sum(bool(r.get("quality_pass", False)) for r in all_rows),
+        "medianNccBefore": _median(all_rows, "ncc_before"),
+        "medianNccAfter": _median(all_rows, "ncc_after"),
+        "medianSamBefore": _median(all_rows, "sam_before_deg"),
+        "medianSamAfter": _median(all_rows, "sam_deg"),
+        "scenes": scenes,
+    }
+    (output / "data.json").write_text(
+        json.dumps(_jsonable(data), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return data
+
+
+def _median(rows: list[dict[str, Any]], key_name: str) -> float | None:
+    values = [_metric(row, key_name) for row in rows]
+    values = [x for x in values if x is not None]
+    return float(np.median(values)) if values else None
+
+
+def _hypot(x: float | None, y: float | None) -> float | None:
+    return float(math.hypot(x, y)) if x is not None and y is not None else None

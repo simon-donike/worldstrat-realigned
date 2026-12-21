@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "worldstrat-sisr"
+version = "1.0.1"
+description = "Single-image super-resolution pairs from WorldStrat v1.1"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "numpy==2.2.6",
+  "rasterio==1.4.4",
+  "opencv-python-headless==4.12.0.88",
+  "pyarrow==22.0.0",
+  "requests==2.32.5",
+  "matplotlib==3.10.8",
+  "pandas==2.3.3",
+  "pillow==12.1.0",
+  "torch==2.9.1",
+]
+
+[project.scripts]
+worldstrat-sisr = "worldstrat_sisr.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8.3", "black>=25"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
