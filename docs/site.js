@@ -2,7 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const modes = {
-  input: ['lr', 'native', 'after', 'Sentinel-2 · 10 m', 'Native SPOT · 1.5 m', 'Aligned SPOT · 1.5 m', 'Drag either handle to compare the 10 m observation, native SPOT source and aligned target.'],
+  input: ['lr', 'native', 'after', 'Sentinel-2 · 10 m', 'Native SPOT · 1.5 m', 'Aligned SPOT · 1.5 m', 'Drag the native SPOT strip across the scene.'],
   registration: ['initial', 'registered', 'Native SPOT', 'Registered SPOT', 'Orange lines mark Sentinel-2 edges. Drag the divider to see which roads and roofs move into place.'],
   radiometry: ['before', 'after', 'Registered SPOT', 'Color-matched SPOT', 'Both images are aligned. Drag the divider to see how calibration changes the colors.']
 };
@@ -125,8 +125,8 @@ function explorer(scenes) {
   let mode = 'input', generation = 0, shownScene, shownMode;
   const tabs = Array.from(document.querySelectorAll('[data-mode]'));
   const viewer = $('viewer');
-  const leftSlider = $('left-slider');
-  const rightSlider = $('right-slider');
+  const slider = $('compare-slider');
+  const halfStrip = Number(slider.min);
   const bandButtons = Array.from(document.querySelectorAll('[data-band]'));
   let nir = false;
   const imagePath = (s, view, infrared) =>
@@ -136,20 +136,50 @@ function explorer(scenes) {
     nir = button.dataset.band === 'nir';
     render();
   });
-  const positions = {input: 33, registration: 50, radiometry: 50};
-  function updateSplits() {
-    const twoWay = viewer.dataset.mode === 'two-way';
-    const left = twoWay ? Number(leftSlider.value) : Math.min(Number(leftSlider.value), Number(rightSlider.value) - 2);
-    const right = twoWay ? Number(rightSlider.value) : Math.max(Number(rightSlider.value), left + 2);
-    if (left !== Number(leftSlider.value)) leftSlider.value = left;
-    if (right !== Number(rightSlider.value)) rightSlider.value = right;
-    if (shownMode) positions[shownMode] = left;
-    viewer.style.setProperty('--split-left', left + '%');
-    viewer.style.setProperty('--split-right', right + '%');
+  const positions = {input: 50, registration: 50, radiometry: 50};
+  function fitLabels() {
+    const middle = $('middle').getBoundingClientRect();
+    const left = $('left'), right = $('right');
+    left.style.visibility = middle.width && left.getBoundingClientRect().right + 5 > middle.left ? 'hidden' : '';
+    right.style.visibility = middle.width && right.getBoundingClientRect().left - 5 < middle.right ? 'hidden' : '';
   }
-  leftSlider.oninput = updateSplits;
-  rightSlider.oninput = updateSplits;
-  updateSplits();
+  function updatePosition() {
+    positions[shownMode || 'input'] = slider.valueAsNumber;
+    viewer.style.setProperty('--position', slider.value + '%');
+    fitLabels();
+  }
+  slider.oninput = updatePosition;
+  new ResizeObserver(fitLabels).observe(viewer);
+
+  // Keep the grabbed point under the pointer, even when dragging either edge.
+  let grabOffset = 0;
+  function pointerPercent(event) {
+    const box = viewer.getBoundingClientRect();
+    return 100 * (event.clientX - box.left) / box.width;
+  }
+  function drag(event) {
+    if (!event.isPrimary || !viewer.hasPointerCapture(event.pointerId)) return;
+    slider.value = pointerPercent(event) - grabOffset;
+    updatePosition();
+  }
+  viewer.onpointerdown = event => {
+    if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+    event.preventDefault();
+    slider.focus({preventScroll: true});
+    viewer.setPointerCapture(event.pointerId);
+    const offset = pointerPercent(event) - slider.valueAsNumber;
+    const tolerance = 100 * 12 / viewer.clientWidth;
+    grabOffset = Math.abs(offset) <= Number(slider.min) + tolerance ? offset : 0;
+    drag(event);
+  };
+  viewer.onpointermove = drag;
+  slider.onkeydown = event => {
+    const step = {ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    slider.value = slider.valueAsNumber + step;
+    updatePosition();
+  };
   $('zoom').onclick = () => {
     const on = document.querySelector('.stack').classList.toggle('zoomed');
     $('zoom').setAttribute('aria-pressed',String(on));
@@ -236,12 +266,12 @@ function explorer(scenes) {
     if(current!==generation)return;
     const color = infrared ? 'false color (near-infrared, red, green)' : 'natural color (RGB)';
     viewer.dataset.mode = compare ? 'compare' : 'two-way';
-    leftSlider.max = compare ? '50' : '100';
-    leftSlider.value = positions[selectedMode];
-    leftSlider.setAttribute('aria-label', 'Set boundary between ' + left + ' and ' + (compare ? middle : right));
+    slider.min = compare ? halfStrip : 0;
+    slider.max = 100 - Number(slider.min);
+    slider.value = positions[selectedMode];
+    viewer.style.setProperty('--half-strip', slider.min + '%');
+    slider.setAttribute('aria-label', compare ? 'Move the native SPOT strip' : 'Set boundary between ' + left + ' and ' + right);
     $('native').hidden = !compare;
-    document.querySelector('.divider-right').hidden = !compare;
-    rightSlider.hidden = !compare;
     $('before').src = files[0];
     if (compare) $('native').src = files[1];
     $('after').src = compare ? files[2] : files[1];
@@ -261,7 +291,6 @@ function explorer(scenes) {
     if (shownScene === s && shownMode === selectedMode) return;
     shownScene = s;
     shownMode = selectedMode;
-    updateSplits();
     $('preview-source').textContent = {
       input: 'The left and right panels show the published pair. The center shows original WorldStrat SPOT.',
       registration: 'Both views show SPOT before color matching. The orange contours are guides.',
@@ -273,9 +302,8 @@ function explorer(scenes) {
       $(id).textContent = name;
       if (scale) $(id).append(text('span', ' · ' + scale));
     }
-    const hint = 'Drag either divider to compare.';
-    $('description').textContent = s.landmark && selectedMode === 'input'
-      ? s.landmark+' '+hint : note;
+    updatePosition();
+    $('description').textContent = s.landmark && compare ? s.landmark+' '+note : note;
     renderManifest(s);
     $('id').textContent = s.id;
     $('coords').textContent = coord(s.lat,'N','S')+'  '+coord(s.lon,'E','W');

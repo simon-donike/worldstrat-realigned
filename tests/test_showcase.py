@@ -95,8 +95,13 @@ def test_explorer_opens_on_release_rasters_and_only_changes_bands_manually():
     assert "input: ['lr', 'native', 'after'" in script
     assert "registration: ['initial', 'registered'" in script
     assert "radiometry: ['before', 'after'" in script
-    for handle in ("left-slider", "right-slider"):
-        assert f'id="{handle}"' in html
+    viewer = html.split('id="viewer"', 1)[1].split('id="footprint-overlay"', 1)[0]
+    assert viewer.count('type="range"') == 1
+    assert 'id="compare-slider"' in viewer
+    assert 'min="7" max="93" value="50"' in viewer
+    style = (docs / "style.css").read_text()
+    assert "--split-left:calc(var(--position) - var(--half-strip))" in style
+    assert "--split-right:calc(var(--position) + var(--half-strip))" in style
     assert 'src="images/00-native.webp' in html
     assert 'src="images/00-after.webp' in html
     assert 'src="images/00-lr.webp' in html
