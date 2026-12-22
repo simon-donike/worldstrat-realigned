@@ -20,7 +20,7 @@
     <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
-      <a href="https://simon-donike.github.io/worldstrat-realigned/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       <a href="https://github.com/simon-donike/worldstrat-realigned" class="repository" aria-label="GitHub repository"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.14c-3.24.71-3.93-1.37-3.93-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.59-.29-5.31-1.3-5.31-5.77 0-1.27.45-2.32 1.2-3.13-.12-.29-.52-1.48.11-3.08 0 0 .99-.32 3.2 1.19a11.2 11.2 0 0 1 5.84 0c2.22-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.86 1.2 3.13 0 4.49-2.73 5.47-5.33 5.76.42.37.79 1.08.79 2.18v3.14c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
 </a>
     </nav>
@@ -39,7 +39,6 @@
 <strong>Reference</strong>
 <a href="manifest.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3Zm0 5h18M3 14h18M9 9v11"/></svg>Pair manifest</a>
 <a href="metrics.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16v-6m7 6V3m7 13v-4"/></svg>Quality metrics</a>
-<a href="benchmarks.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 14l4-5 3 3 6-7m-6 0h6v6"/></svg>Benchmarks</a>
     <div class="resources">
       <a href="guide.html#citation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7v7l-4 7H3l3-7H3ZM14 5h7v7l-4 7h-3l3-7h-3Z"/></svg> Cite the dataset</a>
       <a href="guide.html#credits"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4V3h10l4 4v14H5ZM14 3v6h5M9 12h6m-6 4h6"/></svg> Sources &amp; licenses</a>
@@ -59,14 +58,14 @@
 <section id="lab-scenes" data-nav="Two example pairs">
   <p class="eyebrow">01 · Same footprint, different sensors</p>
   <h2>Begin with what the sensors actually saw</h2>
-  <p>Sentinel-2 contributes twelve bands at roughly 10 m. SPOT contributes four useful multispectral bands and finer spatial detail. The target bands correspond approximately to Sentinel-2 B04, B03, B02 and B08. The images below are real baseline assets. The SPOT panels are averaged to the Sentinel-2 shape only so their structures can be compared side by side.</p>
+  <p>Sentinel-2 contributes 12 bands at roughly 10 m. SPOT contributes four RGBN bands with finer spatial detail, corresponding to B04, B03, B02 and B08. The SPOT panels are averaged to LR only for visual comparison; the target keeps native pixels.</p>
   <figure class="lab-figure">
     <img src="assets/lab-pairs.webp" alt="Two rows of real scenes, with Sentinel-2 observations beside corrected SPOT targets on the same display grid" loading="lazy">
     <figcaption>Landcover-778433 and Landcover-750496. Alignment is measured at the LR scale. The full target retains its native pixels after the transform is selected.</figcaption>
   </figure>
   <div class="lab-two-col">
-    <div><h3>Why make a proxy?</h3><p>A native 1.5 m target contains texture that Sentinel-2 cannot resolve. Comparing it directly with Sentinel-2 would reward detail that has no counterpart. The pipeline therefore reduces SPOT to the LR grid before estimating either shift or color mapping.</p></div>
-    <div><h3>What stays fixed?</h3><p>The Sentinel-2 transform, bounds and clear mask define the reference. The SPOT image moves into that coordinate system. This keeps the meaning of an LR pixel stable throughout the build.</p></div>
+    <div><h3>Why a proxy?</h3><p>A native 1.5 m target contains texture Sentinel-2 cannot resolve, so SPOT is reduced before estimating shift or colour.</p></div>
+    <div><h3>Fixed reference</h3><p>Sentinel-2 transform, bounds and clear mask define the coordinate system.</p></div>
   </div>
 </section>
 
@@ -75,7 +74,7 @@
   <h2>Compare like with like</h2>
   <p>Let <var>H</var> be the HR SPOT image and <var>D</var> the area operator that maps native SPOT pixels into the Sentinel-2 cells. For fully valid input, the registration proxy takes the following form.</p>
   <div class="equation" role="img" aria-label="The low resolution proxy is the area operator applied to the valid high resolution image, followed by a response matching blur"><math display="block"><mrow><mi>P</mi><mo>=</mo><mi>B</mi><mo>(</mo><mi>D</mi><mi>H</mi><mo>)</mo></mrow></math></div>
-  <p><var>B</var> is a small blur that approximates the sensor response. Invalid HR samples are carried as weights. The code filters the masked image and validity weights separately, divides by the filtered weights and requires more than 98% support. The four proxy bands are standardized independently with the matching Sentinel-2 bands before feature matching.</p>
+  <p><var>B</var> approximates sensor response. Invalid HR samples are weights; the proxy requires &gt;98% support. RGBN bands are standardized against matching Sentinel-2 bands.</p>
   <div class="lab-step"><span class="lab-step-number">1</span><div><strong>Area average</strong><p>Each LR cell receives the weighted mean of the native target pixels that touch its footprint.</p></div></div>
   <div class="lab-step"><span class="lab-step-number">2</span><div><strong>Response match</strong><p>The first blur uses a 5 × 5 Gaussian kernel with a width of 0.52 LR pixels. After registration the pipeline can fit additional blur separately for each band on the color fitting blocks.</p></div></div>
   <div class="lab-step"><span class="lab-step-number">3</span><div><strong>Feature image</strong><p>Standardized RGBN channels are averaged into one robust image for phase correlation and local matching.</p></div></div>
@@ -84,7 +83,7 @@
 <section id="lab-registration" data-nav="Geometric warp">
   <p class="eyebrow">03 · Geometry</p>
   <h2>Estimate a shift, then test whether it holds locally</h2>
-  <p>Phase correlation provides a coarse displacement. Local templates provide independent control and check points. The accepted transform is deliberately conservative. A translation is tried first. An affine or smooth local field is kept only when it improves held-out checks.</p>
+  <p>Phase correlation provides a coarse displacement. Local templates provide control and check points. Translation is tried first; affine or local fields require better held-out checks.</p>
   <div class="lab-metric-card" data-lab-metric-card>
     <div class="lab-metric-head"><strong>Landcover-778433</strong><span>translation · Review</span></div>
     <div class="lab-bars" aria-label="Residual registration errors before and after registration">
@@ -92,19 +91,19 @@
       <div class="lab-bar-row"><span>Held-out median</span><div class="lab-bar-track"><i data-value="0.1052" data-max="1.1"></i></div><b>0.105 px</b></div>
       <div class="lab-bar-row"><span>Held-out p90</span><div class="lab-bar-track"><i data-value="0.1888" data-max="1.1"></i></div><b>0.189 px</b></div>
     </div>
-    <p class="lab-note">The final displacement at the scene center was +0.372 px horizontally and +0.075 px vertically. The remaining shift is computed on check points that did not fit the transform.</p>
+    <p class="lab-note">The scene-center displacement was +0.372 px horizontally and +0.075 px vertically. Remaining shift is measured on held-out check points.</p>
   </div>
   <div class="equation" role="img" aria-label="The affine mapping from target coordinates u and v to reference coordinates x and y"><math display="block"><mrow><mo>[</mo><mtable><mtr><mtd><mi>x</mi></mtd></mtr><mtr><mtd><mi>y</mi></mtd></mtr></mtable><mo>]</mo><mo>=</mo><mo>[</mo><mtable><mtr><mtd><msub><mi>a</mi><mn>11</mn></msub></mtd><mtd><msub><mi>a</mi><mn>12</mn></msub></mtd><mtd><msub><mi>t</mi><mi>x</mi></msub></mtd></mtr><mtr><mtd><msub><mi>a</mi><mn>21</mn></msub></mtd><mtd><msub><mi>a</mi><mn>22</mn></msub></mtd><mtd><msub><mi>t</mi><mi>y</mi></msub></mtd></mtr></mtable><mo>]</mo><mo>[</mo><mtable><mtr><mtd><mi>u</mi></mtd></mtr><mtr><mtd><mi>v</mi></mtd></mtr><mtr><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
-  <p>For a translation, <math><msub><mi>a</mi><mn>11</mn></msub><mo>=</mo><msub><mi>a</mi><mn>22</mn></msub><mo>=</mo><mn>1</mn></math> and the other linear terms are zero. The local case keeps a <math><mn>9</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>2</mn></math> inverse displacement field. The field below is a real saved field from Landcover-783591. It shows the magnitude of the extra local correction after the global transform.</p>
+  <p>Translation uses an identity linear matrix. The local case stores a <math><mn>9</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>2</mn></math> inverse field. The field below shows its magnitude for Landcover-783591.</p>
   <figure class="lab-figure lab-small-figure"><img src="assets/lab-local-field.webp" alt="False-color heatmap of the magnitude of the 9 by 9 local registration displacement field" loading="lazy"><figcaption>Landcover-783591 local field magnitude. Brighter cells indicate larger additional displacement. The color scale is normalized from 0 to 0.226 LR pixels, the maximum vector magnitude in this saved field. The field is used only when held-out correlation improves.</figcaption></figure>
 </section>
 
 <section id="lab-radiometry" data-nav="Color correction">
   <p class="eyebrow">04 · Radiometry</p>
   <h2>Aligning shape does not align color</h2>
-  <p>After the geometry is fixed, the reduced SPOT bands and Sentinel-2 bands can still differ in gain and offset. The initial model uses a robust linear fit for each band.</p>
+  <p>After geometry, reduced SPOT and Sentinel-2 can differ in gain and offset. The initial model uses a robust per-band linear fit.</p>
   <div class="equation" role="img" aria-label="The corrected target band equals a fitted gain times the registered proxy band plus an offset"><math display="block"><mrow><msub><mi>ŷ</mi><mi>b</mi></msub><mo>=</mo><msub><mi>g</mi><mi>b</mi></msub><msub><mi>x</mi><mi>b</mi></msub><mo>+</mo><msub><mi>c</mi><mi>b</mi></msub></mrow></math></div>
-  <p>Fit blocks, selection blocks and evaluation blocks are spatially separated. The final metrics use only the held-out evaluation blocks. A gain-only fit can trade a small increase in absolute error for a clearer angular improvement. A quantile lookup must improve both errors and pass additional texture and stability checks. See <a href="alignment.html#radiometry">the model selection rules</a>.</p>
+  <p>Fit, selection and evaluation blocks are separate. Final metrics use held-out blocks. Gain-only and quantile fits must improve error and pass texture checks. See <a href="alignment.html#radiometry">model selection</a>.</p>
   <div class="lab-switcher" data-lab-errors>
     <div class="lab-switcher-head"><strong>Landcover-750496</strong><span>same held-out pixels, before versus after color correction</span></div>
     <div class="lab-toggle" role="group" aria-label="Choose radiometric metric"><button type="button" class="is-active" data-metric="sam">Spectral angle</button><button type="button" data-metric="mae">MAE</button><button type="button" data-metric="rmse">RMSE</button></div>
@@ -116,7 +115,7 @@
 <section id="lab-replay" data-nav="Replay parameters">
   <p class="eyebrow">05 · What is saved</p>
   <h2>Every correction has a replay trail</h2>
-  <p>The compact pair manifest keeps fields needed to filter and load. The full pair record stores the transform, optional local field, radiometric mapping, source paths, SHA-256 digests and intermediate diagnostics. Validation reopens the original archives and reconstructs the saved target from these values.</p>
+  <p>The compact manifest filters and loads. The full record stores transform, optional local field, radiometry, source paths, SHA-256 digests and diagnostics. Validation reconstructs the target from these values.</p>
   <div class="lab-replay-grid">
     <div><span class="lab-replay-index">01</span><strong>Source bytes</strong><p>Archive member paths and hashes identify the exact Sentinel-2 and SPOT observations.</p></div>
     <div><span class="lab-replay-index">02</span><strong>Geometry</strong><p><code>warp_matrix</code> and, when needed, <code>inverse_field_lr</code> recreate the registration.</p></div>

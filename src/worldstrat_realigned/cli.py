@@ -39,13 +39,11 @@ def main(argv=None):
         "build",
         "validate",
         "report",
-        "project",
     ):
         sub = group.add_parser(name, parents=[common])
-        if name in ("build", "validate", "report", "project"):
+        if name in ("build", "validate", "report"):
             sub.add_argument(
                 "--run",
-                required=name == "project",
                 help="Isolate outputs under experiments/NAME and reuse the original source cache",
             )
         if name in (
@@ -53,7 +51,6 @@ def main(argv=None):
             "download-native",
             "verify-sources",
             "build",
-            "project",
             "validate",
         ):
             sub.add_argument(
@@ -93,10 +90,6 @@ def main(argv=None):
                 action="store_true",
                 help="Recompute even verified checkpoints",
             )
-        if name == "project":
-            sub.add_argument(
-                "--method", choices=("luma", "smooth", "adjoint"), default="luma"
-            )
     args = parser.parse_args(argv)
     if getattr(args, "workers", 1) < 1:
         parser.error("workers must be positive")
@@ -124,19 +117,6 @@ def main(argv=None):
         print(
             verify_sources(
                 root, limit=args.limit, workers=args.workers, native=not args.pairs_only
-            )
-        )
-    elif args.command == "project":
-        os.environ["OMP_NUM_THREADS"] = os.environ["OPENBLAS_NUM_THREADS"] = "1"
-        from .projection import build
-
-        print(
-            build(
-                source_root,
-                root,
-                workers=args.workers,
-                limit=args.limit,
-                method=args.method,
             )
         )
     elif args.command == "build":

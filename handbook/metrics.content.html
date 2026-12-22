@@ -12,13 +12,13 @@
       <tr><th scope="row">Area spectral angle ↓</th><td>4.32934°</td><td>2.65573°</td><td>3,928</td></tr>
     </tbody>
   </table></div>
-  <p>Arrows indicate the preferred direction. MAE and root mean square error (RMSE) use reflectance units. Every scene has equal weight in the median. The <a href="#definitions">three comparisons</a> use different stages of the pipeline.</p>
+  <p>Arrows mark the preferred direction. MAE and RMSE use reflectance units; medians weight scenes equally. The <a href="#definitions">comparisons</a> use different pipeline stages.</p>
   <blockquote><p><strong>These numbers describe image pairs.</strong> The pipeline used these observations to choose a visit and calibrate the target. An independent SISR evaluation needs a trained model, separate scenes and a stated filtering policy.</p></blockquote>
 </section>
 <!-- outcomes -->
 <section id="shift" data-nav="Try a shift threshold">
   <h2>How many scenes meet your tolerance?</h2>
-  <p>Move the slider to set a maximum per-scene median residual. Compare how often the original placement and the accepted warp meet that threshold on the same scenes.</p>
+  <p>Set a maximum median residual and compare the original placement with the accepted warp.</p>
   <div class="threshold">
     <label for="tolerance">Maximum residual <output id="reading" for="tolerance">0.25 LR px</output></label>
   <input id="tolerance" type="range" min="0.05" max="1.50" step="0.05" value="0.25" data-total="3766" disabled>
@@ -31,34 +31,34 @@
       <div class="track"><i style="width:64.15%"></i></div>
     </div>
   </div>
-  <p>The other 162 scenes had too few check points for a residual measurement. The slider considers only the median shift in LR pixels. The actual quality filter measures that median in <strong>HR pixels</strong>, using each scene’s horizontal and vertical scale factors, and checks several additional conditions.</p>
+  <p>162 scenes lacked enough check points. The slider uses LR pixels. Quality filtering uses HR pixels after scene-specific scaling and additional gates.</p>
 </section>
 <section id="definitions" data-nav="Metric definitions">
   <h2>What each comparison measures</h2>
   <h3>1. Geometry on the Sentinel-2 grid</h3>
   <figure>
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="figures/alignment.webp">
+      <source data-still media="all" srcset="figures/alignment.webp">
       <img src="figures/alignment.gif" alt="The dark field moves away from fixed sight marks in raw SPOT and stays close to the marks after correction. Each side alternates with the same Sentinel-2 observation." width="1324" height="580" loading="lazy">
     </picture>
-    <figcaption>Landcover-936484. Watch the top left corner of the darkest field. Both panels show the same Sentinel-2 reference between full-detail and 10 m views of SPOT. The marks, crop and color stretch stay fixed. The numbers above the crop are scene-wide median shifts. The aligned view also includes the baseline color correction.</figcaption>
+    <figcaption>Landcover-936484. Watch the top-left corner of the darkest field. Both panels use the same Sentinel-2 reference and fixed marks, crop and stretch. The aligned view includes baseline color correction.</figcaption>
   </figure>
-  <p>The applied shift describes how far the center moved. The residual describes the distance still left between corresponding features. The algorithm measures those distances at local check points, then records the median and 90th percentile. A small median can hide a poorly aligned corner.</p>
-  <p><code>residual_initial_lr</code> and <code>residual_median_lr</code> give the starting and final distances. Normalized cross-correlation (<code>ncc_before</code> and <code>ncc_after</code>) compares standardized image structure on common valid pixels. These are relative measurements. Both sensors can agree while sharing an absolute positioning error.</p>
+  <p>Residuals are distances between corresponding features at local check points. The manifest stores median and 90th-percentile values. A small median can hide a bad corner.</p>
+  <p><code>residual_initial_lr</code> and <code>residual_median_lr</code> are initial and final distances. <code>ncc_before</code>/<code>ncc_after</code> compare standardized structure on common valid pixels. Both sensors can share an absolute positioning error.</p>
   <h3>2. Color on the registered proxy</h3>
-  <p>For each usable pixel, the spectral angle is the angle between two four-band vectors. It measures changes in band proportions. Multiplying every band by the same positive factor leaves the angle unchanged, so also check MAE for brightness errors.</p>
+  <p>Spectral angle compares four-band proportions. A common positive scale leaves it unchanged, so use MAE for brightness errors.</p>
   <div class="equation">
     <math display="block" aria-label="The angle in degrees is 180 over pi times the inverse cosine of the normalized dot product">
       <msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>180</mn><mi>π</mi></mfrac><mi>arccos</mi>
       <mo>(</mo><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>⋅</mo><msub><mi>y</mi><mi>i</mi></msub></mrow>
       <mrow><mo>‖</mo><msub><mi>x</mi><mi>i</mi></msub><mo>‖</mo><mo>‖</mo><msub><mi>y</mi><mi>i</mi></msub><mo>‖</mo></mrow></mfrac><mo>)</mo>
     </math>
-    <p>For each usable pixel <var>i</var>, <var>x</var> is the Sentinel-2 spectrum and <var>y</var> is the SPOT proxy. The spectral angle mapper (SAM) reports the mean angle in degrees. The code skips norm products of 10⁻¹⁰ or below and clips the cosine to [−1, 1] before taking the inverse cosine.</p>
+    <p><var>x</var> is Sentinel-2 and <var>y</var> the SPOT proxy. SAM reports mean degrees. Norm products ≤10⁻¹⁰ are skipped and the cosine is clipped to [−1, 1].</p>
   </div>
-  <p><code>sam_before_deg</code> and <code>sam_deg</code> average those angles on evaluation blocks before and after the color mapping. Both use a registered proxy with the selected per-band blur. The pipeline also records signed bias, correlation, per-band errors and a global structural similarity score. The evaluation blocks are separate from the color fit, but still inform visit selection.</p>
+  <p><code>sam_before_deg</code> and <code>sam_deg</code> average angles before and after mapping on registered proxies. Bias, correlation, per-band errors and SSIM are also recorded. Evaluation blocks are separate from the color fit.</p>
   <h3>3. Saved pixels on common clear ground</h3>
-  <p>The <code>area_*</code> columns compare the original SPOT digital numbers divided by 10,000 against the decoded, corrected target. Each is averaged independently onto the LR grid and scored against the same observed B04, B03, B02 and B08 values. The raw scaling is a numerical reference. This check includes fit regions, uses no fitted blur and requires <code>qa == 0</code> and at least 99.9% common valid support.</p>
-  <p>MAE averages absolute differences across pixels and bands. RMSE squares the differences before averaging and taking the square root, giving large errors more influence. The area angle can differ from the proxy angle because the blur, support and encoding differ.</p>
+  <p><code>area_*</code> compares original SPOT values /10,000 with the decoded corrected target after independent area averaging to the LR grid. It uses B04, B03, B02 and B08, no fitted blur, <code>qa == 0</code> and ≥99.9% common support.</p>
+  <p>MAE averages absolute errors. RMSE weights larger errors more. Area and proxy angles differ because blur, support and encoding differ.</p>
   <div class="equation">
     <math display="block" aria-label="Mean absolute error">
       <mtext>MAE</mtext><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo>|</mo><msub><mi>e</mi><mi>j</mi></msub><mo>|</mo>
@@ -71,12 +71,12 @@
 </section>
 <section id="score" data-nav="Overall quality score">
   <h2>Choose a quality cutoff</h2>
-  <p>The default cutoff of <strong>0.60</strong> selects 1,795 of 3,928 scene pairs, including 1,421 training pairs. Choose a split and move the slider to see how many pairs a filter would keep or exclude. Switch to <strong>Single band</strong> to compare the three categories separately. Every pair stays in the release.</p>
+  <p>Cutoff <strong>0.60</strong> selects 1,795/3,928 pairs, including 1,421 training pairs. Choose a split and cutoff. <strong>Single band</strong> shows disjoint categories. All pairs remain in the release.</p>
   <div class="quality-retention" id="quality-retention" hidden></div>
   <noscript><img src="quality-retention.svg" alt="At 0.60, 1,795 pairs remain. At 0.80, 952 remain."></noscript>
-  <p>Local builds may export split-count CSV and printable SVG summaries. Counts use full-precision scores at 101 inclusive cutoffs. The hosted data package keeps the score fields in Parquet as the canonical selection record.</p>
+  <p>Local builds may export CSV/SVG summaries. Hosted Parquet score fields are canonical.</p>
   <h3>What each score guarantees</h3>
-  <p>Both upper bands require reliable registration and color fitting, at least 90% clear overlap, a date gap of at most 14 days and a 90th-percentile shift of at most 0.5 Sentinel-2 pixels. We assign the highest band that meets all those conditions and the limits below.</p>
+  <p>Both upper bands require reliable registration and color fitting, ≥90% clear overlap, ≤14 days and ≤0.5 LR-pixel P90 shift. The highest qualifying band is assigned.</p>
   <div class="table-wrap"><table class="numbers">
     <thead><tr><th>Category</th><th>Score</th><th>Median shift<br>SPOT pixels</th><th>Mean spectral angle</th><th>Four-band proxy MAE</th><th>Pairs in band</th></tr></thead>
     <tbody>
@@ -86,9 +86,9 @@
     </tbody>
   </table></div>
   <p>The <a href="guide.html#quality-selection">Python loader</a> takes an inclusive minimum. Use <code>min_quality="balanced"</code> for Balanced and Tight, <code>min_quality=0</code> for all pairs, or <code>quality_category="balanced"</code> for just the 843 middle-band pairs. Each selection is restricted to the requested split. <a href="notebooks/02_quality_and_landcover.ipynb" download>Reproduce the curves in Notebook 02 ↓</a></p>
-  <p>A failed spatial or spectral limit puts a ceiling on the score. That creates gaps between bands. In this release Review scores reach 0.501, Balanced scores range from 0.672 to 0.737, and Tight starts at 0.901, rounded to three decimals. The flat parts of the curves show cutoffs that select the same pairs.</p>
+  <p>Failed spatial or spectral limits cap the score. Review reaches 0.501, Balanced spans 0.672–0.737 and Tight starts at 0.901. Flat curve segments select the same pairs.</p>
   <details><summary>How the score is calculated</summary>
-    <p>Within a band, we give the most weight to the two properties a supervised pair needs most. Spatial agreement puts features in the right place. Spectral agreement checks that they have the right color and brightness. Timing and structure add evidence for the match. These weights are design choices. A score of 0.90 does not mean a 90% chance of correctness.</p>
+    <p>Spatial and spectral agreement each contribute 40%; timing and structure contribute 10% each. These are design weights. A score of 0.90 is not a probability.</p>
     <ul>
       <li><strong>Geometry, 40%.</strong> Apply <code>f(x) = 1 / (1 + x²)</code> to the larger of median HR shift divided by 1.5 and local P90 LR shift divided by 0.5.</li>
       <li><strong>Spectral agreement, 40%.</strong> Apply the same function to the larger of spectral angle divided by 3° and four-band proxy MAE divided by 0.020.</li>
@@ -96,7 +96,7 @@
       <li><strong>Structure, 10%.</strong> Use post-registration normalized cross-correlation, clipped to [0, 1].</li>
     </ul>
     <p>Let <code>L</code> be the lower edge of the selected category band and <code>U</code> its upper edge. The score is <code>Q = L + (U − L) × clear × G<sup>0.40</sup> × S<sup>0.40</sup> × T<sup>0.10</sup> × N<sup>0.10</sup></code>. The geometric mean penalizes weak components. Each error earns half credit at its reference scale because <code>f(1) = 0.5</code>. Clear overlap scales how far a pair rises above the lower bound. The <a href="selection.html#scoring">selection example</a> shows how the band and time gap determine the chosen revisit.</p>
-    <p>For example, pair <code>UNHCR-NGAs037192</code> has clear support 0.9385, geometry term <code>G = 0.4567</code>, spectral term <code>S = 0.5434</code>, timing term <code>T = 0.9561</code> and structure term <code>N = 0.9185</code>. It falls in the Balanced band, so the formula gives <code>Q = 0.7061</code>. Its legacy <code>quality_pass</code> is false because the median residual exceeds the legacy limit of one HR pixel.</p>
+    <p>Example <code>UNHCR-NGAs037192</code>: clear 0.9385, <code>G=0.4567</code>, <code>S=0.5434</code>, <code>T=0.9561</code>, <code>N=0.9185</code>, yielding Balanced <code>Q=0.7061</code>. Its legacy pass is false because median residual exceeds one HR pixel.</p>
     <p>A failed cloud model, inconsistent dates, no clear overlap, missing or non-finite measurements, or unreliable registration or radiometry give a score of zero. The color measurements normally use spatial blocks held out from calibration. They assess this match and cannot establish the true reflectance at 1.5 m.</p>
   </details>
 </section>
@@ -119,13 +119,7 @@
       <tr><th scope="row"><code>uncertain_radiometry</code></th><td>Unreliable <a href="alignment.html#radiometry">color fit</a></td><td>241</td></tr>
     </tbody>
   </table></div>
-  <p>Every pair remains in the manifest. <code>quality_pass</code> is the legacy all-gates boolean and is useful for strict audits. For ordinary training, use the score cutoff or one of the three categories above, and check <a href="guide.html#splits">split overlaps</a> before evaluation. In this release 310 pairs have no legacy flags. Of those, 26 fall in Review. For example, the snowy city has a same-day observation and a small spectral angle, but the four-band proxy MAE of 0.05211 exceeds the Balanced limit of 0.030.</p>
-</section>
-<section id="projection" data-nav="Projection scores">
-  <h2>Why the error can approach zero</h2>
-  <p><strong>Historical v1.0.2 projection result.</strong> In the full <code>luma</code> experiment, median four-band area MAE on clear input pixels fell from 0.0169905 to 0.0000033 across 3,928 scenes. Median spectral angle fell from 2.5567° to 0.0013°. These historical values describe a separate experiment. The v1.1.0 score is measured before any back-projection. They use the projection mask, which can include pixels outside the stricter raw-versus-corrected comparison above.</p>
-  <p>The solver repeatedly adds the remaining input error back to the target. It can reproduce the observed averages while changing fine detail. Median detail cosine was 0.933 relative to the baseline. This compares the direction of local differences and cannot tell whether the scene really looked that way at 1.5 m.</p>
-  <p>Use the <a href="benchmarks.html#back-projection">three-solver comparison</a> to inspect that trade-off. For corrections fitted away from scored pixels, see the <a href="benchmarks.html#scoring-and-safeguards">masked experiments</a> and their <a href="benchmarks.html#separate-confirmation-cohort">128-scene confirmation</a>.</p>
+  <p>All pairs remain available. <code>quality_pass</code> is the legacy all-gates boolean. Use score bands for training and check <a href="guide.html#splits">split overlaps</a> before evaluation. 310 pairs have no legacy flags; 26 are Review.</p>
 </section>
 <section id="reproduce" data-nav="Reproduce the scores">
   <h2>Check your own build</h2>

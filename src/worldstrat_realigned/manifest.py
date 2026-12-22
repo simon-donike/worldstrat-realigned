@@ -8,7 +8,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 # Only these fields are part of the default pair index. New diagnostics go
-# into the complete record automatically, including those from projection runs.
+# into the complete record automatically, including optional diagnostics.
 PAIR_FIELDS = (
     "id",
     "n",

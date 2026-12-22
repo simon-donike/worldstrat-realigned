@@ -545,59 +545,61 @@ window.WORLDSTRAT_DATA = {
   "medianAreaMaeAfter": 0.017055135731071,
   "scenes": [
     {
-      "id": "Landcover-771274",
+      "id": "Landcover-776611",
       "hasNir": true,
-      "settlement": "Urban: Centre",
-      "focusY": 16,
+      "settlement": "Rural: Low Dens",
+      "focusY": 31,
       "label": "Settlement",
-      "lat": 40.0548911871298,
-      "lon": 113.2039660562708,
-      "hrDate": "2020-06-23",
-      "lrDate": "2020-06-24",
-      "shift": 0.40925419091544935,
+      "lat": 39.52717293768879,
+      "lon": -105.0123151958204,
+      "hrDate": "2017-08-02",
+      "lrDate": "2017-08-02",
+      "shift": 0.9930509501224573,
       "footprint": {
-        "width": 154,
-        "height": 162,
-        "dx": 0.36904049410621553,
-        "dy": -0.17691270867776154,
+        "width": 158,
+        "height": 158,
+        "dx": 0.28058438675859065,
+        "dy": 0.9525873143425798,
         "outline": [
           [
-            0.0023964,
-            -0.0010921
+            0.0017759,
+            0.006029
           ],
           [
-            1.0023964,
-            -0.0010921
+            1.0017759,
+            0.006029
           ],
           [
-            1.0023964,
-            0.9989079
+            1.0017759,
+            1.006029
           ],
           [
-            0.0023964,
-            0.9989079
+            0.0017759,
+            1.006029
           ]
         ]
       },
-      "residualBefore": 0.35283463927391756,
-      "residual": 0.1419348771420474,
-      "passed": true,
-      "flags": [],
-      "samBefore": 3.1797072509082493,
-      "samAfter": 1.9825558020602805,
-      "nccBefore": 0.7717129742154876,
-      "nccAfter": 0.8001177665892076,
-      "areaMae": 0.013390249890165937,
-      "qualityScore": 0.9403046449164418,
+      "residualBefore": 0.9989205201781256,
+      "residual": 0.0710972498627324,
+      "passed": false,
+      "flags": [
+        "spectral_angle"
+      ],
+      "samBefore": 2.9676552003790833,
+      "samAfter": 2.9551421180707997,
+      "nccBefore": 0.705793249355892,
+      "nccAfter": 0.9345418658159437,
+      "areaMae": 0.021893770891642433,
+      "qualityScore": 0.9310171471144458,
       "qualityCategory": "tight",
       "selectionReason": "nearest_tight",
-      "medianShiftHR": 0.9397932040435681,
-      "localShiftLR": 0.31381860377868886,
-      "proxyMae": 0.012085052211647499,
-      "clear": 0.9475308641975309,
+      "medianShiftHR": 0.47428165414759466,
+      "localShiftLR": 0.20034770463080684,
+      "proxyMae": 0.015638299362438532,
+      "clear": 0.9181621535010415,
       "split": "train",
-      "visit": 8.0,
-      "dayGap": 1.0,
+      "visit": 5.0,
+      "dayGap": 0.0,
       "cover": {
         "map": true,
         "valid": 1.0,
@@ -606,246 +608,38 @@ window.WORLDSTRAT_DATA = {
           [
             50,
             "Built-up",
-            66.25380792047459,
+            41.23537894568178,
             "#d24d3c"
-          ],
-          [
-            40,
-            "Cropland",
-            16.09748276414943,
-            "#f6d673"
-          ],
-          [
-            60,
-            "Bare / sparse vegetation",
-            7.924482924482924,
-            "#c5ad94"
           ],
           [
             30,
             "Grassland",
-            6.689915023248356,
+            36.16007050152219,
             "#b1ce61"
           ],
           [
             10,
             "Tree cover",
-            3.034311367644701,
+            22.27207178336805,
             "#17553c"
+          ],
+          [
+            60,
+            "Bare / sparse vegetation",
+            0.2924210863643647,
+            "#c5ad94"
+          ],
+          [
+            40,
+            "Cropland",
+            0.0400576830636116,
+            "#f6d673"
           ]
         ]
       },
       "path": "images/00",
-      "title": "Urban district",
-      "landmark": "Find the oval track near the top and the two bright roofs beside the rail lines on the right."
-    },
-    {
-      "id": "Landcover-771889",
-      "hasNir": true,
-      "settlement": "Urban: Suburban",
-      "focusY": 84,
-      "label": "Settlement",
-      "lat": 53.85472056472584,
-      "lon": 91.37481225144232,
-      "hrDate": "2020-05-21",
-      "lrDate": "2020-05-20",
-      "shift": 0.569795155166666,
-      "footprint": {
-        "width": 162,
-        "height": 154,
-        "dx": -0.023451775257655072,
-        "dy": 0.5693123335118173,
-        "outline": [
-          [
-            -0.0001448,
-            0.0036968
-          ],
-          [
-            0.9998552,
-            0.0036968
-          ],
-          [
-            0.9998552,
-            1.0036968
-          ],
-          [
-            -0.0001448,
-            1.0036968
-          ]
-        ]
-      },
-      "residualBefore": 0.5596688548316866,
-      "residual": 0.11238283394625163,
-      "passed": true,
-      "flags": [],
-      "samBefore": 3.071480496309048,
-      "samAfter": 1.8864424167023657,
-      "nccBefore": 0.7836547833026232,
-      "nccAfter": 0.8454026681444506,
-      "areaMae": 0.00987498319242444,
-      "qualityScore": 0.9488042986619463,
-      "qualityCategory": "tight",
-      "selectionReason": "nearest_tight",
-      "medianShiftHR": 0.742652660050658,
-      "localShiftLR": 0.2155514140311247,
-      "proxyMae": 0.007808108529306691,
-      "clear": 0.9442039442039442,
-      "split": "train",
-      "visit": 3.0,
-      "dayGap": -1.0,
-      "cover": {
-        "map": true,
-        "valid": 1.0,
-        "majority": "Grassland",
-        "classes": [
-          [
-            30,
-            "Grassland",
-            59.16706750040083,
-            "#b1ce61"
-          ],
-          [
-            50,
-            "Built-up",
-            24.462882796216128,
-            "#d24d3c"
-          ],
-          [
-            40,
-            "Cropland",
-            10.317460317460318,
-            "#f6d673"
-          ],
-          [
-            10,
-            "Tree cover",
-            5.266955266955267,
-            "#17553c"
-          ],
-          [
-            80,
-            "Permanent water bodies",
-            0.6253006253006252,
-            "#244a85"
-          ],
-          [
-            60,
-            "Bare / sparse vegetation",
-            0.160333493666827,
-            "#c5ad94"
-          ]
-        ]
-      },
-      "path": "images/01",
-      "title": "Suburb",
-      "landmark": "Trace the curved road along the edge of the grassland. Look for the small roofs and gardens to its right."
-    },
-    {
-      "id": "Landcover-771485",
-      "hasNir": true,
-      "settlement": "Urban: Semi-dense",
-      "focusY": 62,
-      "label": "Settlement",
-      "lat": 34.79841244290159,
-      "lon": 60.50982281914502,
-      "hrDate": "2019-10-14",
-      "lrDate": "2019-10-13",
-      "shift": 0.1775808708876723,
-      "footprint": {
-        "width": 162,
-        "height": 154,
-        "dx": 0.09566201345114678,
-        "dy": 0.14961198109675422,
-        "outline": [
-          [
-            0.0005905,
-            0.0009715
-          ],
-          [
-            1.0005905,
-            0.0009715
-          ],
-          [
-            1.0005905,
-            1.0009715
-          ],
-          [
-            0.0005905,
-            1.0009715
-          ]
-        ]
-      },
-      "residualBefore": 0.17841717408934826,
-      "residual": 0.11402756221656428,
-      "passed": true,
-      "flags": [],
-      "samBefore": 2.5448268916205428,
-      "samAfter": 1.4001940621967517,
-      "nccBefore": 0.9200445629868824,
-      "nccAfter": 0.9287286628396638,
-      "areaMae": 0.01460440085869347,
-      "qualityScore": 0.9578756373018588,
-      "qualityCategory": "tight",
-      "selectionReason": "nearest_tight",
-      "medianShiftHR": 0.7480864862513819,
-      "localShiftLR": 0.1916754158812994,
-      "proxyMae": 0.009786383630319449,
-      "clear": 0.9475308641975309,
-      "split": "train",
-      "visit": 1.0,
-      "dayGap": -1.0,
-      "cover": {
-        "map": true,
-        "valid": 1.0,
-        "majority": "Built-up",
-        "classes": [
-          [
-            50,
-            "Built-up",
-            36.64421997755331,
-            "#d24d3c"
-          ],
-          [
-            40,
-            "Cropland",
-            34.607984607984605,
-            "#f6d673"
-          ],
-          [
-            60,
-            "Bare / sparse vegetation",
-            28.67163700497034,
-            "#c5ad94"
-          ],
-          [
-            10,
-            "Tree cover",
-            0.0481000481000481,
-            "#17553c"
-          ],
-          [
-            20,
-            "Shrubland",
-            0.0160333493666827,
-            "#d58838"
-          ],
-          [
-            30,
-            "Grassland",
-            0.00801667468334135,
-            "#b1ce61"
-          ],
-          [
-            80,
-            "Permanent water bodies",
-            0.004008337341670675,
-            "#244a85"
-          ]
-        ]
-      },
-      "path": "images/02",
-      "title": "Town edge",
-      "landmark": "Follow the diagonal road where closely spaced roofs give way to open ground."
+      "title": "Colorado suburb",
+      "landmark": "Follow the curved streets past the rows of roofs in the center."
     },
     {
       "id": "Landcover-770179",
@@ -950,9 +744,484 @@ window.WORLDSTRAT_DATA = {
           ]
         ]
       },
-      "path": "images/03",
+      "path": "images/01",
       "title": "Snowy city",
       "landmark": "Follow the street grid between the broad rail corridor on the left and the winding river on the right."
+    },
+    {
+      "id": "Landcover-975316",
+      "hasNir": true,
+      "settlement": "Rural: Very Low Dens",
+      "focusY": 50,
+      "label": "Other",
+      "lat": -29.823645470549387,
+      "lon": 140.71549629663133,
+      "hrDate": "2017-10-14",
+      "lrDate": "2017-10-14",
+      "shift": 1.4222693942977451,
+      "footprint": {
+        "width": 158,
+        "height": 158,
+        "dx": 0.8067667877119362,
+        "dy": -1.171314466828207,
+        "outline": [
+          [
+            0.004113,
+            -0.0067351
+          ],
+          [
+            1.0039157,
+            -0.0085041
+          ],
+          [
+            1.0060992,
+            0.9919083
+          ],
+          [
+            0.0062966,
+            0.9936774
+          ]
+        ]
+      },
+      "residualBefore": 1.4053523877184753,
+      "residual": 0.04737366193609082,
+      "passed": true,
+      "flags": [],
+      "samBefore": 2.6208571072614157,
+      "samAfter": 0.7635894244149083,
+      "nccBefore": 0.7736537685924607,
+      "nccAfter": 0.9849776855489719,
+      "areaMae": 0.007178252351734989,
+      "qualityScore": 0.9781436563876296,
+      "qualityCategory": "tight",
+      "selectionReason": "nearest_tight",
+      "medianShiftHR": 0.3160243017762008,
+      "localShiftLR": 0.07752015010397471,
+      "proxyMae": 0.003900275057650651,
+      "clear": 0.9307803236660791,
+      "split": "train",
+      "visit": 8.0,
+      "dayGap": 0.0,
+      "cover": {
+        "map": true,
+        "valid": 1.0,
+        "majority": "Grassland",
+        "classes": [
+          [
+            30,
+            "Grassland",
+            99.66351546226566,
+            "#b1ce61"
+          ],
+          [
+            60,
+            "Bare / sparse vegetation",
+            0.31645569620253167,
+            "#c5ad94"
+          ],
+          [
+            20,
+            "Shrubland",
+            0.0200288415318058,
+            "#d58838"
+          ]
+        ]
+      },
+      "path": "images/02",
+      "title": "Desert",
+      "landmark": "Trace the pale ridges across the red soil in South Australia."
+    },
+    {
+      "id": "Landcover-750496",
+      "hasNir": true,
+      "settlement": "Rural: Very Low Dens",
+      "focusY": 50,
+      "label": "Wetland",
+      "lat": 59.291799906773086,
+      "lon": 78.73769995828961,
+      "hrDate": "2020-05-13",
+      "lrDate": "2020-05-14",
+      "shift": 0.9437072018304874,
+      "footprint": {
+        "width": 163,
+        "height": 153,
+        "dx": -0.9241127285999085,
+        "dy": 0.19130851425472883,
+        "outline": [
+          [
+            -0.0056694,
+            0.0012504
+          ],
+          [
+            0.9943306,
+            0.0012504
+          ],
+          [
+            0.9943306,
+            1.0012504
+          ],
+          [
+            -0.0056694,
+            1.0012504
+          ]
+        ]
+      },
+      "residualBefore": 0.9204957192852478,
+      "residual": 0.11696389036263144,
+      "passed": true,
+      "flags": [],
+      "samBefore": 3.598682069398288,
+      "samAfter": 1.341442176567715,
+      "nccBefore": 0.8939678399634281,
+      "nccAfter": 0.9186034317508567,
+      "areaMae": 0.0066843279432018685,
+      "qualityScore": 0.958447216329679,
+      "qualityCategory": "tight",
+      "selectionReason": "nearest_tight",
+      "medianShiftHR": 0.7750494983834133,
+      "localShiftLR": 0.2630043714728466,
+      "proxyMae": 0.005232228198659935,
+      "clear": 0.9481133966879185,
+      "split": "train",
+      "visit": 1.0,
+      "dayGap": 1.0,
+      "cover": {
+        "map": true,
+        "valid": 1.0,
+        "majority": "Herbaceous wetland",
+        "classes": [
+          [
+            90,
+            "Herbaceous wetland",
+            52.5963350575404,
+            "#62c7b6"
+          ],
+          [
+            10,
+            "Tree cover",
+            25.333814507398053,
+            "#17553c"
+          ],
+          [
+            20,
+            "Shrubland",
+            12.15766470187257,
+            "#d58838"
+          ],
+          [
+            80,
+            "Permanent water bodies",
+            9.900156381571033,
+            "#244a85"
+          ],
+          [
+            30,
+            "Grassland",
+            0.012029351617947793,
+            "#b1ce61"
+          ]
+        ]
+      },
+      "path": "images/03",
+      "title": "Wetland",
+      "landmark": "Trace the channel between the dark pools and the ridges of vegetation."
+    },
+    {
+      "id": "Landcover-771274",
+      "hasNir": true,
+      "settlement": "Urban: Centre",
+      "focusY": 16,
+      "label": "Settlement",
+      "lat": 40.0548911871298,
+      "lon": 113.2039660562708,
+      "hrDate": "2020-06-23",
+      "lrDate": "2020-06-24",
+      "shift": 0.40925419091544935,
+      "footprint": {
+        "width": 154,
+        "height": 162,
+        "dx": 0.36904049410621553,
+        "dy": -0.17691270867776154,
+        "outline": [
+          [
+            0.0023964,
+            -0.0010921
+          ],
+          [
+            1.0023964,
+            -0.0010921
+          ],
+          [
+            1.0023964,
+            0.9989079
+          ],
+          [
+            0.0023964,
+            0.9989079
+          ]
+        ]
+      },
+      "residualBefore": 0.35283463927391756,
+      "residual": 0.1419348771420474,
+      "passed": true,
+      "flags": [],
+      "samBefore": 3.1797072509082493,
+      "samAfter": 1.9825558020602805,
+      "nccBefore": 0.7717129742154876,
+      "nccAfter": 0.8001177665892076,
+      "areaMae": 0.013390249890165937,
+      "qualityScore": 0.9403046449164418,
+      "qualityCategory": "tight",
+      "selectionReason": "nearest_tight",
+      "medianShiftHR": 0.9397932040435681,
+      "localShiftLR": 0.31381860377868886,
+      "proxyMae": 0.012085052211647499,
+      "clear": 0.9475308641975309,
+      "split": "train",
+      "visit": 8.0,
+      "dayGap": 1.0,
+      "cover": {
+        "map": true,
+        "valid": 1.0,
+        "majority": "Built-up",
+        "classes": [
+          [
+            50,
+            "Built-up",
+            66.25380792047459,
+            "#d24d3c"
+          ],
+          [
+            40,
+            "Cropland",
+            16.09748276414943,
+            "#f6d673"
+          ],
+          [
+            60,
+            "Bare / sparse vegetation",
+            7.924482924482924,
+            "#c5ad94"
+          ],
+          [
+            30,
+            "Grassland",
+            6.689915023248356,
+            "#b1ce61"
+          ],
+          [
+            10,
+            "Tree cover",
+            3.034311367644701,
+            "#17553c"
+          ]
+        ]
+      },
+      "path": "images/04",
+      "title": "Urban district",
+      "landmark": "Find the oval track near the top and the two bright roofs beside the rail lines on the right."
+    },
+    {
+      "id": "Landcover-730059",
+      "hasNir": true,
+      "settlement": "Rural: Low Dens",
+      "focusY": 50,
+      "label": "Other",
+      "lat": 32.027215274888405,
+      "lon": -9.216050979974304,
+      "hrDate": "2019-09-13",
+      "lrDate": "2019-09-12",
+      "shift": 0.6606587078600151,
+      "footprint": {
+        "width": 158,
+        "height": 158,
+        "dx": -0.17845528008093936,
+        "dy": -0.636100339005182,
+        "outline": [
+          [
+            -0.0011295,
+            -0.004026
+          ],
+          [
+            0.9988705,
+            -0.004026
+          ],
+          [
+            0.9988705,
+            0.995974
+          ],
+          [
+            -0.0011295,
+            0.995974
+          ]
+        ]
+      },
+      "residualBefore": 0.6424005468638875,
+      "residual": 0.10183640075422974,
+      "passed": true,
+      "flags": [],
+      "samBefore": 4.081863879662206,
+      "samAfter": 0.7785164324277516,
+      "nccBefore": 0.9539087395220851,
+      "nccAfter": 0.9864633425386119,
+      "areaMae": 0.006442117005964094,
+      "qualityScore": 0.9712045753327057,
+      "qualityCategory": "tight",
+      "selectionReason": "nearest_tight",
+      "medianShiftHR": 0.6793390278161909,
+      "localShiftLR": 0.21694367696305644,
+      "proxyMae": 0.004042368717476066,
+      "clear": 0.9484858195801955,
+      "split": "train",
+      "visit": 1.0,
+      "dayGap": -1.0,
+      "cover": {
+        "map": true,
+        "valid": 1.0,
+        "majority": "Cropland",
+        "classes": [
+          [
+            40,
+            "Cropland",
+            96.85947764781285,
+            "#f6d673"
+          ],
+          [
+            30,
+            "Grassland",
+            2.351385995834001,
+            "#b1ce61"
+          ],
+          [
+            60,
+            "Bare / sparse vegetation",
+            0.5608075628905624,
+            "#c5ad94"
+          ],
+          [
+            50,
+            "Built-up",
+            0.1922768787053357,
+            "#d24d3c"
+          ],
+          [
+            20,
+            "Shrubland",
+            0.03605191475725044,
+            "#d58838"
+          ]
+        ]
+      },
+      "path": "images/05",
+      "title": "Farmland",
+      "landmark": "Follow the road across the lower half of the fields. Look for the narrow tracks that meet it."
+    },
+    {
+      "id": "Landcover-771485",
+      "hasNir": true,
+      "settlement": "Urban: Semi-dense",
+      "focusY": 62,
+      "label": "Settlement",
+      "lat": 34.79841244290159,
+      "lon": 60.50982281914502,
+      "hrDate": "2019-10-14",
+      "lrDate": "2019-10-13",
+      "shift": 0.1775808708876723,
+      "footprint": {
+        "width": 162,
+        "height": 154,
+        "dx": 0.09566201345114678,
+        "dy": 0.14961198109675422,
+        "outline": [
+          [
+            0.0005905,
+            0.0009715
+          ],
+          [
+            1.0005905,
+            0.0009715
+          ],
+          [
+            1.0005905,
+            1.0009715
+          ],
+          [
+            0.0005905,
+            1.0009715
+          ]
+        ]
+      },
+      "residualBefore": 0.17841717408934826,
+      "residual": 0.11402756221656428,
+      "passed": true,
+      "flags": [],
+      "samBefore": 2.5448268916205428,
+      "samAfter": 1.4001940621967517,
+      "nccBefore": 0.9200445629868824,
+      "nccAfter": 0.9287286628396638,
+      "areaMae": 0.01460440085869347,
+      "qualityScore": 0.9578756373018588,
+      "qualityCategory": "tight",
+      "selectionReason": "nearest_tight",
+      "medianShiftHR": 0.7480864862513819,
+      "localShiftLR": 0.1916754158812994,
+      "proxyMae": 0.009786383630319449,
+      "clear": 0.9475308641975309,
+      "split": "train",
+      "visit": 1.0,
+      "dayGap": -1.0,
+      "cover": {
+        "map": true,
+        "valid": 1.0,
+        "majority": "Built-up",
+        "classes": [
+          [
+            50,
+            "Built-up",
+            36.64421997755331,
+            "#d24d3c"
+          ],
+          [
+            40,
+            "Cropland",
+            34.607984607984605,
+            "#f6d673"
+          ],
+          [
+            60,
+            "Bare / sparse vegetation",
+            28.67163700497034,
+            "#c5ad94"
+          ],
+          [
+            10,
+            "Tree cover",
+            0.0481000481000481,
+            "#17553c"
+          ],
+          [
+            20,
+            "Shrubland",
+            0.0160333493666827,
+            "#d58838"
+          ],
+          [
+            30,
+            "Grassland",
+            0.00801667468334135,
+            "#b1ce61"
+          ],
+          [
+            80,
+            "Permanent water bodies",
+            0.004008337341670675,
+            "#244a85"
+          ]
+        ]
+      },
+      "path": "images/06",
+      "title": "Town edge",
+      "landmark": "Follow the diagonal road where closely spaced roofs give way to open ground."
     },
     {
       "id": "Landcover-1568936",
@@ -1605,458 +1874,10 @@ window.WORLDSTRAT_DATA = {
           ]
         ]
       },
-      "path": "images/04",
+      "path": "images/07",
       "title": "Forest",
       "landmark": "Compare the straight edges of the clearings with the uneven texture of the surrounding canopy."
-    },
-    {
-      "id": "Landcover-750496",
-      "hasNir": true,
-      "settlement": "Rural: Very Low Dens",
-      "focusY": 50,
-      "label": "Wetland",
-      "lat": 59.291799906773086,
-      "lon": 78.73769995828961,
-      "hrDate": "2020-05-13",
-      "lrDate": "2020-05-14",
-      "shift": 0.9437072018304874,
-      "footprint": {
-        "width": 163,
-        "height": 153,
-        "dx": -0.9241127285999085,
-        "dy": 0.19130851425472883,
-        "outline": [
-          [
-            -0.0056694,
-            0.0012504
-          ],
-          [
-            0.9943306,
-            0.0012504
-          ],
-          [
-            0.9943306,
-            1.0012504
-          ],
-          [
-            -0.0056694,
-            1.0012504
-          ]
-        ]
-      },
-      "residualBefore": 0.9204957192852478,
-      "residual": 0.11696389036263144,
-      "passed": true,
-      "flags": [],
-      "samBefore": 3.598682069398288,
-      "samAfter": 1.341442176567715,
-      "nccBefore": 0.8939678399634281,
-      "nccAfter": 0.9186034317508567,
-      "areaMae": 0.0066843279432018685,
-      "qualityScore": 0.958447216329679,
-      "qualityCategory": "tight",
-      "selectionReason": "nearest_tight",
-      "medianShiftHR": 0.7750494983834133,
-      "localShiftLR": 0.2630043714728466,
-      "proxyMae": 0.005232228198659935,
-      "clear": 0.9481133966879185,
-      "split": "train",
-      "visit": 1.0,
-      "dayGap": 1.0,
-      "cover": {
-        "map": true,
-        "valid": 1.0,
-        "majority": "Herbaceous wetland",
-        "classes": [
-          [
-            90,
-            "Herbaceous wetland",
-            52.5963350575404,
-            "#62c7b6"
-          ],
-          [
-            10,
-            "Tree cover",
-            25.333814507398053,
-            "#17553c"
-          ],
-          [
-            20,
-            "Shrubland",
-            12.15766470187257,
-            "#d58838"
-          ],
-          [
-            80,
-            "Permanent water bodies",
-            9.900156381571033,
-            "#244a85"
-          ],
-          [
-            30,
-            "Grassland",
-            0.012029351617947793,
-            "#b1ce61"
-          ]
-        ]
-      },
-      "path": "images/05",
-      "title": "Wetland",
-      "landmark": "Trace the channel between the dark pools and the ridges of vegetation."
-    },
-    {
-      "id": "Landcover-730059",
-      "hasNir": true,
-      "settlement": "Rural: Low Dens",
-      "focusY": 50,
-      "label": "Other",
-      "lat": 32.027215274888405,
-      "lon": -9.216050979974304,
-      "hrDate": "2019-09-13",
-      "lrDate": "2019-09-12",
-      "shift": 0.6606587078600151,
-      "footprint": {
-        "width": 158,
-        "height": 158,
-        "dx": -0.17845528008093936,
-        "dy": -0.636100339005182,
-        "outline": [
-          [
-            -0.0011295,
-            -0.004026
-          ],
-          [
-            0.9988705,
-            -0.004026
-          ],
-          [
-            0.9988705,
-            0.995974
-          ],
-          [
-            -0.0011295,
-            0.995974
-          ]
-        ]
-      },
-      "residualBefore": 0.6424005468638875,
-      "residual": 0.10183640075422974,
-      "passed": true,
-      "flags": [],
-      "samBefore": 4.081863879662206,
-      "samAfter": 0.7785164324277516,
-      "nccBefore": 0.9539087395220851,
-      "nccAfter": 0.9864633425386119,
-      "areaMae": 0.006442117005964094,
-      "qualityScore": 0.9712045753327057,
-      "qualityCategory": "tight",
-      "selectionReason": "nearest_tight",
-      "medianShiftHR": 0.6793390278161909,
-      "localShiftLR": 0.21694367696305644,
-      "proxyMae": 0.004042368717476066,
-      "clear": 0.9484858195801955,
-      "split": "train",
-      "visit": 1.0,
-      "dayGap": -1.0,
-      "cover": {
-        "map": true,
-        "valid": 1.0,
-        "majority": "Cropland",
-        "classes": [
-          [
-            40,
-            "Cropland",
-            96.85947764781285,
-            "#f6d673"
-          ],
-          [
-            30,
-            "Grassland",
-            2.351385995834001,
-            "#b1ce61"
-          ],
-          [
-            60,
-            "Bare / sparse vegetation",
-            0.5608075628905624,
-            "#c5ad94"
-          ],
-          [
-            50,
-            "Built-up",
-            0.1922768787053357,
-            "#d24d3c"
-          ],
-          [
-            20,
-            "Shrubland",
-            0.03605191475725044,
-            "#d58838"
-          ]
-        ]
-      },
-      "path": "images/06",
-      "title": "Farmland",
-      "landmark": "Follow the road across the lower half of the fields. Look for the narrow tracks that meet it."
-    },
-    {
-      "id": "Landcover-1210235",
-      "hasNir": true,
-      "settlement": "Rural: Very Low Dens",
-      "focusY": 50,
-      "label": "",
-      "lat": 65.26816167596733,
-      "lon": -41.29426160132702,
-      "hrDate": "2020-07-08",
-      "lrDate": "2020-07-08",
-      "shift": 2.5384686495523616,
-      "footprint": {
-        "width": 164,
-        "height": 152,
-        "dx": 2.519560629892581,
-        "dy": -0.3092528367783416,
-        "outline": [
-          [
-            0.0147308,
-            -0.0031079
-          ],
-          [
-            1.011579,
-            -0.003591
-          ],
-          [
-            1.0159956,
-            0.9990388
-          ],
-          [
-            0.0191473,
-            0.9995219
-          ]
-        ]
-      },
-      "residualBefore": 2.590386029449391,
-      "residual": 0.11130504818908753,
-      "passed": true,
-      "flags": [],
-      "samBefore": 0.8908383317498499,
-      "samAfter": 0.321681500664605,
-      "nccBefore": 0.6218026839548925,
-      "nccAfter": 0.9323013505402639,
-      "areaMae": 0.021668991607358863,
-      "qualityScore": 0.9512515886233971,
-      "qualityCategory": "tight",
-      "selectionReason": "nearest_tight",
-      "medianShiftHR": 0.7473804896302869,
-      "localShiftLR": 0.20601893355864553,
-      "proxyMae": 0.011691512137016496,
-      "clear": 0.9360558408215661,
-      "split": "train",
-      "visit": 1.0,
-      "dayGap": 0.0,
-      "cover": {
-        "map": true,
-        "valid": 1.0,
-        "majority": "Snow and ice",
-        "classes": [
-          [
-            70,
-            "Snow and ice",
-            100.0,
-            "#e7f2ff"
-          ]
-        ]
-      },
-      "path": "images/07",
-      "title": "Ice field",
-      "landmark": "Find the dark fractures near the center. The fine streaks in the ice are easiest to see on the right."
     }
   ],
-  "curated": true,
-  "benchmarks": {
-    "fresh": {
-      "n": 128,
-      "rows": [
-        [
-          "Robust affine",
-          2.28658,
-          0.014226
-        ],
-        [
-          "Coarse quadratic + local",
-          1.60376,
-          0.010809
-        ]
-      ]
-    },
-    "color": {
-      "n": 255,
-      "rows": [
-        [
-          "Robust affine",
-          2.09352,
-          0.012457
-        ],
-        [
-          "Histogram",
-          2.10449,
-          0.013383
-        ],
-        [
-          "Local affine",
-          1.99972,
-          0.011947
-        ],
-        [
-          "Multiscale",
-          1.96546,
-          0.011687
-        ],
-        [
-          "Multiscale + blur",
-          1.90829,
-          0.011749
-        ],
-        [
-          "Multiband affine",
-          1.75277,
-          0.010828
-        ],
-        [
-          "Quadratic",
-          1.59202,
-          0.010187
-        ],
-        [
-          "Coarse quadratic + local",
-          1.52956,
-          0.009716
-        ],
-        [
-          "OpenSR + affine",
-          2.04832,
-          0.012875
-        ]
-      ]
-    },
-    "fusion": {
-      "n": 248,
-      "rows": [
-        [
-          "Published SPOT",
-          0.99688,
-          0.009453
-        ],
-        [
-          "Upsampled 6 m",
-          0.25703,
-          0.00788
-        ],
-        [
-          "High-pass PAN",
-          0.95295,
-          0.008251
-        ],
-        [
-          "Local PAN ratio",
-          0.96048,
-          0.008517
-        ],
-        [
-          "Native color ratio",
-          0.95243,
-          0.008637
-        ]
-      ]
-    },
-    "geometry": {
-      "n": 144,
-      "rows": [
-        [
-          "Published bounds",
-          0.71215,
-          0.014783
-        ],
-        [
-          "Phase correlation",
-          0.29154,
-          0.013486
-        ],
-        [
-          "ECC translation",
-          0.27018,
-          0.013227
-        ],
-        [
-          "ECC affine",
-          0.29911,
-          0.013474
-        ],
-        [
-          "Optical flow",
-          0.24401,
-          0.013074
-        ],
-        [
-          "SIFT + RANSAC",
-          0.33502,
-          0.013682
-        ],
-        [
-          "SuperGlue",
-          0.35963,
-          0.013614
-        ]
-      ]
-    },
-    "validation": {
-      "n": 64,
-      "rows": [
-        [
-          "Robust affine",
-          2.08824,
-          0.013052
-        ],
-        [
-          "Histogram",
-          1.98884,
-          0.014044
-        ],
-        [
-          "Local affine",
-          2.07467,
-          0.012784
-        ],
-        [
-          "Multiscale",
-          2.01803,
-          0.011304
-        ],
-        [
-          "Multiscale + blur",
-          1.86824,
-          0.011649
-        ],
-        [
-          "Multiband affine",
-          1.65964,
-          0.010579
-        ],
-        [
-          "Quadratic",
-          1.62997,
-          0.010275
-        ],
-        [
-          "Coarse quadratic + local",
-          1.5869,
-          0.009592
-        ],
-        [
-          "Per-scene choice",
-          1.62019,
-          0.009795
-        ]
-      ]
-    }
-  }
+  "curated": true
 };

@@ -1,15 +1,13 @@
 <section id="scene" data-nav="One real pair">
   <h2>What does “wetland” mean on the ground?</h2>
-  <p>For <strong>Landcover-750496</strong>, just over half of the mapped pixels are wetland. A quarter are trees and almost a tenth are open water. The manifest keeps that mix alongside the original WorldStrat labels. You can select mixed landscapes without opening thousands of images.</p>
+  <p><strong>Landcover-750496</strong> is 52.60% herbaceous wetland, 25.33% tree cover and 9.90% permanent water. The manifest stores this mix with the WorldStrat labels.</p>
   <figure><img src="figures/manifest.webp" width="1500" height="710" alt="Landcover-750496. Herbaceous wetland 52.60%, trees 25.33%, shrubland 12.16%, permanent water 9.90% and grassland 0.01%. Quality score 0.958 with 94.8% clear overlap.">
   <figcaption>Left to right, the calibrated SPOT target, the aligned ESA WorldCover map and the share of each mapped class. The residual is measured in Sentinel-2 pixels. Visit 1 was captured on 14 May 2020, one day after SPOT.</figcaption></figure>
-  <p>Start with <code>metadata.parquet</code>. Its compact fields describe each of the 3,928 selected pairs. For all baseline fields, open <code>metadata_full.parquet</code>. Both files contain the same pairs in the same order. JSONL mirrors are optional local-build aids and are not part of the minimal hosted release.</p>
-  <p><code>revisits.parquet</code> preserves all 62,848 candidates, including the 15 per scene that were set aside. Match the pair’s <code>id</code> to the revisit’s <code>tile</code>. Add <code>n</code> to match the chosen observation. Use the pair table for final quality values because the last target mask check can change the clear area and score.</p>
-  <p>Start with the <a href="https://simon-donike.github.io/worldstrat-realigned/#compare">scene explorer</a>. Change scenes to see the map, percentages, score, acquisition dates and residuals update together. The eight examples include seven Tight pairs and one Review pair. The <a href="metrics.html#score">score curve</a> shows how many pairs each cutoff retains.</p>
+  <p><code>metadata.parquet</code> indexes 3,928 selected pairs. <code>metadata_full.parquet</code> has the same rows plus diagnostics. <code>revisits.parquet</code> has all 62,848 candidates. Join pair <code>id</code> to revisit <code>tile</code> and <code>n</code>. JSONL mirrors are local-build aids and are omitted from the hosted release. Browse scores, dates and maps in the <a href="https://worldstrat-realigned.opensr.eu/#compare">scene explorer</a>; cutoffs are in <a href="metrics.html#score">Quality</a>.</p>
 </section>
 <section id="filter" data-nav="Query the manifest">
   <h2>Find the best matches for your task</h2>
-  <p>The v1.1.0 release has 217 training pairs with a score of at least 0.60, at least 95% WorldCover coverage and cropland on at least half the mapped pixels. The example below includes all sources. <a href="notebooks/02_quality_and_landcover.ipynb" download>Notebook 02</a> also limits the preview to the Landcover source, leaving 84 matches. These filters always use the saved visit.</p>
+  <p>There are 217 training pairs with score ≥0.60, ≥95% WorldCover coverage and ≥50% cropland. The Landcover-only subset has 84. Filters use the saved visit. <a href="notebooks/02_quality_and_landcover.ipynb" download>Notebook 02</a> reproduces this query.</p>
   <pre><code class="language-python">import json
 import pandas as pd
 from worldstrat_realigned.cli import DEFAULT_ROOT
@@ -28,7 +26,7 @@ fields = pairs.loc[
 print(len(fields))  # 217 across all sources
 print(len(fields.loc[fields.source.eq("Landcover")]))  # 84 in Notebook 02
 print(fields[["id", "crop_pct", "quality_score", "delta_days"]].head())</code></pre>
-  <p>To study boundaries, combine thresholds for two classes. Before fitting a model, check <code>cross_split_overlap</code> for shared ground. To see which scenes intersect, read just the relevant fields from the full table.</p>
+  <p>Check <code>cross_split_overlap</code> before evaluation. The full table lists intersecting IDs.</p>
   <pre><code class="language-python">overlaps = pd.read_parquet(
     root / "metadata_full.parquet",
     columns=["id", "split", "cross_split_overlap_ids"],
@@ -36,7 +34,7 @@ print(fields[["id", "crop_pct", "quality_score", "delta_days"]].head())</code></
 )
 print(overlaps.head())</code></pre>
   <h3>Read the map with a matching crop</h3>
-  <p>Run this after the query above. The loader returns the integer class code for each LR pixel. Intersect the map with QA to count clear cropland inside a crop. This answer can differ from the whole-scene percentage.</p>
+  <p>The loader returns integer class codes on the LR grid. Intersect WorldCover with QA to count clear cropland inside a crop. Crop and whole-scene percentages can differ.</p>
   <pre><code class="language-python">from worldstrat_realigned.dataset import read_pair
 
 if not fields.empty:
@@ -47,15 +45,14 @@ if not fields.empty:
 </section>
 <section id="land-cover" data-nav="Class percentages">
   <h2>Keep the original labels and the pixel mix</h2>
-  <p>WorldStrat stratifies its global sample by land use and settlement density. The manifest retains the broad <code>IPCC Class</code>, more detailed <code>LCCS class</code> and settlement category <code>SMOD Class</code>. They describe the original sampling strata. A mixed tile can have a different dominant class in a newer map.</p>
-  <p>Each selected pair also includes a single-band UInt8 GeoTIFF from <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021 v200</a>. Nearest-neighbor sampling preserves class codes on the Sentinel-2 grid. This map is a fixed 2021 reference even when the image dates differ.</p>
+  <p>The manifest retains WorldStrat’s <code>IPCC Class</code>, <code>LCCS class</code> and <code>SMOD Class</code>. A selected pair also has an UInt8, nearest-neighbor <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021 v200</a> map on the Sentinel-2 grid. It is a fixed 2021 reference.</p>
   <ul>
     <li><code>worldcover_majority_name</code> gives the most common mapped class, even below 50%. Ties go to the smaller code. The full table also includes the numeric <code>worldcover_majority_class</code>.</li>
     <li><code>worldcover_percentages_json</code> holds all 11 class percentages on a <strong>0–100</strong> scale. The denominator is mapped pixels across the whole scene, including cloudy locations. Keys are strings.</li>
     <li><code>worldcover_valid_fraction</code> runs from <strong>0 to 1</strong> and describes map coverage. Code 0 is missing data. For the 22 entirely unmapped scenes the majority is null and all percentages are zero.</li>
   </ul>
   <h3>Which classes dominate the selected pairs?</h3>
-  <p>The table counts scenes by most frequent class. Compare the full set with the default selection before assuming a quality filter preserves the original balance.</p>
+  <p>Counts are grouped by each scene’s most frequent mapped class.</p>
   <div class="table-wrap"><table class="numbers">
     <thead><tr><th>Class</th><th>Code</th><th>All pairs</th><th>Score ≥ 0.60</th></tr></thead>
     <tbody>
@@ -76,17 +73,17 @@ if not fields.empty:
   <p class="fine">Adapted from Zanaga et al. (2022), <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 10 m 2021 v200</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</p>
 </section>
 <section id="quality" data-nav="Quality and ranking">
-  <h2>Three fields answer three questions</h2>
+  <h2>Quality fields</h2>
   <ul>
     <li><strong>Which category should I use?</strong> Filter on <code>quality_score</code> or pass <code>min_quality="review"</code>, <code>"balanced"</code> or <code>"tight"</code> to the loader. Use <code>quality_category="review"</code>, <code>"balanced"</code> or <code>"tight"</code> for exactly one disjoint band. The score is a reproducible 0–1 match summary, not a probability.</li>
     <li><strong>Why did a pair receive this score?</strong> Inspect <code>flags</code>, clear overlap, timing, residuals, spectral angle, four-band proxy MAE and correlation. The score gives geometry and spectral agreement the largest weights.</li>
     <li><strong>Why was this visit selected?</strong> Compare <code>selection_rank</code>, <code>selected</code> and <code>quality_category</code> among the 16 candidates for one scene. <a href="selection.html#scoring">The ranking rules</a> explain the role of time gaps and tie-breaks.</li>
   </ul>
-  <p>For seasonal studies, keep the acquisition dates, latitude and land-cover labels together. The global sample spans all twelve months. Leaf-on and leaf-off conditions depend on location, year and vegetation. There is no per-image leaf-state annotation. Inspect imagery or apply a phenology method before assigning those labels.</p>
+  <p>Dates, latitude and land-cover labels support seasonal analysis. The release has no leaf-state annotation.</p>
 </section>
 <section id="selection-vs-filter" data-nav="Selection versus filtering">
-  <h2>Which visit did the build save?</h2>
-  <p>The build saves one pair per scene in <code>metadata.parquet</code>. Both selectors filter this table. Changing the cutoff leaves the visit number unchanged. Use <code>revisits.parquet</code> to compare the winning visit to its alternatives.</p>
+  <h2>Selected visit</h2>
+  <p>The build saves one pair per scene. Quality filters do not change its visit. Use <code>revisits.parquet</code> to compare alternatives.</p>
   <pre><code class="language-python">import pandas as pd
 from worldstrat_realigned.cli import DEFAULT_ROOT
 
@@ -103,7 +100,7 @@ candidates = pd.read_parquet(
 assert candidates.iloc[0].selected and candidates.iloc[0].n == saved.n
 print(candidates.to_string(index=False))
 print("Included by default", saved.quality_score &gt;= 0.60)</code></pre>
-  <p>The selected row includes the final warped footprint. A candidate that never led the ranking can still have provisional clear coverage. The legacy <code>quality_pass</code> field records whether any old checks raised a flag. It can disagree with the <a href="metrics.html#score">score bands</a>. <a href="notebooks/02_quality_and_landcover.ipynb" download>Notebook 02</a> also reproduces the score from the full record.</p>
+  <p>The selected row has the final warped footprint. <code>quality_pass</code> is a legacy diagnostic and can disagree with the <a href="metrics.html#score">score band</a>. <a href="notebooks/02_quality_and_landcover.ipynb" download>Notebook 02</a> reproduces the score.</p>
 </section>
 
 <section id="fields" data-nav="Field reference">
@@ -235,19 +232,4 @@ print("Included by default", saved.quality_score &gt;= 0.60)</code></pre>
     </tbody></table></div>
   </details>
 
-  <details><summary>Optional projection-run fields</summary>
-    <p>A projection run keeps the same 34 default fields. Its <code>metadata_full.parquet</code> saves selected baseline values with a <code>baseline_</code> prefix and adds the following fields to the projected pair.</p>
-    <div class="table-wrap"><table><thead><tr><th>Field</th><th>Meaning</th><th>Table</th></tr></thead><tbody>
-      <tr><th scope="row"><code>projection_method</code>, <code>projection_operator</code>, <code>projection_support</code></th><td>Solver name (<code>luma</code>, <code>adjoint</code> or <code>smooth</code>), degradation operator and clear-pixel support rule.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>projection_max_steps</code>, <code>projection_tolerance</code>, <code>projection_steps</code></th><td>Solver limit, convergence tolerance and iterations used.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>projection_float_rmse</code>, <code>projection_converged</code></th><td>Final pre-encoding area RMSE and convergence flag.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>projection_initial_clip_fraction</code>, <code>projection_clipped_fraction</code></th><td>Initial and final fractions clipped during projection.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>projection_pixels</code></th><td>Clear LR pixels used by the projection.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>projection_mae_before</code>, <code>projection_mae_after</code>, <code>projection_rmse_before</code>, <code>projection_rmse_after</code>, <code>projection_sam_before</code>, <code>projection_sam_after</code></th><td>Area-averaged spectral diagnostics before and after projection.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>projection_band_mae_before</code>, <code>projection_band_mae_after</code></th><td>Per-band MAE arrays before and after projection.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>projection_detail_cosine</code>, <code>projection_detail_ratio</code></th><td>HR texture direction similarity and median ratio of projected to baseline detail norms.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>baseline_version</code>, <code>baseline_checkpoint_sha256</code>, <code>baseline_hr_sha256</code></th><td>Original version, checkpoint hash and target hash for tracing a projected pair to its source.</td><td>Projection</td></tr>
-      <tr><th scope="row"><code>baseline_area_mae_after</code>, <code>baseline_area_rmse_after</code>, <code>baseline_area_sam_deg_after</code>, <code>baseline_clipped_fraction</code></th><td>Baseline error measurements and fraction clipped before projection.</td><td>Projection</td></tr>
-    </tbody></table></div>
-  </details>
 </section>

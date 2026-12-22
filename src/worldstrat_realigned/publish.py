@@ -198,23 +198,10 @@ def _data_card(rows: list[dict[str, Any]], n_revisits: int) -> str:
         if sam and clear
         else "Quality statistics are reported in metadata.parquet."
     )
-    projection = ""
-    if rows and rows[0].get("projection_method"):
-        projection = f"""
-## Experimental back-projection
-
-The HR target uses `{rows[0]["projection_method"]}` back-projection against
-the selected Sentinel-2 B04, B03, B02 and B08 samples on clear QA pixels.
-This step deliberately transfers Sentinel-2 color into the SPOT target.
-In `metadata_full.parquet`, the `projection_*` diagnostics measure input
-consistency after quantization.
-The same input defines both the correction and the score. Dates, masks,
-selection, proxy metrics, flags and quality decisions refer to the baseline.
-The `baseline_*` fields retain its version, HR digest and output diagnostics.
-The `area_*_after` fields measure the new target on the original raw comparison
-support. See the [method and replay instructions](https://simon-donike.github.io/worldstrat-realigned/handbook/benchmarks.html#back-projection).
-"""
-        stats = "Baseline proxy diagnostics. " + stats
+    if any(row.get("projection_method") for row in rows):
+        raise ValueError(
+            "Only the registered and color-matched SPOT targets can be published"
+        )
     return f"""---
 pretty_name: WorldStrat Realigned
 license: cc-by-nc-4.0
@@ -242,19 +229,14 @@ configs:
 
 # WorldStrat Realigned
 
-**Global scenes, aligned for single-image super-resolution.** Simon Donike
-developed WorldStrat Realigned at the Universitat de València within the
-[OpenSR project](https://opensr.eu/) as an independent adaptation of
-[WorldStrat v1.1](https://doi.org/10.5281/zenodo.15382551).
-Each pair contains the observed 12-band Sentinel-2 L2A image and a spatially
-registered, radiometrically harmonized SPOT 6/7 RGB-NIR reference. The native
-full-scene dimensions are retained. The canonical HR grid is nominally 1.5 m
-and LR is nominally 10 m.
+Each pair contains a 12-band Sentinel-2 L2A observation (10 m) and a registered,
+radiometrically matched SPOT 6/7 RGB-NIR target (1.5 m). The files retain the
+native scene dimensions from [WorldStrat v1.1](https://doi.org/10.5281/zenodo.15382551).
 
 **Non-commercial use for the paired imagery.** Includes material © Airbus DS
 2013–2021. See [license and attribution](#license-and-attribution) and the
 [disclaimer](#disclaimer-and-responsible-use) before use.
-The [field reference](https://simon-donike.github.io/worldstrat-realigned/handbook/manifest.html)
+The [field reference](https://worldstrat-realigned.opensr.eu/handbook/manifest.html)
 and [Colab notebooks](https://github.com/simon-donike/worldstrat-realigned/tree/main/notebooks)
 show how to choose a subset and load matching crops.
 
@@ -295,11 +277,14 @@ print(sample["lr"].shape, sample["hr"].shape)  # (12, 128, 128) (4, 512, 512)
 
 ## Citation
 
-Donike, Simon. *WorldStrat Realigned* [dataset], version {", ".join(versions) if versions else "unknown"}.
-Universitat de València, OpenSR. Cite this repository and the exact
-Hugging Face revision you used. Please also cite the
-original WorldStrat dataset and paper, and ESA WorldCover when using maps or
-class percentages.
+> **Please cite both datasets and the original paper.**
+> Donike, Simon. *WorldStrat Realigned*, v{", ".join(versions) if versions else "unknown"}.
+> Universitat de València, OpenSR. Cite the exact revision you used.
+> Cornebise, Julien, Ivan Oršolić and Freddie Kalaitzis.
+> [*The WorldStrat Dataset*, v1.1](https://doi.org/10.5281/zenodo.15382551) (2025) and
+> [*Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution*](https://doi.org/10.52202/068431-1884) (NeurIPS 2022).
+
+Cite [ESA WorldCover](https://doi.org/10.5281/zenodo.7254221) when using land-cover maps or percentages.
 
 ## Release summary
 
@@ -317,7 +302,7 @@ class percentages.
   or visits randomly.
 
 {stats}
-{projection}
+
 Use `metadata.parquet` (configuration `pairs`, split `scenes`) to filter and load scenes.
 Its {len(PAIR_FIELDS)} fields include the four file paths, split and overlap warning,
 dates, location, land cover and quality measurements. `metadata_full.parquet`
@@ -351,8 +336,8 @@ has measurements in `revisits.parquet`, with one selected visit per scene.
 better agreement. Use `min_quality="balanced"` (the loader default) to include
 Balanced and Tight, `min_quality="tight"` for Tight only or `min_quality=0`
 for all. Use `quality_category="balanced"` for the middle band alone.
-See [kept and dropped curves](https://simon-donike.github.io/worldstrat-realigned/handbook/quality-retention.svg) and [counts for each
-split](https://simon-donike.github.io/worldstrat-realigned/handbook/quality-retention.csv) at inclusive cutoffs every 0.01.
+See [kept and dropped curves](https://worldstrat-realigned.opensr.eu/handbook/quality-retention.svg) and [counts for each
+split](https://worldstrat-realigned.opensr.eu/handbook/quality-retention.csv) at inclusive cutoffs every 0.01.
 
 | Category | Score | Median shift (SPOT px) | SAM | Four-band proxy MAE |
 | --- | --- | --- | --- | --- |
@@ -370,7 +355,7 @@ and p90 LR shift / 0.5. Spectral agreement S uses f of the larger of SAM / 3°
 and MAE / 0.020. T is f of the absolute day gap / 14. N is post-registration
 correlation clipped to [0,1]. Missing measurements, unreliable fits, invalid
 dates, cloud model errors or no clear overlap score zero. This is a fixed
-ordering, not a probability. See the [score definition](https://simon-donike.github.io/worldstrat-realigned/handbook/metrics.html#score).
+ordering, not a probability. See the [score definition](https://worldstrat-realigned.opensr.eu/handbook/metrics.html#score).
 
 `quality_pass` records absence of legacy flags and can disagree with the score.
 QA raster bits are bit 0 invalid LR, bit 1 cloud, bit 2 shadow and bit 3 HR

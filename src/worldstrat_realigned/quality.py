@@ -36,7 +36,7 @@ def _agreement(ratio: float) -> float:
 
 
 def quality_score(row: Mapping[str, Any]) -> float:
-    """Score the held-out proxy fit and registration, never projected pixels."""
+    """Score the held-out proxy fit and registration."""
     if (
         row.get("model_error")
         or row.get("date_mismatch")

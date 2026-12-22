@@ -65,6 +65,17 @@ def test_publish_union_and_mirror(tmp_path):
         "quality_category"
     ].to_pylist() == ["review", "review"]
     card = (release / "README.md").read_text()
+    citation = card.split("## Citation\n", 1)[1].split("## Release summary", 1)[0]
+    for term in (
+        "cite both",
+        "Donike",
+        "Cornebise",
+        "Oršolić",
+        "Kalaitzis",
+        "10.5281/zenodo.15382551",
+        "10.52202/068431-1884",
+    ):
+        assert term in citation
     assert "cc-by-nc-4.0" in card
     assert re.findall(
         r"config_name: (\w+)\s+(?:default: true\s+)?data_files:\s+- split: (\w+)\s+path: (\S+)",

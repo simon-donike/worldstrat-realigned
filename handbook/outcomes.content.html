@@ -1,7 +1,7 @@
 <section id="outcomes" data-nav="Before and after">
   <p class="eyebrow">Empirical check · 3,928 selected pairs</p>
   <h2>What changed after alignment and color matching?</h2>
-  <p class="lead">The chart uses the full baseline and shows the same scene-level measurements before and after correction. Select a metric and split to inspect its distribution, then compare the medians printed above the plot.</p>
+  <p class="lead">The chart uses all 3,928 pairs. Select a metric and split to compare before/after distributions and medians.</p>
 
   <div class="oh-controls" role="group" aria-label="Outcome chart controls">
     <label>Measurement
@@ -39,8 +39,7 @@
     <figcaption id="oh-caption">Loading the baseline distribution.</figcaption>
   </figure>
 
-  <p>Each bar counts scenes in an equal-width bin. The pooled 98th percentile of the selected metric sets the horizontal range for both series. Values above that range remain in the measured count and are reported below the chart as outside-range observations.</p>
-  <p>These are diagnostics of the constructed image pairs. They do not measure a super-resolution model’s accuracy. A lower value is preferred for every metric shown here. The before/after comparison shares the same scene and evaluation support, while missing measurements are excluded from that metric only.</p>
+  <p>Bars use equal-width bins. The pooled 98th percentile sets the horizontal range; higher values remain counted and are reported as outside-range observations. These pair diagnostics do not measure model accuracy. Lower is better. Missing values are excluded per metric.</p>
 
   <details>
     <summary>How the measurements are defined</summary>

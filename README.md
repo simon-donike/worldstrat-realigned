@@ -1,23 +1,14 @@
 # WorldStrat Realigned
 
-**An aligned adaptation of [WorldStrat](https://worldstrat.github.io/) for single-image super-resolution.** Train on a real 10 m Sentinel-2 observation paired with a 1.5 m SPOT target.
+Version **1.1.0** pairs 3,928 Sentinel-2 observations (10 m, 12 bands) with SPOT targets (1.5 m, RGB and near-infrared) for single-image super-resolution. We register and color-match SPOT before export. The loader reads the stored rasters and crops or resizes them on request. Paired imagery is for [non-commercial use](NOTICE.md).
 
-Version **1.1.0** includes 3,928 pairs. Each has a quality score, a validity mask and an ESA WorldCover map. Paired imagery is for [non-commercial use](NOTICE.md). The Hugging Face and Zenodo uploads are in progress.
+[Explore the imagery](https://worldstrat-realigned.opensr.eu/) · [Handbook](https://worldstrat-realigned.opensr.eu/handbook/) · [Build guide](https://worldstrat-realigned.opensr.eu/handbook/guide.html)
 
-**[Explore the imagery →](https://simon-donike.github.io/worldstrat-realigned/)** · **[Technical handbook →](https://simon-donike.github.io/worldstrat-realigned/handbook/)** · [Build the dataset](https://simon-donike.github.io/worldstrat-realigned/handbook/guide.html)
-
-<a href="https://simon-donike.github.io/worldstrat-realigned/?scene=Landcover-730059#compare">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/handbook/figures/pair.webp">
-    <img src="docs/handbook/figures/reveal.gif" width="100%" alt="A road runs continuously across the divider between Sentinel-2 and aligned SPOT. Field boundaries sharpen on the SPOT side.">
-  </picture>
-</a>
-
-*Follow the road across the divider. These images of Landcover-730059 were taken a day apart. [Compare them on the same 10 m grid.](https://simon-donike.github.io/worldstrat-realigned/?scene=Landcover-730059#compare)*
+[![Sentinel-2 and aligned SPOT on either side of the same road, captured one day apart.](docs/handbook/figures/pair.webp)](https://worldstrat-realigned.opensr.eu/?scene=Landcover-730059#compare)
 
 ## Try one scene
 
-From a clone of this repository, use [uv](https://docs.astral.sh/uv/) with Python 3.12 or 3.13. These commands fetch the source files and cloud model for a one-scene build, then load a matching 4× crop. If you already have the dataset, skip the two `worldstrat-realigned` commands and point `WorldStratRealigned` at the directory containing `metadata.parquet`.
+From a clone of this repository, use [uv](https://docs.astral.sh/uv/) with Python 3.12 or 3.13. The example downloads one scene and the cloud model, builds a pair and loads a 4× crop. For an existing release, skip the download and build steps and replace `demo/release` with the directory containing `metadata.parquet`.
 
 ```bash
 uv sync --locked
@@ -33,30 +24,21 @@ print(tuple(sample["lr"].shape), tuple(sample["hr"].shape))
 PY
 ```
 
-[Load training batches](https://simon-donike.github.io/worldstrat-realigned/handbook/guide.html#load) · [Inspect masks and native pixels](https://simon-donike.github.io/worldstrat-realigned/handbook/guide.html#native) · [Build a 64-scene pilot](https://simon-donike.github.io/worldstrat-realigned/handbook/guide.html#pilot)
+[Load training batches](https://worldstrat-realigned.opensr.eu/handbook/guide.html#load) · [Inspect masks and native pixels](https://worldstrat-realigned.opensr.eu/handbook/guide.html#native) · [Build a 64-scene pilot](https://worldstrat-realigned.opensr.eu/handbook/guide.html#pilot)
 
-## Unaligned vs. aligned
+## Alignment and color
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/handbook/figures/alignment.webp">
-  <img src="docs/handbook/figures/alignment.gif" width="100%" alt="Both panels alternate with the same Sentinel-2 reference. The dark field jumps past the fixed marks on the unaligned side and stays close to them on the aligned side.">
-</picture>
-
-Watch the dark field at the white marks. Both panels switch to **the same Sentinel-2 reference**, then show SPOT averaged to 10 m and at full detail. On Landcover-936484, the median shift fell from **1.224 to 0.136 Sentinel-2 pixels**. The crop and color stretch stay fixed.
-
-| Median across the baseline | Before | After | Scenes |
+| Median across measured scenes | Before | After | Scenes |
 | --- | ---: | ---: | ---: |
 | Residual shift in Sentinel-2 pixels | 0.621 | **0.215** | 3,766 |
 | Spectral angle on the registered image | 3.984° | **2.675°** | 3,928 |
 | Four-band mean absolute error on the 10 m grid | 0.04233 | **0.01706** | 3,928 |
 
-[How we measure the match](https://simon-donike.github.io/worldstrat-realigned/handbook/metrics.html#definitions) · [See the registration step by step](https://simon-donike.github.io/worldstrat-realigned/handbook/alignment.html) · [Compare methods](https://simon-donike.github.io/worldstrat-realigned/handbook/benchmarks.html)
+[Metric definitions](https://worldstrat-realigned.opensr.eu/handbook/metrics.html#definitions) · [Registration and calibration](https://worldstrat-realigned.opensr.eu/handbook/alignment.html)
 
-## Pick your training set before opening a raster
+## Select training pairs
 
-The release keeps **all 3,928 pairs** and compares **62,848 visits**. Every pair has one reproducible `quality_score` from 0 to 1. `WorldStratRealigned` returns all scores by default. The `make_dataloader` helper applies a **0.60** cutoff. The [34-field manifest](https://simon-donike.github.io/worldstrat-realigned/handbook/manifest.html#fields) in `metadata.parquet` gives you the file paths, split, dates, location, land cover and quality measures for each pair.
-
-For each scene we select the nearest Tight visit in time, then the nearest Balanced visit if none is Tight. Both require reliable registration and radiometry, ≥90% clear overlap, a gap of at most 14 days and a 90th-percentile residual ≤0.5 Sentinel-2 pixels. Otherwise the best available Review visit stays in the dataset.
+`WorldStratRealigned` returns all scores by default. `make_dataloader` starts at 0.60. Each scene keeps one visit, even if all 16 candidates fall in the Review band.
 
 | Minimum score | Pairs in this band | Pairs kept at or above minimum | Train kept | Pairs excluded |
 | --- | ---: | ---: | ---: | ---: |
@@ -64,28 +46,28 @@ For each scene we select the nearest Tight visit in time, then the nearest Balan
 | **Balanced · 0.60** | 843 | **1,795** | **1,421** | **2,133** |
 | Tight · 0.80 | 952 | 952 | 761 | 2,976 |
 
-The band sets minimum standards for both spatial and spectral agreement. Within each band, geometry and four-band spectral agreement each carry 40% of the weight. Timing and post-registration correlation each carry 10%. Clear overlap scales the result within that band. [Explore the score and retention by split](https://simon-donike.github.io/worldstrat-realigned/handbook/metrics.html#score).
+For [evaluation](https://worldstrat-realigned.opensr.eu/handbook/guide.html#benchmark), use `benchmark=True` with `split="train"`, `"val"` or `"test"`. This applies the 0.60 cutoff and excludes flagged cross-split overlaps, leaving 1,407 train, 166 validation and 170 test pairs.
 
-For the [recommended evaluation subset](https://simon-donike.github.io/worldstrat-realigned/handbook/guide.html#benchmark), use `benchmark=True` with a known split and no other score selector. This applies the 0.60 cutoff and excludes footprints flagged for overlap across splits. It keeps 1,407 training, 166 validation and 170 test pairs.
-
-For processing details, open `metadata_full.parquet`. It keeps all 128 baseline fields for the same pairs, including transforms, calibration coefficients and checksums. Use `revisits.parquet` to compare all 16 candidates for a scene.
+Filter by [quality](https://worldstrat-realigned.opensr.eu/handbook/metrics.html#score) or land cover in [`metadata.parquet`](https://worldstrat-realigned.opensr.eu/handbook/manifest.html#fields). `metadata_full.parquet` adds transforms, calibration coefficients and checksums. `revisits.parquet` covers all 62,848 visits.
 
 ## Run the notebooks locally or in Colab
 
-Set `LOCAL_RELEASE` in the setup cell or point `WORLDSTRAT_RELEASE` at the directory containing `metadata.parquet`. In Colab, mount that directory first. See the [notebook guide](https://simon-donike.github.io/worldstrat-realigned/handbook/guide.html#colab) for setup instructions.
+Set `LOCAL_RELEASE` in the setup cell or point `WORLDSTRAT_RELEASE` at the directory containing `metadata.parquet`. In Colab, mount that directory first. See the [notebook guide](https://worldstrat-realigned.opensr.eu/handbook/guide.html#colab) for setup instructions.
 
 | Notebook | What you’ll see | Preview |
 | --- | --- | --- |
 | [Load matching crops](notebooks/01_load_worldstrat_realigned.ipynb) | Compare cutoffs, inspect a pair and build a 4× PyTorch batch. | [Open in Colab ↗](https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/01_load_worldstrat_realigned.ipynb) |
 | [Explore data quality](notebooks/02_quality_and_landcover.ipynb) | Plot retention curves, select one band or a minimum score, and check a pair against all 16 visits. | [Open in Colab ↗](https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/02_quality_and_landcover.ipynb) |
 
-## Cite WorldStrat Realigned
+## Citation and data rights
 
-Simon Donike, Universitat de València, [OpenSR](https://opensr.eu/). *WorldStrat Realigned*, v1.1.0. Reserved Zenodo DOI `10.5281/zenodo.25525586`.
+> **Please cite both datasets and the original paper.**
+>
+> Simon Donike. *WorldStrat Realigned* v1.1.0. Universitat de València, [OpenSR](https://opensr.eu/). Reserved Zenodo DOI `10.5281/zenodo.25525586`.
+>
+> Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis. [*The WorldStrat Dataset* v1.1](https://doi.org/10.5281/zenodo.15382551) (2025) and [*Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution*](https://doi.org/10.52202/068431-1884) (NeurIPS 2022).
 
 [BibTeX](docs/worldstrat.bib) · [Citation metadata](CITATION.cff) · [Data rights and disclaimer](NOTICE.md)
-
-Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis created [WorldStrat](https://doi.org/10.5281/zenodo.15382551). This project independently adapts v1.1 for SISR. Please also cite their [NeurIPS paper](https://doi.org/10.52202/068431-1884) and original dataset.
 
 SPOT imagery © Airbus DS 2013–2021. Targets and previews are for **non-commercial use** under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Contains modified Copernicus Sentinel data 2017–2022, processed by Sentinel Hub, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

@@ -2,9 +2,9 @@
 
 const $ = id => document.getElementById(id);
 const modes = {
-  input: ['lr', 'after', 'Sentinel-2 · 10 m', 'SPOT · 1.5 m', 'Drag to compare the 10 m observation with the pre-registered, color-matched SPOT target at 1.5 m.'],
-  registration: ['initial', 'registered', 'Original footprint', 'Registered footprint', 'Swipe across the image to check roads and boundaries against fixed orange Sentinel-2 edges. The diagram magnifies the shift of the SPOT footprint. Its arrow shows the correction at the scene center.'],
-  radiometry: ['before', 'after', 'Raw registered SPOT', 'Harmonized SPOT', 'Both views use the registered SPOT footprint. The left view shows raw digital numbers divided by 10,000.'],
+  input: ['lr', 'native', 'after', 'Sentinel-2 · 10 m', 'Native SPOT · 1.5 m', 'Aligned SPOT · 1.5 m', 'Drag either handle to compare the 10 m observation, native SPOT source and aligned target.'],
+  registration: ['initial', 'registered', 'Native SPOT', 'Registered SPOT', 'Orange lines mark Sentinel-2 edges. Drag the divider to see which roads and roofs move into place.'],
+  radiometry: ['before', 'after', 'Registered SPOT', 'Color-matched SPOT', 'Both images are aligned. Drag the divider to see how calibration changes the colors.']
 };
 const label = scene => scene.title || scene.label || scene.id;
 const fmt = (v, unit='', digits=2) => Number.isFinite(v) ? v.toFixed(digits) + unit : '—';
@@ -80,52 +80,6 @@ function renderResults(data) {
   }
 }
 
-function study(panels) {
-  const tabs = Array.from(document.querySelectorAll('[data-panel]'));
-  const descriptions = {
-    color: 'training scenes. We kept the baseline’s full-scene registration fixed and fitted each color correction on separate blocks from those used for scoring.',
-    fusion: 'training scenes. We used the same registration and coarse color correction on each SPOT source. Detail cosine measures how closely adjacent-pixel differences follow the published SPOT image. A smooth 6 m image can score well on color while losing fine detail.',
-    geometry: 'training scenes. Each matcher saw the same fit blocks. We measured the shift on withheld patches in Sentinel-2 pixels and applied the same type of affine color correction throughout.',
-    validation: 'validation scenes. We rotated the held-out blocks five times with baseline registration fixed, then averaged each scene’s scores. The per-scene choice uses the lowest error on separate tuning blocks in each rotation.'
-  };
-  function draw(key) {
-    const {n, rows} = panels[key];
-    tabs.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.panel === key)));
-    $('protocol').textContent = 'Median results across ' + n + ' ' + descriptions[key];
-    const spatial = key === 'geometry';
-    const detail = key === 'fusion';
-    $('unit').textContent = detail ? 'Detail ↑' : spatial ? 'Shift · px' : 'Angle · °';
-    const max = Math.max(...rows.map(row => row[1]));
-    const chart = [...rows].sort((a,b) => detail ? b[1]-a[1] : a[1]-b[1]).map(([method,value,mae]) => {
-      const tr = document.createElement('tr');
-      const label = text('th',method);
-      label.scope='row';
-      const cell = document.createElement('td');
-      const meter = document.createElement('div');
-      meter.className='meter';
-      const rule = document.createElement('div');
-      rule.className='rule';
-      rule.style.setProperty('--extent', (100*value/(max||1))+'%');
-      meter.append(rule, text('span',value.toFixed(spatial||detail?3:2)));
-      cell.append(meter);
-      tr.append(label,cell,text('td',mae.toFixed(5)));
-      return tr;
-    });
-    $('bars').replaceChildren(...chart);
-  }
-  tabs.forEach(b => b.onclick = () => draw(b.dataset.panel));
-  if(panels.fresh) {
-    const [base,candidate] = panels.fresh.rows;
-    $('confirmation').textContent = 'We repeated the comparison on '+panels.fresh.n+
-      ' additional validation scenes outside the training and earlier validation footprints. With the same registration, the median error was '+
-      base[2].toFixed(5)+' for robust affine correction and '+candidate[2].toFixed(5)+
-      ' for coarse quadratic correction with local adjustments. The corresponding spectral angles were '+
-      fmt(base[1],'°')+' and '+fmt(candidate[1],'°')+'.';
-  }
-  draw('color');
-  $('study').hidden=false;
-}
-
 function renderManifest(s) {
   const panel = $('scene-card');
   panel.hidden = !s.cover && !Number.isFinite(s.qualityScore);
@@ -149,7 +103,7 @@ function renderManifest(s) {
   const map = $('cover-map');
   map.hidden = !s.cover.map;
   if (s.cover.map) {
-    map.src = s.path + '-cover.png';
+    map.src = s.path + '-cover.png?v=1.1.0c';
     map.alt = 'WorldCover on the Sentinel-2 grid for ' + s.id;
   }
   $('cover-legend').replaceChildren(...s.cover.classes.map(([code, name, share, color]) => {
@@ -171,17 +125,31 @@ function explorer(scenes) {
   let mode = 'input', generation = 0, shownScene, shownMode;
   const tabs = Array.from(document.querySelectorAll('[data-mode]'));
   const viewer = $('viewer');
-  const slider = $('slider');
+  const leftSlider = $('left-slider');
+  const rightSlider = $('right-slider');
   const bandButtons = Array.from(document.querySelectorAll('[data-band]'));
   let nir = false;
   const imagePath = (s, view, infrared) =>
-    s.path + '-' + view + (infrared && s.hasNir ? '-nir' : '') + '.webp?v=1.1.0';
+    s.path + '-' + view + (infrared && s.hasNir ? '-nir' : '') + '.webp?v=1.1.0c';
 
   bandButtons.forEach(button => button.onclick = () => {
     nir = button.dataset.band === 'nir';
     render();
   });
-  slider.oninput = () => viewer.style.setProperty('--split',slider.value+'%');
+  const positions = {input: 33, registration: 50, radiometry: 50};
+  function updateSplits() {
+    const twoWay = viewer.dataset.mode === 'two-way';
+    const left = twoWay ? Number(leftSlider.value) : Math.min(Number(leftSlider.value), Number(rightSlider.value) - 2);
+    const right = twoWay ? Number(rightSlider.value) : Math.max(Number(rightSlider.value), left + 2);
+    if (left !== Number(leftSlider.value)) leftSlider.value = left;
+    if (right !== Number(rightSlider.value)) rightSlider.value = right;
+    if (shownMode) positions[shownMode] = left;
+    viewer.style.setProperty('--split-left', left + '%');
+    viewer.style.setProperty('--split-right', right + '%');
+  }
+  leftSlider.oninput = updateSplits;
+  rightSlider.oninput = updateSplits;
+  updateSplits();
   $('zoom').onclick = () => {
     const on = document.querySelector('.stack').classList.toggle('zoomed');
     $('zoom').setAttribute('aria-pressed',String(on));
@@ -246,9 +214,10 @@ function explorer(scenes) {
     const s = scenes[index];
     const infrared = nir && s.hasNir;
     const selectedMode = mode;
+    const compare = selectedMode === 'input';
     const modeSpec = modes[selectedMode];
-    const [a,b,left,right,note] = modeSpec;
-    const files = [a,b].map(view => imagePath(s, view, infrared));
+    const [a,b,c,left,middle,right,note] = compare ? modeSpec : [modeSpec[0], modeSpec[1], null, modeSpec[2], '', modeSpec[3], modeSpec[4]];
+    const files = (compare ? [a,b,c] : [a,b]).map(view => imagePath(s, view, infrared));
     const images = files.map(src => {
       const img = new Image();
       img.src = src;
@@ -266,9 +235,18 @@ function explorer(scenes) {
     }
     if(current!==generation)return;
     const color = infrared ? 'false color (near-infrared, red, green)' : 'natural color (RGB)';
+    viewer.dataset.mode = compare ? 'compare' : 'two-way';
+    leftSlider.max = compare ? '50' : '100';
+    leftSlider.value = positions[selectedMode];
+    leftSlider.setAttribute('aria-label', 'Set boundary between ' + left + ' and ' + (compare ? middle : right));
+    $('native').hidden = !compare;
+    document.querySelector('.divider-right').hidden = !compare;
+    rightSlider.hidden = !compare;
     $('before').src = files[0];
-    $('after').src = files[1];
+    if (compare) $('native').src = files[1];
+    $('after').src = compare ? files[2] : files[1];
     $('before').alt = label(s)+' – '+left+', '+color;
+    $('native').alt = label(s)+' – '+middle+', '+color;
     $('after').alt = label(s)+' – '+right+', '+color+(s.landmark ? '. '+s.landmark : '');
     $('bands').hidden = $('band-key').hidden = !s.hasNir;
     bandButtons.forEach(button => button.setAttribute('aria-pressed',
@@ -278,15 +256,24 @@ function explorer(scenes) {
       const path = imagePath(scenes[i], 'thumb', infrared);
       if (img.getAttribute('src') !== path) img.src = path;
     });
-    // A band switch must not reset the footprint slider or re-announce the
-    // same caption and metadata every ten seconds.
+    // A band switch must not reset the footprint slider or re-announce
+    // unchanged scene metadata.
     if (shownScene === s && shownMode === selectedMode) return;
     shownScene = s;
     shownMode = selectedMode;
+    updateSplits();
+    $('preview-source').textContent = {
+      input: 'The left and right panels show the published pair. The center shows original WorldStrat SPOT.',
+      registration: 'Both views show SPOT before color matching. The orange contours are guides.',
+      radiometry: 'The right panel shows the published SPOT target.'
+    }[selectedMode];
     viewer.style.setProperty('--focus-y', (s.focusY ?? 50) + '%');
-    $('left').textContent = left;
-    $('right').textContent = right;
-    const hint = 'Drag to compare the original input with the aligned target at the same color stretch.';
+    for (const [id, caption] of [['left',left], ['middle',middle], ['right',right]]) {
+      const [name, scale] = caption.split(' · ');
+      $(id).textContent = name;
+      if (scale) $(id).append(text('span', ' · ' + scale));
+    }
+    const hint = 'Drag either divider to compare.';
     $('description').textContent = s.landmark && selectedMode === 'input'
       ? s.landmark+' '+hint : note;
     renderManifest(s);
@@ -338,7 +325,6 @@ if (data?.scenes?.length) {
   if (years.length) $('sentinel-years').textContent = years.join(', ');
   renderQuality(data);
   renderResults(data);
-  if(data.benchmarks) study(data.benchmarks);
   explorer(data.scenes);
 } else {
   $('description').textContent='The scene index is missing. Regenerate the exhibit to restore it.';

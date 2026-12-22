@@ -22,7 +22,7 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/simon-donike/worldstrat-realigned"
-Documentation = "https://simon-donike.github.io/worldstrat-realigned/handbook/"
+Documentation = "https://worldstrat-realigned.opensr.eu/handbook/"
 
 [project.scripts]
 worldstrat-realigned = "worldstrat_realigned.cli:main"

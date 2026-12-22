@@ -2,11 +2,11 @@
 
 // Keep the first frame available for a closer look, including on touchscreens.
 for (const picture of document.querySelectorAll('figure picture')) {
-  const still = picture.querySelector('source[media="(prefers-reduced-motion: reduce)"]');
+  const still = picture.querySelector('source[data-still]');
   if (!still) continue;
   const toggle = document.createElement('button');
   toggle.className = 'animation-toggle';
-  let playing = !window.matchMedia(still.media).matches;
+  let playing = false;
   function setPlayback() {
     still.media = playing ? 'not all' : 'all';
     toggle.textContent = playing ? 'Show still image' : 'Play comparison';

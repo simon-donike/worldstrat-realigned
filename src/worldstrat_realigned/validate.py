@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -174,45 +174,6 @@ def _replay_errors(release, rec, cache):
     expected = np.rint(np.clip(calibrated * rec["hr_scale"], 0, ceiling)).astype(
         "uint16"
     )
-    # Projection runs keep the exact baseline reconstruction above as their
-    # starting point, then apply the recorded Sentinel-2 consistency solve.
-    # This makes replay independent of the projected raster itself and keeps
-    # the original source, registration and radiometry checks intact.
-    projection_method = rec.get("projection_method")
-    if isinstance(projection_method, str) and projection_method:
-        from .projection import project_encoded
-
-        with rasterio.open(release / rec["qa"]) as qa_raster:
-            qa = qa_raster.read(1)
-        if qa.shape != original.shape[1:]:
-            errors.append("projection_qa_grid_mismatch")
-        else:
-            expected, projection_diagnostics = project_encoded(
-                expected,
-                valid,
-                original[[3, 2, 1, 7]],
-                qa,
-                method=str(projection_method),
-            )
-            if not isinstance(expected, np.ndarray) or expected.dtype != np.uint16:
-                errors.append("projection_output_dtype_mismatch")
-            for key in (
-                "projection_steps",
-                "projection_pixels",
-                "projection_mae_after",
-                "projection_sam_after",
-            ):
-                if key not in rec:
-                    continue
-                actual, recorded = projection_diagnostics[key], rec[key]
-                if pd.isna(actual) and pd.isna(recorded):
-                    continue
-                if (
-                    pd.isna(actual)
-                    or pd.isna(recorded)
-                    or not np.isclose(recorded, actual, atol=1e-9, rtol=1e-6)
-                ):
-                    errors.append(f"{key}_mismatch")
     with rasterio.open(release / rec["hr"]) as output:
         if not np.array_equal(output.read(), expected):
             errors.append("hr_replay_mismatch")
@@ -612,6 +573,15 @@ def validate(
     pairs, errors = read_pair_indexes(release)
     metadata = pairs.to_pandas()
     revisits = _read_table(release, "revisits")
+    projection_columns = {
+        column for column in metadata.columns if str(column).startswith("projection")
+    }
+    projected_version = (
+        "version" in metadata
+        and metadata["version"].astype(str).str.contains(r"\+projection(?:\.|$)").any()
+    )
+    if projection_columns or projected_version or (release / "projection.json").is_file():
+        errors.append("projected_release_unsupported")
     if "id" not in metadata.columns:
         errors.append("metadata_missing_id")
     if "n" not in metadata.columns:
@@ -722,19 +692,13 @@ def validate(
     errors.extend(_policy_errors(metadata, revisits))
     errors.extend(_curve_errors(root, release, metadata))
     checks: list[dict[str, Any]] = []
-    # Each projection replay independently reads and reconstructs the source
-    # pair. Separate processes keep the cached projection stencils local.
-    projected = replay_cache is not None and "projection_method" in metadata
-    executor = ProcessPoolExecutor if projected else ThreadPoolExecutor
-    with executor(max_workers=max(1, int(workers))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, int(workers))) as pool:
         fs = {
             pool.submit(_check_record, release, row.to_dict(), replay_cache): i
             for i, (_, row) in enumerate(metadata.iterrows())
         }
         for f in as_completed(fs):
             checks.append(f.result())
-            if projected and (len(checks) % 250 == 0 or len(checks) == len(fs)):
-                print(f"{len(checks)}/{len(fs)} replayed", flush=True)
     checks.sort(key=lambda x: x["id"])
     raster_errors = sum(bool(x["errors"]) for x in checks)
     report = {
