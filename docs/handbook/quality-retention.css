@@ -1,0 +1,180 @@
+.quality-retention {
+  background: var(--chart-bg, #162239);
+  color: #fff;
+  border-radius: 10px;
+  padding: clamp(18px, 3vw, 32px);
+  margin: 24px 0;
+  font-variant-numeric: tabular-nums;
+}
+.quality-retention [hidden] { display: none; }
+.quality-retention-controls {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 14px;
+  align-items: end;
+}
+.quality-slider { grid-column: 1 / -1; }
+.quality-retention-controls label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.quality-retention-controls select {
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+  color: #fff;
+  background: var(--select-bg, #27364f);
+  border: 1px solid #ffffff55;
+  border-radius: 5px;
+  padding: 8px 10px;
+}
+.quality-retention-presets {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+.quality-retention-preset {
+  flex: 1;
+  border: 1px solid #ffffff55;
+  border-radius: 8px;
+  color: #fff;
+  background: #ffffff0f;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+.quality-retention-preset i { font-style: normal; }
+.quality-retention-preset[aria-pressed='true'] {
+  background: #ff935c;
+  border-color: #ff935c;
+  color: var(--chart-bg, #162239);
+}
+.quality-retention-controls label span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.quality-retention input {
+  width: 100%;
+  accent-color: #ff935c;
+  cursor: ew-resize;
+  margin: 10px 0;
+}
+.quality-retention output {
+  font: 20px var(--mono);
+  color: #ffac80;
+}
+.quality-retention .quality-retention-help {
+  color: #cad3dc;
+  margin: 8px 0 0;
+  line-height: 1.4;
+  font-size: .9em;
+}
+.quality-retention-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 20px;
+}
+.quality-retention-summary strong {
+  display: block;
+  color: #fff;
+  font-size: 1.4em;
+  line-height: 1.2;
+}
+.quality-retention-summary span {
+  color: #cad3dc;
+  font-size: .9em;
+}
+.quality-retention-chart {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.quality-retention-grid line {
+  stroke: #ffffff26;
+}
+.quality-retention-axis text {
+  fill: #cad3dc;
+  font-size: 13px;
+}
+.quality-retention-retained,
+.quality-retention-dropped {
+  fill: none;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.quality-retention-retained {
+  stroke: #ff935c;
+}
+.quality-retention-dropped {
+  stroke: #90b4d8;
+  stroke-dasharray: 9 5;
+}
+.quality-bands { margin: 24px 0; }
+.quality-band-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5.2em 1fr 3.2em;
+  gap: 8px;
+  margin: 16px 0;
+  font-size: .94em;
+  color: #cad3dc;
+  --bar: #90b4d8;
+}
+.quality-band-row.is-selected { color: #ffac80; --bar: #ff935c; }
+.quality-band-row span:last-child { text-align: right; }
+.quality-band-row i {
+  height: 10px;
+  background: linear-gradient(90deg, var(--bar) var(--share), #ffffff20 var(--share));
+}
+.quality-retention-guide {
+  stroke: #fff;
+  stroke-dasharray: 4 4;
+}
+.quality-retention-dot {
+  fill: var(--chart-bg, #162239);
+  stroke: #fff;
+  stroke-width: 3;
+}
+.quality-retention-legend {
+  display: flex;
+  gap: 7px 18px;
+  color: #cad3dc;
+  font-size: .9em;
+}
+.quality-retention-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.quality-retention-legend i {
+  display: inline-block;
+  width: 11px;
+  height: 3px;
+}
+.quality-retention-legend .retained { background: #ff935c; }
+.quality-retention-legend .dropped { height: 0; border-top: 3px dashed #90b4d8; width: 18px; }
+@media (max-width: 600px) {
+  .quality-retention { padding: 14px; }
+  .quality-retention-controls { gap: 10px 6px; }
+  .quality-retention-controls select { padding: 8px 4px; font-size: .9em; }
+  .quality-retention-presets { gap: 5px; }
+  .quality-retention-preset { font-size: .84em; }
+  .quality-retention-preset span { display: block; }
+  .quality-retention-preset i { display: none; }
+  .quality-retention-summary span { font-size: .8em; }
+  .quality-retention-summary strong { font-size: 1.15em; }
+  .quality-retention-chart { margin: 8px 0; }
+  .quality-retention-axis text { font-size: 23px; }
+}
+
+.quality-retention .quality-query {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff36;
+  color: #fff;
+  font: 14px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.quality-retention .quality-query code { color: inherit; font: inherit; padding: 0; background: none; }

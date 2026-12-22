@@ -17,3 +17,13 @@ build/
 /experiments/
 /benchmarks/
 /comparisons/
+/.local-experiments/
+
+/distribution/
+.ipynb_checkpoints/
+/results/
+/BENCHMARKS.md
+/publication/
+/scripts/prepare_release.py
+/tests/test_release_staging.py
+/demo/

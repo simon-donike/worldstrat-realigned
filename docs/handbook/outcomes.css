@@ -1,0 +1,127 @@
+.oh-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 14px;
+}
+.oh-controls label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.oh-controls select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 9px 10px;
+  font: inherit;
+}
+.oh-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.oh-summary div {
+  background: var(--soft);
+  border: 1px solid var(--line);
+  padding: 11px 13px;
+  border-radius: 8px;
+}
+.oh-summary span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.oh-summary strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.15rem;
+  margin-top: 3px;
+}
+.oh-figure {
+  margin: 18px 0 10px;
+}
+#oh-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.oh-grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.oh-axis text {
+  fill: var(--muted);
+  font-size: 12px;
+}
+.oh-axis .oh-axis-label {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.oh-axis path {
+  stroke: var(--line);
+}
+.oh-bars rect {
+  shape-rendering: crispEdges;
+}
+.oh-bars .before {
+  fill: #b9c5d5;
+}
+.oh-bars .after {
+  fill: var(--accent);
+  opacity: 0.86;
+}
+.oh-legend-before {
+  fill: #b9c5d5;
+}
+.oh-legend-after {
+  fill: var(--accent);
+}
+.oh-legend-text {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.oh-tip {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .oh-controls,
+  .oh-summary {
+    grid-template-columns: 1fr;
+  }
+  #oh-chart {
+    max-height: none;
+  }
+  .oh-figure figcaption {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 560px) {
+  .oh-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .oh-summary div {
+    padding: 9px 10px;
+  }
+  .oh-summary strong {
+    font-size: 1rem;
+  }
+  .oh-summary div:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

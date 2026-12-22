@@ -1,0 +1,184 @@
+/* Worked lab components. The handbook shell supplies the shared variables. */
+[data-handbook-lab] .lab-callout {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  padding: 18px 20px;
+  margin: 24px 0;
+  background: var(--soft);
+  border-left: 4px solid var(--accent);
+}
+[data-handbook-lab] .lab-callout strong {
+  color: var(--accent);
+}
+[data-handbook-lab] .lab-callout span {
+  color: var(--muted);
+}
+[data-handbook-lab] .lab-figure {
+  margin: 28px 0;
+}
+[data-handbook-lab] .lab-figure img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+[data-handbook-lab] .equation {
+  max-width: 100%;
+  overflow-x: auto;
+}
+[data-handbook-lab] .lab-small-figure {
+  max-width: 620px;
+}
+[data-handbook-lab] .lab-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin: 28px 0;
+}
+[data-handbook-lab] .lab-two-col > div {
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+[data-handbook-lab] .lab-step {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+[data-handbook-lab] .lab-step-number {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--accent);
+  font-weight: 700;
+}
+[data-handbook-lab] .lab-step p {
+  margin: 5px 0 0;
+  color: var(--muted);
+}
+[data-handbook-lab] .lab-metric-card,
+[data-handbook-lab] .lab-switcher {
+  padding: 20px;
+  margin: 26px 0;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+[data-handbook-lab] .lab-metric-head,
+[data-handbook-lab] .lab-switcher-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+[data-handbook-lab] .lab-metric-head span,
+[data-handbook-lab] .lab-switcher-head span {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+[data-handbook-lab] .lab-bar-row,
+[data-handbook-lab] .lab-error-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 105px;
+  align-items: center;
+  gap: 14px;
+  margin: 13px 0;
+  font-size: 0.9rem;
+}
+[data-handbook-lab] .lab-bar-track,
+[data-handbook-lab] .lab-error-track {
+  height: 13px;
+  overflow: hidden;
+  background: var(--soft);
+  border-radius: 8px;
+}
+[data-handbook-lab] .lab-bar-track i,
+[data-handbook-lab] .lab-error-track i {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+[data-handbook-lab] .lab-bar-row:nth-child(1) i,
+[data-handbook-lab] .lab-error-track i.before {
+  background: #bd7a32;
+}
+[data-handbook-lab] .lab-note,
+[data-handbook-lab] .lab-footnote {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+[data-handbook-lab] .lab-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+[data-handbook-lab] .lab-toggle button {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 7px 11px;
+  border-radius: 5px;
+  font: inherit;
+  cursor: pointer;
+}
+[data-handbook-lab] .lab-toggle button.is-active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--soft);
+}
+[data-handbook-lab] .lab-error-track i.after {
+  background: var(--accent);
+}
+[data-handbook-lab] .lab-replay-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+[data-handbook-lab] .lab-replay-grid > div {
+  padding: 15px;
+  border-top: 3px solid var(--accent);
+  background: var(--soft);
+}
+[data-handbook-lab] .lab-replay-index {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+[data-handbook-lab] .lab-replay-grid p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+@media (max-width: 640px) {
+  [data-handbook-lab] .lab-callout,
+  [data-handbook-lab] .lab-two-col {
+    grid-template-columns: 1fr;
+  }
+  [data-handbook-lab] .lab-bar-row,
+  [data-handbook-lab] .lab-error-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  [data-handbook-lab] .lab-replay-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 400px) {
+  [data-handbook-lab] .lab-replay-grid {
+    grid-template-columns: 1fr;
+  }
+}

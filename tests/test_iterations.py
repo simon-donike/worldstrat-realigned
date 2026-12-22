@@ -4,8 +4,8 @@ import zipfile
 import numpy as np
 import pytest
 
-from worldstrat_sisr import cli, pipeline, source, inventory
-from worldstrat_sisr.publish import publish
+from worldstrat_realigned import cli, pipeline, source, inventory
+from worldstrat_realigned.publish import publish
 
 
 def test_experiment_keeps_its_own_outputs_and_reads_shared_license(tmp_path):
@@ -23,7 +23,7 @@ def test_experiment_keeps_its_own_outputs_and_reads_shared_license(tmp_path):
     assert not (root / "release").exists()
     assert not pipeline.checkpoint(root, "demo").exists()
     assert not (run / "cache" / "spot").exists()
-    for name in ("", "..", ".", "/tmp/x", "a/b", "../release", "a\\b"):
+    for name in ("", "..", ".", "/absolute", "a/b", "../release", "a\\b"):
         with pytest.raises(ValueError):
             cli.run_root(root, name)
     (root / "experiments" / "other").symlink_to(root, target_is_directory=True)

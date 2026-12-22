@@ -1,0 +1,53 @@
+<section id="outcomes" data-nav="Before and after">
+  <p class="eyebrow">Empirical check · 3,928 selected pairs</p>
+  <h2>What changed after alignment and color matching?</h2>
+  <p class="lead">The chart uses the full baseline and shows the same scene-level measurements before and after correction. Select a metric and split to inspect its distribution, then compare the medians printed above the plot.</p>
+
+  <div class="oh-controls" role="group" aria-label="Outcome chart controls">
+    <label>Measurement
+      <select id="oh-metric" class="form-select">
+        <option value="alignment">Registration residual</option>
+        <option value="angle">Spectral angle</option>
+        <option value="mae">Area MAE</option>
+      </select>
+    </label>
+    <label>Split
+      <select id="oh-split" class="form-select">
+        <option value="all">All pairs</option>
+        <option value="train">Train</option>
+        <option value="val">Validation</option>
+        <option value="test">Test</option>
+        <option value="unknown">Unknown</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="oh-summary" aria-live="polite">
+    <div><span>Before median</span><strong id="oh-before">—</strong></div>
+    <div><span>After median</span><strong id="oh-after">—</strong></div>
+    <div><span>Scenes measured</span><strong id="oh-count">—</strong></div>
+  </div>
+
+  <figure class="oh-figure">
+    <svg id="oh-chart" viewBox="0 0 760 300" role="img" aria-labelledby="oh-chart-title oh-chart-desc">
+      <title id="oh-chart-title">Before and after outcome distributions</title>
+      <desc id="oh-chart-desc">A histogram comparing the selected measurement before and after correction.</desc>
+      <g class="oh-grid" aria-hidden="true"></g>
+      <g class="oh-bars" aria-hidden="true"></g>
+      <g class="oh-axis" aria-hidden="true"></g>
+    </svg>
+    <figcaption id="oh-caption">Loading the baseline distribution.</figcaption>
+  </figure>
+
+  <p>Each bar counts scenes in an equal-width bin. The pooled 98th percentile of the selected metric sets the horizontal range for both series. Values above that range remain in the measured count and are reported below the chart as outside-range observations.</p>
+  <p>These are diagnostics of the constructed image pairs. They do not measure a super-resolution model’s accuracy. A lower value is preferred for every metric shown here. The before/after comparison shares the same scene and evaluation support, while missing measurements are excluded from that metric only.</p>
+
+  <details>
+    <summary>How the measurements are defined</summary>
+    <ul>
+      <li><code>residual_initial_lr</code> and <code>residual_median_lr</code> are median local check-point distances before and after the geometric warp, in Sentinel-2 pixels.</li>
+      <li><code>sam_before_deg</code> and <code>sam_deg</code> are mean four-band spectral angles before and after the fitted color mapping, in degrees.</li>
+      <li><code>area_mae_before</code> and <code>area_mae_after</code> compare raw and saved SPOT targets after area averaging to the Sentinel-2 grid, in reflectance units.</li>
+    </ul>
+  </details>
+</section>

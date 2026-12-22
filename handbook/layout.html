@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title · WorldStrat Realigned Docs</title>
+  <meta name="description" content="$description">
+  <link rel="icon" href="layers.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="handbook.css">
+$resources  <script defer src="search-index.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="topbar">
+    <button class="menu-button icon-button" aria-label="Toggle chapters" aria-controls="chapters" aria-expanded="false">$menu</button>
+    <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
+    <button class="find" aria-label="Search documentation" aria-haspopup="dialog">$search<span>Search documentation</span><kbd>Ctrl K</kbd></button>
+    <nav class="utility" aria-label="Project links">
+      <a href="https://simon-donike.github.io/worldstrat-realigned/">Image explorer $external</a>
+      <a href="https://github.com/simon-donike/worldstrat-realigned" class="repository" aria-label="GitHub repository">$github</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <nav class="chapters" id="chapters" aria-label="Chapters">
+    $navigation
+    <div class="resources">
+      <a href="guide.html#citation">$quote Cite the dataset</a>
+      <a href="guide.html#credits">$license Sources &amp; licenses</a>
+    </div>
+  </nav>
+  <main id="main">
+    <div class="breadcrumb"><span>$group</span>$right $current</div>
+    <h1>$heading</h1>
+    <p class="intro">$description</p>
+    <details class="mobile-outline"><summary>On this page</summary>$outline</details>
+    <article$lab_attribute>
+      $content
+    </article>
+    <nav class="paging" aria-label="Chapter navigation">$pagination</nav>
+    <footer>Imagery © Airbus DS 2013–2021. Contains modified Copernicus Sentinel data. <a href="guide.html#credits">Sources and licenses</a></footer>
+  </main>
+  <aside class="outline">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong>$outline</nav>
+    <a class="source" href="https://github.com/simon-donike/worldstrat-realigned/tree/main/src/worldstrat_realigned">$code View source $external</a>
+  </aside>
+</div>
+<dialog id="search-dialog" aria-label="Search the handbook">
+  <form method="dialog">$search
+    <input autofocus id="query" type="search" autocomplete="off" placeholder="Search pages, formulas and fields…" aria-label="Search pages, formulas and fields">
+    <button type="submit" value="close" aria-label="Close search">Esc</button>
+  </form>
+  <div id="results"></div>
+  <div class="search-hint"><span>↑ ↓ Navigate</span><span>↵ Open page</span><span>Esc Close</span></div>
+</dialog>
+</body>
+</html>

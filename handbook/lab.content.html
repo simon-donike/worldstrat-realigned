@@ -1,0 +1,74 @@
+<section id="lab-start" data-nav="The reference grid">
+  <h2>From two sensor captures to one usable pair</h2>
+  <div class="lab-callout"><strong>The central rule</strong><span>Sentinel-2 remains the observation grid. SPOT is transformed until its low-resolution response can be compared on that grid, then the original SPOT target is warped and calibrated once.</span></div>
+</section>
+
+<section id="lab-scenes" data-nav="Two example pairs">
+  <p class="eyebrow">01 · Same footprint, different sensors</p>
+  <h2>Begin with what the sensors actually saw</h2>
+  <p>Sentinel-2 contributes twelve bands at roughly 10 m. SPOT contributes four useful multispectral bands and finer spatial detail. The target bands correspond approximately to Sentinel-2 B04, B03, B02 and B08. The images below are real baseline assets. The SPOT panels are averaged to the Sentinel-2 shape only so their structures can be compared side by side.</p>
+  <figure class="lab-figure">
+    <img src="assets/lab-pairs.webp" alt="Two rows of real scenes, with Sentinel-2 observations beside corrected SPOT targets on the same display grid" loading="lazy">
+    <figcaption>Landcover-778433 and Landcover-750496. Alignment is measured at the LR scale. The full target retains its native pixels after the transform is selected.</figcaption>
+  </figure>
+  <div class="lab-two-col">
+    <div><h3>Why make a proxy?</h3><p>A native 1.5 m target contains texture that Sentinel-2 cannot resolve. Comparing it directly with Sentinel-2 would reward detail that has no counterpart. The pipeline therefore reduces SPOT to the LR grid before estimating either shift or color mapping.</p></div>
+    <div><h3>What stays fixed?</h3><p>The Sentinel-2 transform, bounds and clear mask define the reference. The SPOT image moves into that coordinate system. This keeps the meaning of an LR pixel stable throughout the build.</p></div>
+  </div>
+</section>
+
+<section id="lab-proxy" data-nav="Resolution matching">
+  <p class="eyebrow">02 · Resolution matching</p>
+  <h2>Compare like with like</h2>
+  <p>Let <var>H</var> be the HR SPOT image and <var>D</var> the area operator that maps native SPOT pixels into the Sentinel-2 cells. For fully valid input, the registration proxy takes the following form.</p>
+  <div class="equation" role="img" aria-label="The low resolution proxy is the area operator applied to the valid high resolution image, followed by a response matching blur"><math display="block"><mrow><mi>P</mi><mo>=</mo><mi>B</mi><mo>(</mo><mi>D</mi><mi>H</mi><mo>)</mo></mrow></math></div>
+  <p><var>B</var> is a small blur that approximates the sensor response. Invalid HR samples are carried as weights. The code filters the masked image and validity weights separately, divides by the filtered weights and requires more than 98% support. The four proxy bands are standardized independently with the matching Sentinel-2 bands before feature matching.</p>
+  <div class="lab-step"><span class="lab-step-number">1</span><div><strong>Area average</strong><p>Each LR cell receives the weighted mean of the native target pixels that touch its footprint.</p></div></div>
+  <div class="lab-step"><span class="lab-step-number">2</span><div><strong>Response match</strong><p>The first blur uses a 5 × 5 Gaussian kernel with a width of 0.52 LR pixels. After registration the pipeline can fit additional blur separately for each band on the color fitting blocks.</p></div></div>
+  <div class="lab-step"><span class="lab-step-number">3</span><div><strong>Feature image</strong><p>Standardized RGBN channels are averaged into one robust image for phase correlation and local matching.</p></div></div>
+</section>
+
+<section id="lab-registration" data-nav="Geometric warp">
+  <p class="eyebrow">03 · Geometry</p>
+  <h2>Estimate a shift, then test whether it holds locally</h2>
+  <p>Phase correlation provides a coarse displacement. Local templates provide independent control and check points. The accepted transform is deliberately conservative. A translation is tried first. An affine or smooth local field is kept only when it improves held-out checks.</p>
+  <div class="lab-metric-card" data-lab-metric-card>
+    <div class="lab-metric-head"><strong>Landcover-778433</strong><span>translation · Review</span></div>
+    <div class="lab-bars" aria-label="Residual registration errors before and after registration">
+      <div class="lab-bar-row"><span>Initial median</span><div class="lab-bar-track"><i data-value="0.4137" data-max="1.1"></i></div><b>0.414 px</b></div>
+      <div class="lab-bar-row"><span>Held-out median</span><div class="lab-bar-track"><i data-value="0.1052" data-max="1.1"></i></div><b>0.105 px</b></div>
+      <div class="lab-bar-row"><span>Held-out p90</span><div class="lab-bar-track"><i data-value="0.1888" data-max="1.1"></i></div><b>0.189 px</b></div>
+    </div>
+    <p class="lab-note">The final displacement at the scene center was +0.372 px horizontally and +0.075 px vertically. The remaining shift is computed on check points that did not fit the transform.</p>
+  </div>
+  <div class="equation" role="img" aria-label="The affine mapping from target coordinates u and v to reference coordinates x and y"><math display="block"><mrow><mo>[</mo><mtable><mtr><mtd><mi>x</mi></mtd></mtr><mtr><mtd><mi>y</mi></mtd></mtr></mtable><mo>]</mo><mo>=</mo><mo>[</mo><mtable><mtr><mtd><msub><mi>a</mi><mn>11</mn></msub></mtd><mtd><msub><mi>a</mi><mn>12</mn></msub></mtd><mtd><msub><mi>t</mi><mi>x</mi></msub></mtd></mtr><mtr><mtd><msub><mi>a</mi><mn>21</mn></msub></mtd><mtd><msub><mi>a</mi><mn>22</mn></msub></mtd><mtd><msub><mi>t</mi><mi>y</mi></msub></mtd></mtr></mtable><mo>]</mo><mo>[</mo><mtable><mtr><mtd><mi>u</mi></mtd></mtr><mtr><mtd><mi>v</mi></mtd></mtr><mtr><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+  <p>For a translation, <math><msub><mi>a</mi><mn>11</mn></msub><mo>=</mo><msub><mi>a</mi><mn>22</mn></msub><mo>=</mo><mn>1</mn></math> and the other linear terms are zero. The local case keeps a <math><mn>9</mn><mo>×</mo><mn>9</mn><mo>×</mo><mn>2</mn></math> inverse displacement field. The field below is a real saved field from Landcover-783591. It shows the magnitude of the extra local correction after the global transform.</p>
+  <figure class="lab-figure lab-small-figure"><img src="assets/lab-local-field.webp" alt="False-color heatmap of the magnitude of the 9 by 9 local registration displacement field" loading="lazy"><figcaption>Landcover-783591 local field magnitude. Brighter cells indicate larger additional displacement. The color scale is normalized from 0 to 0.226 LR pixels, the maximum vector magnitude in this saved field. The field is used only when held-out correlation improves.</figcaption></figure>
+</section>
+
+<section id="lab-radiometry" data-nav="Color correction">
+  <p class="eyebrow">04 · Radiometry</p>
+  <h2>Aligning shape does not align color</h2>
+  <p>After the geometry is fixed, the reduced SPOT bands and Sentinel-2 bands can still differ in gain and offset. The initial model uses a robust linear fit for each band.</p>
+  <div class="equation" role="img" aria-label="The corrected target band equals a fitted gain times the registered proxy band plus an offset"><math display="block"><mrow><msub><mi>ŷ</mi><mi>b</mi></msub><mo>=</mo><msub><mi>g</mi><mi>b</mi></msub><msub><mi>x</mi><mi>b</mi></msub><mo>+</mo><msub><mi>c</mi><mi>b</mi></msub></mrow></math></div>
+  <p>Fit blocks, selection blocks and evaluation blocks are spatially separated. The final metrics use only the held-out evaluation blocks. A gain-only fit can trade a small increase in absolute error for a clearer angular improvement. A quantile lookup must improve both errors and pass additional texture and stability checks. See <a href="alignment.html#radiometry">the model selection rules</a>.</p>
+  <div class="lab-switcher" data-lab-errors>
+    <div class="lab-switcher-head"><strong>Landcover-750496</strong><span>same held-out pixels, before versus after color correction</span></div>
+    <div class="lab-toggle" role="group" aria-label="Choose radiometric metric"><button type="button" class="is-active" data-metric="sam">Spectral angle</button><button type="button" data-metric="mae">MAE</button><button type="button" data-metric="rmse">RMSE</button></div>
+    <div class="lab-error-bars" aria-live="polite"></div>
+  </div>
+  <p>For this scene, SAM falls from 3.599° to 1.341°, while MAE falls from 0.03692 to 0.00523 reflectance. These errors measure agreement at the input resolution. They cannot establish the true reflectance of each smaller target pixel.</p>
+</section>
+
+<section id="lab-replay" data-nav="Replay parameters">
+  <p class="eyebrow">05 · What is saved</p>
+  <h2>Every correction has a replay trail</h2>
+  <p>The compact pair manifest keeps fields needed to filter and load. The full pair record stores the transform, optional local field, radiometric mapping, source paths, SHA-256 digests and intermediate diagnostics. Validation reopens the original archives and reconstructs the saved target from these values.</p>
+  <div class="lab-replay-grid">
+    <div><span class="lab-replay-index">01</span><strong>Source bytes</strong><p>Archive member paths and hashes identify the exact Sentinel-2 and SPOT observations.</p></div>
+    <div><span class="lab-replay-index">02</span><strong>Geometry</strong><p><code>warp_matrix</code> and, when needed, <code>inverse_field_lr</code> recreate the registration.</p></div>
+    <div><span class="lab-replay-index">03</span><strong>Color</strong><p><code>radiometry_json</code> stores gains, offsets or lookup tables with their source scale.</p></div>
+    <div><span class="lab-replay-index">04</span><strong>Checks</strong><p>Raster dimensions, masks, WorldCover summaries and target bytes are compared during replay.</p></div>
+  </div>
+  <p class="lab-footnote">Landcover-778433 illustrates why the <a href="metrics.html#score">score</a> combines measurements. Its final median residual is only 0.105 LR pixels, yet the pair is in Review at 0.198. Only 74.4% is clear, the dates differ by 19 days and the four-band MAE is 0.03759. Landcover-750496 scores 0.958 and falls in Tight.</p>
+</section>

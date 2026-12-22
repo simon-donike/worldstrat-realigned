@@ -8,8 +8,8 @@ import zipfile
 import numpy as np
 import rasterio
 
-from worldstrat_sisr import source
-from worldstrat_sisr.validate import _replay_errors
+from worldstrat_realigned import source
+from worldstrat_realigned.validate import _replay_errors
 
 
 def _sha(path):
@@ -59,7 +59,7 @@ def test_projected_replay_uses_original_reconstruction(tmp_path, monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
-        "worldstrat_sisr.projection",
+        "worldstrat_realigned.projection",
         types.SimpleNamespace(project_encoded=fake_project),
     )
     mapping = {"source_scale": 10000, "coefficients": [[1, 0]] * 4}

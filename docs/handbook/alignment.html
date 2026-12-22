@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registration and color · WorldStrat Realigned Docs</title>
+  <meta name="description" content="Follow the SPOT target from its published bounds to the Sentinel-2 reference grid. Learn which geometric and spectral corrections the pipeline accepts.">
+  <link rel="icon" href="layers.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="handbook.css">
+  <script defer src="search-index.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="topbar">
+    <button class="menu-button icon-button" aria-label="Toggle chapters" aria-controls="chapters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
+    <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
+    <nav class="utility" aria-label="Project links">
+      <a href="https://simon-donike.github.io/worldstrat-realigned/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="https://github.com/simon-donike/worldstrat-realigned" class="repository" aria-label="GitHub repository"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.14c-3.24.71-3.93-1.37-3.93-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.59-.29-5.31-1.3-5.31-5.77 0-1.27.45-2.32 1.2-3.13-.12-.29-.52-1.48.11-3.08 0 0 .99-.32 3.2 1.19a11.2 11.2 0 0 1 5.84 0c2.22-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.86 1.2 3.13 0 4.49-2.73 5.47-5.33 5.76.42.37.79 1.08.79 2.18v3.14c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <nav class="chapters" id="chapters" aria-label="Chapters">
+    <strong>Getting started</strong>
+<a href="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4q6-2 9 1 3-3 9-1v15q-6-2-9 1-3-3-9-1ZM12 5v15"/></svg>Overview</a>
+<a href="guide.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1Zm3 5 3 3-3 3m6 0h4"/></svg>Build and load</a>
+<strong>Dataset construction</strong>
+<a href="pipeline.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v6H3ZM14 15h7v6h-7ZM6.5 9v7q0 2 2 2H14M14 6h6m-3-3 3 3-3 3"/></svg>Build pipeline</a>
+<a href="selection.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l9-4 9 4-9 4Zm0 6 9 4 9-4M3 18l9 4 9-4"/></svg>Masks and selection</a>
+<a href="alignment.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 1v6m0 10v6M1 12h6m10 0h6M12 12h.1"/></svg>Registration and color</a>
+<a href="lab.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM3 17l5-5 4 4 4-6 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>Image lab</a>
+<strong>Reference</strong>
+<a href="manifest.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3Zm0 5h18M3 14h18M9 9v11"/></svg>Pair manifest</a>
+<a href="metrics.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16v-6m7 6V3m7 13v-4"/></svg>Quality metrics</a>
+<a href="benchmarks.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 14l4-5 3 3 6-7m-6 0h6v6"/></svg>Benchmarks</a>
+    <div class="resources">
+      <a href="guide.html#citation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7v7l-4 7H3l3-7H3ZM14 5h7v7l-4 7h-3l3-7h-3Z"/></svg> Cite the dataset</a>
+      <a href="guide.html#credits"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4V3h10l4 4v14H5ZM14 3v6h5M9 12h6m-6 4h6"/></svg> Sources &amp; licenses</a>
+    </div>
+  </nav>
+  <main id="main">
+    <div class="breadcrumb"><span>Dataset construction</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Registration and color</div>
+    <h1>Registration and color</h1>
+    <p class="intro">Follow the SPOT target from its published bounds to the Sentinel-2 reference grid. Learn which geometric and spectral corrections the pipeline accepts.</p>
+    <details class="mobile-outline"><summary>On this page</summary><a href="#alignment-overview">The two grids</a><a href="#masking">Clouds and shadows</a><a href="#proxy">Sensor resolution</a><a href="#registration">Geometric registration</a><a href="#radiometry">Color calibration</a><a href="#selection">Revisit selection</a><a href="#projection">Back-projection</a><a href="#replay">Replay and sources</a></details>
+    <article>
+      <section id="alignment-overview" data-nav="The two grids">
+  <h2>Which image moves?</h2>
+  <p>Sentinel-2 stays fixed. The pipeline uses a lower-resolution copy of SPOT to measure how far the images are apart. It compares all 16 visits this way and resamples the original high-resolution SPOT image once, for the winning visit.</p>
+  <figure>
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="figures/registration.webp">
+      <img src="figures/edges.gif" alt="The same orange Sentinel-2 contours over original and registered SPOT imagery. After registration, the outlines follow the bend in the road." width="1124" height="498">
+    </picture>
+    <figcaption>Landcover-778433. The center moved 0.372 pixels right and 0.075 pixels down on the Sentinel-2 grid. The median <em>remaining</em> shift fell from 0.414 to 0.105 pixels. Limited clear overlap and a 19-day gap put this pair in Review.</figcaption>
+  </figure>
+  <p>The published bounds define the starting footprint. Original SPOT files may carry an identity transform. The pipeline reconstructs a missing Sentinel-2 transform or CRS from the index and checks the result against the expected EPSG:4326 grid. A conflicting footprint stops processing.</p>
+  <p>For the scene above, 163 columns by 153 rows of Sentinel-2 correspond to 1,054 by 1,054 SPOT pixels. The two axes have different scale factors. Applying a single rounded ratio would introduce an error that grows toward the edges.</p>
+</section>
+<section id="masking" data-nav="Clouds and shadows">
+  <p class="eyebrow"><i></i> 01 · Prepare the observations</p>
+  <h2>Mask clouds before matching</h2>
+  <p>The pipeline reads each Sentinel-2 Level-2A visit with its <code>dataMask</code>, cloud mask and cloud probability layers. A missing layer is represented as an all-zero array, so missing <code>dataMask</code> does not create valid pixels. When the scene classification layer (SCL) is present, classes 0 and 1 are invalid, class 3 is shadow, and classes 8, 9 and 10 are cloud. Snow and ice (class 11) are recorded separately and can remain valid.</p>
+  <p>CLM is interpreted as a binary label with a threshold of 0.5. CLP is interpreted on its documented 0–255 scale with a cloud threshold of 127.5. When SCL is absent, the explicitly supplied, checksum-pinned CloudSEN12 L2A TorchScript model can add cloud and shadow masks. If inference fails, the mask builder reports <code>model_error</code> and uses the archive masks. That visit receives zero and stays available for inspection.</p>
+  <p>The QA mask uses values 1 for invalid Sentinel-2 pixels, 2 for cloud and 4 for shadow. Before registration, the clear Sentinel-2 mask is eroded with a 3 × 3 kernel. This excludes one-pixel boundaries from control matching. Candidate quality requires at least 90% clear overlap. After the SPOT warp, support below 98% of the reduced footprint sets the flag with value 8 for insufficient HR support.</p>
+</section>
+
+<section id="proxy" data-nav="Sensor resolution">
+  <p class="eyebrow"><i></i> 02 · Make a fair comparison</p>
+  <h2>Match the sensor resolutions</h2>
+  <p>SPOT 6/7 combines 6 m multispectral observations with 1.5 m panchromatic detail. To approximate what Sentinel-2 sees at 10 m, the algorithm builds a low-resolution (LR) proxy. The four-band SPOT image is reduced to the Sentinel-2 height and width with area interpolation, then blurred with a 5 × 5 Gaussian kernel at sigma 0.52. Invalid SPOT samples are reduced as weights, and a pixel is usable only when its reduced valid weight exceeds 0.98.</p>
+  <p>SPOT's reduced red, green, blue and near-infrared (RGBN) channels and Sentinel-2 B04, B03, B02 and B08 are standardized independently and averaged into one feature image. A sigma-2.5 Gaussian high-pass removes broad radiometric differences. Phase correlation estimates one displacement for the whole scene. It uses a Hanning window multiplied by a sigma-1 masked boundary taper. A finite response below 0.035 or a shift longer than 15 LR pixels is rejected as a coarse estimate and replaced by zero shift. Scenes with fewer than 256 valid pixels or either dimension below 24 return the published-bounds identity placement.</p>
+</section>
+
+<section id="registration" data-nav="Geometric registration">
+  <p class="eyebrow"><i></i> 03 · Estimate geometry</p>
+  <h2>Test increasingly flexible corrections</h2>
+  <p>The aim is to move corresponding features together while preserving local geometry. The algorithm tries a translation first. More flexible corrections must improve measurements on separate patches.</p>
+  <h3>Find matching patches</h3>
+  <p>Local templates are placed on a regular grid. A template is at most 24 × 24 pixels, its search window adds a five-pixel pad, and matches must reach normalized correlation 0.48. The template must be at least 90% clear and the destination patch at least 95% clear. A parabolic fit through the three samples around the correlation peak refines the displacement to a subpixel value.</p>
+  <h3>Fit a translation or affine transform</h3>
+  <p>Matches alternate between fitting and checking sets using grid parity. At least three fitting matches are required for translation. Displacements farther from the median than <code>max(0.4, min(2.0, 3 × median distance))</code> are removed, and accepted translations use match-score-squared weights. An affine candidate needs at least seven inliers and five check points, rank three, and coefficient norm below 0.025. It is accepted only when its check-set median improves by more than 10% with a 0.025-pixel margin and its check-set 90th percentile also decreases.</p>
+  <p>If there is no usable consensus, a nonzero phase estimate with response above 0.15 can supply a translation. Otherwise the published bounds remain the starting placement.</p>
+  <h3>Check the fit across the scene</h3>
+  <p>The algorithm measures normalized cross-correlation (NCC) on the valid overlap before and after the matrix transform. It discards the transform if correlation decreases, falls below 0.15 or cannot be measured. With at least nine usable fitting matches and six check points, a translation or affine matrix can then receive a regularized 9 × 9 local inverse-displacement field. Field gradients are bounded to 0.5 pixels between neighboring grid nodes. The field must reduce check-set median by more than 10% and 0.01 pixels, reduce its 90th percentile, and improve overlap NCC by more than 0.0005. The accepted warp is applied once to SPOT with cubic interpolation. Invalid borders are propagated through the HR mask.</p>
+  <p>Registration is marked reliable when there are at least three fitting matches and three check points, post-warp NCC exceeds 0.35, median local residual is below 0.6 LR pixels, the 90th percentile is below 1.5 LR pixels, and the central shift magnitude is below 15 LR pixels. Pair quality is stricter. It requires median residual at most 1 HR pixel and 90th-percentile residual at most 0.5 LR pixels. </p>
+  <p>The manifest stores <code>warp_matrix</code> as a row-major forward affine, optional <code>inverse_field_lr</code> as a 9 × 9 × 2 field in LR pixels, and <code>dx_lr</code>/<code>dy_lr</code> as the central correction. Positive x points right and positive y points down. The local field is flattened in row-major order. It adds offsets to the inverse affine sampling coordinates on the destination grid.</p>
+  <blockquote><p><strong>How often does the extra flexibility help?</strong> Of 3,928 selected visits, 2,276 used translation, 238 affine and 1,082 a local field. Another 17 used phase alone and 315 retained the published placement. <a href="https://simon-donike.github.io/worldstrat-realigned/#compare">Inspect the Footprints tab</a> to see the central displacement and the footprint diagram.</p></blockquote>
+</section>
+
+<section id="radiometry" data-nav="Color calibration">
+  <p class="eyebrow"><i></i> 04 · Match the common spectrum</p>
+  <h2>Calibrate SPOT per pair</h2>
+  <p>SPOT measures approximate counterparts to Sentinel-2 B04, B03, B02 and B08. The other eight input bands stay LR-only. If the SPOT proxy's 99th percentile exceeds 2, it is treated as digital numbers (DN) and divided by 10,000. Otherwise it is treated as reflectance. With fewer than 32 valid pixels, the pipeline uses an identity mapping and flags the fit as unreliable.</p>
+  <h3>Separate fitting from evaluation</h3>
+  <p>Valid pixels are assigned by whole 16 × 16 spatial blocks using a deterministic hash. Hash groups 0–5 fit the mapping, 6–7 select among mapping families, and 8–9 provide the final evaluation. If there are fewer than eight fit pixels or two evaluation pixels, an ordered fallback creates the split. A selection set with fewer than two pixels falls back to the fit set and disables LUT selection. This split reduces the chance of fitting and evaluating on adjacent pixels of the same building.</p>
+  <p>The registered proxy may still appear sharper than the input. On the interior of fitting blocks, the pipeline tests Gaussian blur widths of 0, 0.4, 0.6, 0.8, 1.0 and 1.3 LR pixels separately per band. It keeps a wider blur only if correlation improves by more than 0.0001. This blur affects the proxy used for calibration. The full-resolution target retains its SPOT detail.</p>
+  <h3>Choose a color mapping</h3>
+  <p>The selection score compares mean absolute error (MAE) and spectral angle. MAE measures the size of the errors, while the angle responds to changes in the proportions of the four bands.</p>
+  <p>The default mapping is a robust per-band affine fit. Three residual-rejection rounds refit each band, retaining points within four scaled median absolute deviations or an absolute 0.01 floor. Gains outside 0.1–3.0, negative gains and non-finite fits fall back to gain 1 with a median offset and mark that band constant. A gain-only or shared-gain candidate can replace affine mapping when it improves selection spectral angle by at least 5% with no more than a 10% MAE penalty, or improves MAE while returning angular error to the raw value.</p>
+  <p>With at least 32 fit and 32 selection pixels, the pipeline also tests a monotone lookup table learned from 64 quantiles per band in the fit blocks. It is selected only when selection spectral angle and MAE both improve by at least 1%, texture remains within 0.75–1.35 of the current linear model’s score for channel spread, and every lookup slope lies between 0.02 and 6. The saved <code>radiometry_json</code> contains the source scale, selected method, coefficients and optional lookup table. Reliability requires at least 64 valid pixels, no constant band, spectral angle at most 10° and MAE below 0.15 on the final evaluation blocks.</p>
+</section>
+
+<section id="selection" data-nav="Revisit selection">
+  <p class="eyebrow"><i></i> 05 · Select and qualify</p>
+  <h2>Select one visit per scene</h2>
+  <p>The pipeline scores all 16 revisits independently. It chooses the closest <strong>Tight</strong> visit by absolute day difference. If none qualifies, it chooses the closest <strong>Balanced</strong> visit. An equal time gap favors the lower visit number. Both categories require reliable fits, at least 90% clear overlap, a gap of at most 14 days and a 90th-percentile residual of at most 0.5 LR pixels. The <a href="metrics.html#score">score definition</a> gives the median shift, spectral angle and brightness error limits.</p>
+  <p>If all visits fall in <strong>Review</strong>, the highest score wins. Ties favor more clear overlap, a smaller time gap and then the lower visit number. This fallback keeps a pair for every scene. It can select a visit outside the 14-day window.</p>
+  <p>The pipeline checks the leading visit against the actual warped SPOT footprint. If the reduced clear area changes the ranking it checks the new leader before saving the pair. Encoding scales reflectance by 10,000 and rounds to UInt16. Bright values above 1.0 survive up to 6.5535. The manifest records out-of-range values in <code>clipped_fraction</code>.</p>
+  <p>The default cutoff of 0.60 includes 1,795 pairs across all splits. Of these, 1,421 are train, 168 validation, 176 test and 30 <a href="guide.html#splits">unknown</a>. All 3,928 remain available. See the <a href="selection.html#scoring">revisit example</a> and check for cross-split overlaps before evaluation.</p>
+</section>
+<section id="projection" data-nav="Back-projection">
+  <h2>Transfer local color by back-projection</h2>
+  <p>The default <code>build</code> command ends with the scene-wide calibration above. The published explorer also shows a separate <code>luma</code> experiment. It combines local Sentinel-2 color with SPOT brightness detail, averages that target onto the LR grid and distributes the remaining error back across the contributing HR pixels.</p>
+  <p>The update uses fractional pixel overlaps along both axes. It holds the chosen visit, geometry and masks fixed. A correction can therefore carry a cloud or seasonal change into the target even when the new area average agrees almost perfectly with the input. See the <a href="benchmarks.html#back-projection">solver, three variants and reproduction commands</a> and the <a href="metrics.html#projection">limits of the score</a>.</p>
+</section>
+<section id="replay" data-nav="Replay and sources">
+  <h2>Replay a build</h2>
+  <p>Keep the original cache. Replay compares the saved LR samples with the chosen ZIP member and reconstructs the target and validity mask using the recorded geometry and radiometry. For a pilot, add the same <code>--limit</code> as in the build.</p>
+  <pre><code class="language-bash">uv run worldstrat-realigned validate --replay</code></pre>
+  <p>For the exact computations see <a href="https://github.com/simon-donike/worldstrat-realigned/blob/main/src/worldstrat_realigned/registration.py">registration.py</a>, <a href="https://github.com/simon-donike/worldstrat-realigned/blob/main/src/worldstrat_realigned/radiometry.py">radiometry.py</a> and <a href="https://github.com/simon-donike/worldstrat-realigned/blob/main/src/worldstrat_realigned/pipeline.py">pipeline.py</a>. The approach draws on <a href="https://doi.org/10.1109/LGRS.2026.3703947">SEN2NEON</a>, <a href="https://doi.org/10.1038/s41597-024-04214-y">SEN2NAIP</a> and <a href="https://doi.org/10.3390/data7070096">SEN2VENµS</a>.</p>
+</section>
+
+    </article>
+    <nav class="paging" aria-label="Chapter navigation"><a class="previous" href="selection.html"><small>Previous</small>Masks and selection <span>←</span></a><a class="next" href="lab.html"><small>Next</small>Image lab <span>→</span></a></nav>
+    <footer>Imagery © Airbus DS 2013–2021. Contains modified Copernicus Sentinel data. <a href="guide.html#credits">Sources and licenses</a></footer>
+  </main>
+  <aside class="outline">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong><a href="#alignment-overview">The two grids</a><a href="#masking">Clouds and shadows</a><a href="#proxy">Sensor resolution</a><a href="#registration">Geometric registration</a><a href="#radiometry">Color calibration</a><a href="#selection">Revisit selection</a><a href="#projection">Back-projection</a><a href="#replay">Replay and sources</a></nav>
+    <a class="source" href="https://github.com/simon-donike/worldstrat-realigned/tree/main/src/worldstrat_realigned"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> View source <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </aside>
+</div>
+<dialog id="search-dialog" aria-label="Search the handbook">
+  <form method="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>
+    <input autofocus id="query" type="search" autocomplete="off" placeholder="Search pages, formulas and fields…" aria-label="Search pages, formulas and fields">
+    <button type="submit" value="close" aria-label="Close search">Esc</button>
+  </form>
+  <div id="results"></div>
+  <div class="search-hint"><span>↑ ↓ Navigate</span><span>↵ Open page</span><span>Esc Close</span></div>
+</dialog>
+</body>
+</html>

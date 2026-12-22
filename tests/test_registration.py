@@ -1,7 +1,7 @@
 import cv2
 import numpy as np
 
-from worldstrat_sisr.registration import prepare_hr, register, warp
+from worldstrat_realigned.registration import prepare_hr, register, warp
 
 
 def test_prepare_hr_noninteger_shape_and_mask():

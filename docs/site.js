@@ -2,6 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const modes = {
+  match: ['lr', 'matched', 'Sentinel-2 · 10 m', 'Aligned SPOT · 10 m', 'Drag across the landmarks. The baseline SPOT target is averaged onto the Sentinel-2 grid before back-projection. Both views use the same color stretch.'],
   input: ['lr', 'after', 'Sentinel-2 · 10 m', 'SPOT · 1.5 m', 'Drag to compare the observed input with the aligned SPOT target. Both use the same display stretch.'],
   registration: ['initial', 'registered', 'Original footprint', 'Registered footprint', 'Swipe across the image to check roads and boundaries against fixed orange Sentinel-2 edges. The diagram magnifies the shift of the SPOT footprint. Its arrow shows the correction at the scene center.'],
   radiometry: ['before', 'after', 'Raw registered SPOT', 'Harmonized SPOT', 'Both views use the registered SPOT footprint. The left view shows raw digital numbers divided by 10,000.'],
@@ -16,20 +17,52 @@ const text = (tag, value) => {
   return node;
 };
 
+function renderQuality(data) {
+  const stats = data.retention;
+  if (data.version) $('release-version').textContent = '· v' + data.version;
+  // The release notes and evaluation counts refer to the full v1.1.0 build.
+  if (data.stage === 'pilot' || !stats) {
+    $('benchmark').hidden = true;
+    $('curve-download').textContent = 'Full release ↓ CSV';
+    $('curve-figure').textContent = 'Full release curves ↗';
+  }
+  if (!stats || !data.qualityCategories) {
+    $('quality-overview').textContent = 'This dataset predates the three quality bands. The handbook describes the current release.';
+    $('band-counts').hidden = true;
+    document.querySelectorAll('.quality-copy > p:not(.lead,.eyebrow)').forEach(p => { p.hidden = true; });
+    return;
+  }
+  const {all, train} = stats.splits;
+  const format = value => value.toLocaleString('en');
+  const atDefault = Math.round(stats.defaultMin * 100);
+  $('quality-overview').textContent = 'All ' + format(all[0]) + ' pairs stay available. The default score cutoff of ' +
+    stats.defaultMin.toFixed(2) + ' includes Balanced and Tight. That gives you ' + format(all[atDefault]) +
+    ' pairs across all splits, including ' + format(train[atDefault]) + ' training pairs.';
+  const bands = Object.entries(stats.categories).sort((a, b) => a[1] - b[1]);
+  bands.forEach(([label, lower], index) => {
+    const upper = bands[index + 1]?.[1];
+    const withinBand = train[Math.round(lower * 100)] - (upper == null ? 0 : train[Math.round(upper * 100)]);
+    $('total-' + label).textContent = format(data.qualityCategories[label]);
+    $('train-' + label).textContent = format(withinBand);
+  });
+}
+
 function renderResults(data) {
   const highlights = $('selection-note');
   if (data.curated) {
-    highlights.textContent = 'Selected examples · ' + data.scenes.length + ' training pairs that passed all checks · Same day or one day apart';
+    highlights.textContent = 'Selected examples · ' + data.scenes.length + ' training pairs · Same day or one day apart';
     highlights.hidden = false;
   }
   const total = data.count.toLocaleString('en');
-  $('stage').textContent = data.stage === 'pilot' ? 'Pilot results' : 'Full baseline · Experimental';
-  $('coverage').textContent = (data.curated ? 'The results below cover the entire dataset. ' : '') + 'We compared ' + data.candidates.toLocaleString('en') +
-    ' Sentinel-2 observations and kept one for each of ' + total + ' SPOT scenes. The medians below compare the images at Sentinel-2 resolution before and after alignment.';
+  $('stage').textContent = (data.stage === 'pilot' ? 'Pilot' : 'Full release') +
+    (data.version ? ' · v' + data.version : '') + ' · Before and after';
+  $('coverage').textContent = 'We compared ' + data.candidates.toLocaleString('en') +
+    ' Sentinel-2 visits and selected one for each of ' + total + ' SPOT scenes. These medians cover all quality bands. ' +
+    'We could measure local shifts in ' + data.measured.toLocaleString('en') + ' scenes.';
   const metrics = [
-    ['Baseline · residual shift', 'Sentinel-2 pixels · lower is better', data.medianResidualBefore, data.medianResidualAfter, ''],
-    ['Baseline · image correlation', 'Normalized · higher is better', data.medianNccBefore, data.medianNccAfter, ''],
-    ['Baseline · spectral angle', 'Degrees · lower is better', data.medianSamBefore, data.medianSamAfter, '°']
+    ['Residual shift', 'Sentinel-2 pixels · lower is better', data.medianResidualBefore, data.medianResidualAfter, ''],
+    ['Image correlation', 'Normalized · higher is better', data.medianNccBefore, data.medianNccAfter, ''],
+    ['Proxy spectral angle', 'Degrees · lower is better', data.medianSamBefore, data.medianSamAfter, '°']
   ];
   for (const [title, hint, a, b, unit] of metrics) {
     const item = document.createElement('article');
@@ -38,24 +71,21 @@ function renderResults(data) {
     direction.className = 'direction';
     const value = document.createElement('div');
     value.className = 'value';
-    value.append(text('span', fmt(a,unit) + ' → '), text('strong', fmt(b,unit)));
+    value.append(text('span', fmt(a,unit,3) + ' → '), text('strong', fmt(b,unit,3)));
     item.append(text('h3', title), direction, value);
     $('metrics').append(item);
   }
   if ([data.medianAreaMaeBefore, data.medianAreaMaeAfter].every(Number.isFinite)) {
-    $('pixels').textContent = 'We also checked the stored pixels. After area averaging to the Sentinel-2 grid, the median four-band absolute error changed from ' +
-      data.medianAreaMaeBefore.toFixed(7) + ' for raw SPOT values divided by 10,000 to ' + data.medianAreaMaeAfter.toFixed(7) +
-      ' for the corrected targets. This comparison uses the same clear pixels, including those used for calibration.';
+    $('pixels').textContent = 'Averaging SPOT onto the 10 m grid, the median four-band mean absolute error (MAE) fell from ' +
+      data.medianAreaMaeBefore.toFixed(5) + ' to ' + data.medianAreaMaeAfter.toFixed(5) +
+      ' in reflectance units. This check uses the stored pixels, including calibration areas. The quality score uses the separate proxy MAE.';
   }
-  $('quality').textContent = 'Before back-projection, we could measure local shifts in ' + data.measured.toLocaleString('en') +
-    ' scenes. Missing measurements are excluded from the medians. ' + data.passed.toLocaleString('en') +
-    ' of ' + total + ' pairs passed all checks, including at least 90% clear overlap, a gap of at most 40 days, a median residual of at most one SPOT pixel, a 90th percentile residual of at most half a Sentinel-2 pixel and a spectral angle of at most 2°. The other pairs are flagged.';
   const projection = data.projection;
   const projectionReady = projection && Number.isFinite(projection.maeBefore) && Number.isFinite(projection.maeAfter);
   $('projection-tab').hidden = !projectionReady;
   $('projection-summary').hidden = !projectionReady;
   if (projectionReady) {
-    $('projection-copy').textContent = 'After averaging the saved targets to the Sentinel-2 grid, the median four-band error fell from ' +
+    $('projection-copy').textContent = (projection.scope === 'gallery' ? 'These measurements cover the eight gallery examples. ' : '') + 'After averaging the saved targets to the Sentinel-2 grid, the median four-band error fell from ' +
       fmt(projection.maeBefore, '', 7) + ' to ' + fmt(projection.maeAfter, '', 7) + ' on clear pixels. The median spectral angle fell from ' +
       fmt(projection.samBefore, '°', 4) + ' to ' + fmt(projection.samAfter, '°', 4) + '. Mean absolute error decreased in ' +
       projection.improved.toLocaleString('en') + ' of ' + projection.measured.toLocaleString('en') +
@@ -109,11 +139,93 @@ function study(panels) {
   $('study').hidden=false;
 }
 
+function renderManifest(s) {
+  const panel = $('scene-card');
+  panel.hidden = !s.cover && !Number.isFinite(s.qualityScore);
+  if (panel.hidden) return;
+  $('record-id').textContent = s.id;
+  $('record-info').textContent = [
+    s.split && s.split + ' split',
+    s.visit && 'Visit ' + s.visit + ' of 16',
+    Number.isFinite(s.dayGap) && (s.dayGap === 0 ? 'Same day' :
+      Math.abs(s.dayGap) + (Math.abs(s.dayGap) === 1 ? ' day apart' : ' days apart'))
+  ].filter(Boolean).join(' · ');
+  const category = s.qualityCategory;
+  $('record-score').textContent = fmt(s.qualityScore, '', 3) + (category ? ' · ' + category[0].toUpperCase() + category.slice(1) : '');
+  $('record-clear').textContent = Number.isFinite(s.clear) ? fmt(100 * s.clear, '%', 1) : '—';
+  $('record-residual').textContent = fmt(s.medianShiftHR, ' HR px', 3);
+  $('record-local').textContent = fmt(s.localShiftLR, ' LR px', 3);
+  $('record-mae').textContent = fmt(s.proxyMae, '', 5);
+  $('record-angle').textContent = fmt(s.samAfter, '°');
+  $('cover-panel').hidden = !s.cover;
+  if (!s.cover) return;
+  const map = $('cover-map');
+  map.hidden = !s.cover.map;
+  if (s.cover.map) {
+    map.src = s.path + '-cover.png';
+    map.alt = 'WorldCover on the Sentinel-2 grid for ' + s.id;
+  }
+  $('cover-legend').replaceChildren(...s.cover.classes.map(([code, name, share, color]) => {
+    const row = document.createElement('div');
+    const swatch = document.createElement('i');
+    swatch.style.backgroundColor = color;
+    row.title = 'Class ' + code;
+    row.append(swatch, text('span', name), text('b', share < 0.1 ? '<0.1%' : fmt(share, '%', 1)));
+    return row;
+  }));
+  $('cover-valid').textContent = s.cover.valid
+    ? fmt(100 * s.cover.valid, '%', 1) + ' mapped · Shares of mapped pixels'
+    : 'No mapped pixels';
+}
+
 function explorer(scenes) {
-  let index = 0, mode = 'input', generation = 0;
+  const requested = new URLSearchParams(location.search).get('scene');
+  let index = Math.max(0, scenes.findIndex(s => s.id === requested));
+  let mode = 'match', generation = 0, shownScene, shownMode;
   const tabs = Array.from(document.querySelectorAll('[data-mode]'));
   const viewer = $('viewer');
   const slider = $('slider');
+  const bandButtons = Array.from(document.querySelectorAll('[data-band]'));
+  const cycle = $('band-cycle');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let cycling = !reducedMotion.matches, nir = false, timer;
+  const imagePath = (s, view, infrared) =>
+    s.path + '-' + view + (infrared && s.hasNir ? '-nir' : '') + '.webp';
+
+  function scheduleCycle() {
+    const action = cycling ? 'Pause' : 'Play';
+    $('cycle-action').textContent = action;
+    cycle.classList.toggle('paused', !cycling);
+    cycle.title = action + ' automatic color changes every 10 seconds';
+    cycle.setAttribute('aria-label', cycle.title);
+    if (!cycling || document.hidden || !scenes[index].hasNir) {
+      clearTimeout(timer);
+      timer = null;
+      return;
+    }
+    // Browsing through scenes or comparison modes keeps the same ten-second cycle.
+    if (timer != null) return;
+    timer = setTimeout(() => {
+      timer = null;
+      nir = !nir;
+      render();
+    }, 10000);
+  }
+  cycle.onclick = () => {
+    cycling = !cycling;
+    scheduleCycle();
+  };
+  bandButtons.forEach(button => button.onclick = () => {
+    cycling = false;
+    scheduleCycle();
+    nir = button.dataset.band === 'nir';
+    render();
+  });
+  document.addEventListener('visibilitychange', scheduleCycle);
+  reducedMotion.addEventListener('change', () => {
+    cycling = !reducedMotion.matches;
+    scheduleCycle();
+  });
   slider.oninput = () => viewer.style.setProperty('--split',slider.value+'%');
   $('zoom').onclick = () => {
     const on = document.querySelector('.stack').classList.toggle('zoomed');
@@ -129,7 +241,9 @@ function explorer(scenes) {
     const img = new Image();
     img.alt = '';
     img.loading = 'lazy';
-    img.src = s.path+'-thumb.webp';
+    img.src = imagePath(s, 'thumb', false);
+    img.style.setProperty('--focus-y', (s.focusY ?? 50) + '%');
+    if (s.settlement) button.title = label(s) + ' · ' + s.settlement;
     button.append(img,text('span',label(s)));
     button.onclick = () => choose(i);
     $('strip').append(button);
@@ -175,6 +289,7 @@ function explorer(scenes) {
   async function render() {
     const current = ++generation;
     const s = scenes[index];
+    const infrared = nir && s.hasNir;
     const hasProjection = Boolean(window.WORLDSTRAT_DATA?.projection && Number.isFinite(window.WORLDSTRAT_DATA.projection.maeAfter) && s.path);
     const selectedMode = mode === 'projection' && !hasProjection ? 'input' : mode;
     const modeSpec = selectedMode === 'input' && hasProjection
@@ -183,7 +298,7 @@ function explorer(scenes) {
       ? ['before', 'projected', 'Raw registered SPOT', 'Back-projected', 'Compare registered SPOT values divided by 10,000 with the full correction, including Sentinel-2 color transfer. Both views use the same stretch.']
       : modes[selectedMode];
     const [a,b,left,right,note] = modeSpec;
-    const files = [a,b].map(suffix => s.path+'-'+suffix+'.webp');
+    const files = [a,b].map(view => imagePath(s, view, infrared));
     const images = files.map(src => {
       const img = new Image();
       img.src = src;
@@ -191,19 +306,53 @@ function explorer(scenes) {
     });
     try { await Promise.all(images); }
     catch {
-      if(current===generation) $('description').textContent='This image could not load. Select another scene or retry.';
+      if (current !== generation) return;
+      if (infrared) {
+        cycling = false;
+        nir = false;
+        scheduleCycle();
+        return render();
+      }
+      $('description').textContent='This image could not load. Select another scene or retry.';
       return;
     }
     if(current!==generation)return;
+    const color = infrared ? 'false color (near-infrared, red, green)' : 'natural color (RGB)';
     $('before').src = files[0];
     $('after').src = files[1];
-    $('before').alt = label(s)+' – '+left;
-    $('after').alt = label(s)+' – '+right+(s.landmark ? '. '+s.landmark : '');
+    $('before').alt = label(s)+' – '+left+', '+color;
+    $('after').alt = label(s)+' – '+right+', '+color+(s.landmark ? '. '+s.landmark : '');
+    $('bands').hidden = $('band-key').hidden = !s.hasNir;
+    bandButtons.forEach(button => button.setAttribute('aria-pressed',
+      String(button.dataset.band === (infrared ? 'nir' : 'rgb'))));
+    cards.forEach((card, i) => {
+      const img = card.querySelector('img');
+      const path = imagePath(scenes[i], 'thumb', infrared);
+      if (img.getAttribute('src') !== path) img.src = path;
+    });
+    scheduleCycle();
+    if (cycling && s.hasNir) {
+      // Only prefetch the opposite side of the color cycle for this comparison.
+      for (const view of [a, b]) {
+        const next = new Image();
+        next.fetchPriority = 'low';
+        next.src = imagePath(s, view, !infrared);
+      }
+    }
+    // A band switch must not reset the footprint slider or re-announce the
+    // same caption and metadata every ten seconds.
+    if (shownScene === s && shownMode === selectedMode) return;
+    shownScene = s;
+    shownMode = selectedMode;
+    viewer.style.setProperty('--focus-y', (s.focusY ?? 50) + '%');
     $('left').textContent = left;
     $('right').textContent = right;
-    $('description').textContent = selectedMode === 'input' && s.landmark
-      ? s.landmark+' Drag to compare the original input with the aligned target at the same color stretch.'
-      : note;
+    const hint = selectedMode === 'match'
+      ? 'Both sides use the 10 m grid before back-projection. Choose Full detail for the 1.5 m target.'
+      : 'Drag to compare the original input with the aligned target at the same color stretch.';
+    $('description').textContent = s.landmark && ['match','input'].includes(selectedMode)
+      ? s.landmark+' '+hint : note;
+    renderManifest(s);
     $('id').textContent = s.id;
     $('coords').textContent = coord(s.lat,'N','S')+'  '+coord(s.lon,'E','W');
     const badge = $('scene');
@@ -216,25 +365,27 @@ function explorer(scenes) {
       badge.replaceChildren(arrow,text('span',fmt(s.shift,' LR px')));
     }
     footprint(s, selectedMode);
-    const flags = {
-      limited_clear_area: 'limited clear area', temporal_gap: 'date gap',
-      uncertain_registration: 'uncertain registration', uncertain_radiometry: 'uncertain radiometry',
-      median_shift: 'median shift', local_shift: 'local shift', spectral_angle: 'spectral angle',
-      cloud_model_error: 'cloud mask', date_mismatch: 'date mismatch'
+    const decision = {
+      nearest_tight: 'The closest Tight visit in time. Included at the default cutoff.',
+      nearest_balanced: 'The closest Balanced visit. No Tight visit qualified. Included at the default cutoff.',
+      best_available: 'All 16 visits fall in Review. This pair stays available below the default cutoff.'
     };
-    const reasons = (s.flags || []).map(k => flags[k] || k.replaceAll('_',' '));
-    $('pair-quality').textContent = s.passed ? 'This pair passed all baseline checks.' :
-      'The baseline flagged this pair' + (reasons.length ? ' for ' + reasons.join(', ') : '') + '.';
+    let explanation = decision[s.selectionReason] || '';
+    if (s.qualityCategory === 'review' && s.proxyMae > 0.030) {
+      explanation += ' Its four-band proxy MAE of ' + fmt(s.proxyMae, '', 5) + ' exceeds the Balanced limit of 0.030.';
+    }
+    $('pair-quality').textContent = explanation;
     $('counter').textContent = String(index+1).padStart(2,'0')+' / '+String(scenes.length).padStart(2,'0');
     cards.forEach((card,i) => card.setAttribute('aria-pressed',String(i===index)));
     tabs.forEach(tab => tab.setAttribute('aria-pressed',String(tab.dataset.mode===selectedMode)));
     const details = [
       ['Sentinel-2 date', s.lrDate],['SPOT date',s.hrDate],
       ['Shift applied',fmt(s.shift,' LR px')],
+      selectedMode==='match' ? ['Baseline area MAE · RGBN',fmt(s.areaMae,'',5)] :
       selectedMode==='registration' ? ['Residual shift',fmt(s.residualBefore)+' → '+fmt(s.residual,' LR px')] :
       selectedMode==='projection' ? ['Clear RGBN area MAE',fmt(s.projectionBefore,'',7)+' → '+fmt(s.projectionAfter,'',7)] :
-      hasProjection ? ['Projected angle · clear pixels',fmt(s.projectionSamAfter,'°',4)] :
-        ['Spectral angle',fmt(s.samBefore,'°',4)+' → '+fmt(s.samAfter,'°',4)]
+      selectedMode==='radiometry' ? ['Proxy spectral angle',fmt(s.samBefore,'°',3)+' → '+fmt(s.samAfter,'°',3)] :
+        ['Clear overlap',fmt(s.clear * 100,'%',1)]
     ];
     $('detail').replaceChildren(...details.map(([title,value])=>{
       const div = document.createElement('div');
@@ -248,9 +399,9 @@ function explorer(scenes) {
 // A local script keeps the comparisons available in an offline checkout.
 const data = window.WORLDSTRAT_DATA;
 if (data?.scenes?.length) {
-  $('after').src = data.projection && Number.isFinite(data.projection.maeAfter) ? 'images/00-projected.webp' : 'images/00-after.webp';
   const years = [...new Set(data.scenes.map(s => s.lrDate?.slice(0,4)).filter(Boolean))].sort();
   if (years.length) $('sentinel-years').textContent = years.join(', ');
+  renderQuality(data);
   renderResults(data);
   if(data.benchmarks) study(data.benchmarks);
   explorer(data.scenes);

@@ -1,0 +1,226 @@
+.ws-flow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 1.6rem 0;
+  padding: 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.ws-flow-step {
+  position: relative;
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.ws-flow-step:not(:last-child)::after {
+  content: '→';
+  position: absolute;
+  right: -15px;
+  top: 50%;
+  z-index: 2;
+  color: var(--accent);
+  font-style: normal;
+}
+.ws-flow b {
+  display: block;
+  color: var(--accent);
+  font-size: 0.88rem;
+}
+.ws-flow span {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.ws-note {
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+}
+.ws-footprint {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.ws-grid-diagram {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 40px);
+  margin-bottom: 16px;
+}
+.ws-grid-card small {
+  color: var(--muted);
+  font-size: 14px;
+}
+.ws-cells {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  margin: 9px 0 5px;
+  background: var(--soft);
+  border: 1px solid #becce0;
+}
+.ws-lr {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: #c5d0e0;
+}
+.ws-lr button {
+  padding: 0;
+  color: #62718a;
+  background: var(--soft);
+  font: 14px var(--mono);
+}
+.ws-lr button:hover {
+  background: #e2ebff;
+}
+.ws-lr button[aria-pressed='true'] {
+  color: white;
+  background: var(--accent);
+}
+.ws-lr button:focus-visible {
+  z-index: 1;
+}
+.ws-hr {
+  grid-template-columns: repeat(20, 1fr);
+  grid-template-rows: repeat(20, 1fr);
+}
+.ws-hr i {
+  border-right: 1px solid #9aacc855;
+  border-bottom: 1px solid #9aacc855;
+}
+.ws-hr::after {
+  content: '';
+  position: absolute;
+  width: calc(100% / 3);
+  height: calc(100% / 3);
+  top: var(--row);
+  left: var(--col);
+  outline: 2px solid #132e86;
+  outline-offset: -1px;
+}
+#footprint-result {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+  font-weight: 600;
+}
+@media (max-width: 620px) {
+  .ws-footprint {
+    padding: 11px;
+  }
+  .ws-grid-diagram {
+    gap: 12px;
+  }
+  .ws-grid-card small {
+    font-size: 12px;
+  }
+  .ws-grid-card strong {
+    font-size: 14px;
+  }
+  .ws-lr button {
+    font-size: 12px;
+  }
+}
+@media (min-width: 701px) and (max-width: 1360px) {
+  .ws-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ws-flow-step:nth-child(3)::after {
+    display: none;
+  }
+}
+.ws-bit-table {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 1.5rem 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ws-bit-table > div {
+  display: grid;
+  grid-template-columns: 70px 1fr 1.5fr;
+  gap: 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+.ws-bit-table > div:first-child {
+  border-top: 0;
+  background: var(--soft);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.ws-bit-table code {
+  color: var(--accent);
+  font-weight: 650;
+}
+.ws-file-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 1.5rem 0;
+}
+.ws-file-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.ws-file-grid span {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.ws-record {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+}
+.ws-record th,
+.ws-record td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.ws-record th {
+  color: var(--accent);
+  font-weight: 650;
+}
+.ws-record td {
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .ws-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .ws-flow-step:not(:last-child)::after {
+    display: none;
+  }
+  .ws-flow-step {
+    padding: 9px;
+  }
+  .ws-file-grid {
+    grid-template-columns: 1fr;
+  }
+  .ws-bit-table > div {
+    grid-template-columns: 46px 1fr;
+    gap: 8px;
+  }
+  .ws-bit-table > div > :last-child {
+    grid-column: 2;
+  }
+  .ws-record {
+    font-size: 0.86rem;
+  }
+}

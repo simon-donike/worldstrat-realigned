@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from worldstrat_sisr import source
+from worldstrat_realigned import source
 
 
 def _archive() -> tuple[bytes, dict[str, zipfile.ZipInfo]]:

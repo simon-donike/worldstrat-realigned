@@ -1,51 +1,45 @@
-"""Protect the reviewed public gallery and keep custom pilot sites usable."""
+"""Protect the reviewed public gallery and its paired preview assets."""
 
 import json
 from datetime import date
 from pathlib import Path
 
-import pytest
 from PIL import Image
 
-from worldstrat_sisr.webassets import SHOWCASE, _choose
-
-
-def _candidate(scene_id):
-    return dict(
-        id=scene_id,
-        source="Landcover",
-        split="train",
-        quality_pass=True,
-        cross_split_overlap=False,
-        clear_fraction=0.93,
-        delta_days=-1,
-        residual_initial_lr=0.45,
-        residual_median_lr=0.12,
-    )
-
-
-@pytest.mark.parametrize(
-    "change",
-    [
-        {"split": "test"},
-        {"quality_pass": False},
-        {"cross_split_overlap": True},
-        {"clear_fraction": 0.91},
-        {"delta_days": -2},
-        {"delta_days": None},
-        {"residual_median_lr": 0.15},
-        {"residual_initial_lr": 0.1},
-    ],
-)
-def test_reviewed_gallery_rechecks_quality_and_allows_explicit_pilots(change):
-    rows = [_candidate(key) for key in reversed(SHOWCASE)]
-    rows.append(_candidate("spare"))
-    assert [r["id"] for r in _choose(rows, None)] == list(SHOWCASE)
-    rows[0].update(change)
-    chosen = _choose(rows, None)
-    assert rows[0] not in chosen
-    assert len(chosen) == len(SHOWCASE)
-    assert _choose(rows, [rows[0]["id"]]) == [rows[0]]
+SHOWCASE = {
+    "Landcover-771274": (
+        "Urban district",
+        "Find the oval track near the top and the two bright roofs beside the rail lines on the right.",
+    ),
+    "Landcover-771889": (
+        "Suburb",
+        "Trace the curved road along the edge of the grassland. Look for the small roofs and gardens to its right.",
+    ),
+    "Landcover-771485": (
+        "Town edge",
+        "Follow the diagonal road where closely spaced roofs give way to open ground.",
+    ),
+    "Landcover-770179": (
+        "Snowy city",
+        "Follow the street grid between the broad rail corridor on the left and the winding river on the right.",
+    ),
+    "Landcover-1568936": (
+        "Forest",
+        "Compare the straight edges of the clearings with the uneven texture of the surrounding canopy.",
+    ),
+    "Landcover-750496": (
+        "Wetland",
+        "Trace the channel between the dark pools and the ridges of vegetation.",
+    ),
+    "Landcover-730059": (
+        "Farmland",
+        "Follow the road across the lower half of the fields. Look for the narrow tracks that meet it.",
+    ),
+    "Landcover-1210235": (
+        "Ice field",
+        "Find the dark fractures near the center. The fine streaks in the ice are easiest to see on the right.",
+    ),
+}
 
 
 def test_published_gallery_has_matching_images_and_captions():
@@ -56,8 +50,16 @@ def test_published_gallery_has_matching_images_and_captions():
     assert data["curated"]
     assert [s["id"] for s in scenes] == list(SHOWCASE)
     assert len({s["title"] for s in scenes}) == 8
+    assert {s["settlement"] for s in scenes[:4]} == {
+        "Urban: Centre",
+        "Urban: Dense",
+        "Urban: Semi-dense",
+        "Urban: Suburban",
+    }
     for scene in scenes:
         assert (scene["title"], scene["landmark"]) == SHOWCASE[scene["id"]]
+        assert scene["hasNir"] and scene["split"] == "train"
+        assert scene["qualityCategory"] in {"review", "balanced", "tight"}
         assert scene["passed"] and not scene["flags"]
         gap = date.fromisoformat(scene["lrDate"]) - date.fromisoformat(scene["hrDate"])
         assert abs(gap.days) <= 1
@@ -65,6 +67,7 @@ def test_published_gallery_has_matching_images_and_captions():
         assert scene["projectionAfter"] < scene["projectionBefore"]
         for view in (
             "lr",
+            "matched",
             "initial",
             "registered",
             "before",
@@ -72,6 +75,13 @@ def test_published_gallery_has_matching_images_and_captions():
             "projected",
             "thumb",
         ):
-            with Image.open(docs / f"{scene['path']}-{view}.webp") as preview:
-                assert preview.format == "WEBP"
-                preview.verify()
+            rgb = docs / f"{scene['path']}-{view}.webp"
+            nir = docs / f"{scene['path']}-{view}-nir.webp"
+            assert rgb.read_bytes() != nir.read_bytes()
+            for path in (rgb, nir):
+                with Image.open(path) as preview:
+                    assert preview.format == "WEBP"
+                    assert preview.size == (
+                        (240, 240) if view == "thumb" else (900, 900)
+                    )
+                    preview.verify()

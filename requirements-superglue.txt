@@ -1,3 +1,0 @@
-# Optional CPU registration benchmark. Weights are loaded separately.
-transformers==4.57.6
-accelerate>=1.2,<2

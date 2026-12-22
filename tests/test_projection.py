@@ -3,8 +3,20 @@
 import numpy as np
 import pytest
 
-from worldstrat_sisr.bench_score import area
-from worldstrat_sisr.projection import METHODS, lift, project_encoded, solve, build
+from worldstrat_realigned.projection_metrics import area
+from worldstrat_realigned import pipeline
+from worldstrat_realigned.projection import (
+    METHODS,
+    VERSION,
+    build,
+    lift,
+    project_encoded,
+    solve,
+)
+
+
+def test_projection_version_tracks_baseline_pipeline():
+    assert VERSION == f"{pipeline.VERSION}+projection.1"
 
 
 @pytest.mark.parametrize(

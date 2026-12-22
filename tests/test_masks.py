@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from worldstrat_sisr.masks import CLOUD, INVALID, SHADOW, build_mask, prepare_model
+from worldstrat_realigned.masks import CLOUD, INVALID, SHADOW, build_mask, prepare_model
 
 
 def test_scl_and_archive_masks_are_combined():

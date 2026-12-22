@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+type: dataset
+version: "1.1.0"
+doi: "10.5281/zenodo.25525586"
+title: "WorldStrat Realigned"
+message: "Cite this independent derivative together with WorldStrat v1.1 and the WorldStrat paper. Cite ESA WorldCover when using land cover. Record the exact dataset revision."
+authors:
+  - family-names: Donike
+    given-names: Simon
+    affiliation: "Universitat de València"
+repository-code: "https://github.com/simon-donike/worldstrat-realigned"
+url: "https://simon-donike.github.io/worldstrat-realigned/"
+abstract: "Developed within the OpenSR project. A single-image super-resolution adaptation of WorldStrat v1.1. Each observed Sentinel-2 input is paired with a spatially registered and spectrally matched SPOT target. Includes quality diagnostics, masks and ESA WorldCover composition. SPOT derivatives are for non-commercial use."
+keywords:
+  - remote sensing
+  - super-resolution
+  - image registration
+  - Sentinel-2
+  - SPOT
+# The DOIs below identify source works only.
+references:
+  - type: data
+    title: "The WorldStrat Dataset"
+    version: "1.1"
+    doi: "10.5281/zenodo.15382551"
+    authors: &worldstrat
+      - family-names: Cornebise
+        given-names: Julien
+      - family-names: Oršolić
+        given-names: Ivan
+      - family-names: Kalaitzis
+        given-names: Freddie
+  - type: conference-paper
+    title: "Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution"
+    authors: *worldstrat
+    doi: "10.52202/068431-1884"
+    year: 2022
+  - type: data
+    title: "ESA WorldCover 10 m 2021 v200"
+    authors:
+      - name: "ESA WorldCover consortium"
+    doi: "10.5281/zenodo.7254221"
+    year: 2022

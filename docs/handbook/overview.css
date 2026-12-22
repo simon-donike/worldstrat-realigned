@@ -1,0 +1,250 @@
+.viewer {
+  margin: 0;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  user-select: none;
+}
+.panes:focus-visible {
+  outline-offset: -3px;
+}
+.panes.magnified {
+  cursor: grab;
+  touch-action: none;
+}
+.panes.magnified:active {
+  cursor: grabbing;
+}
+.pane {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.15;
+  background: var(--soft);
+}
+.pane img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: fill;
+  transform: var(--shift);
+  border-radius: 0;
+}
+#input-image {
+  image-rendering: pixelated;
+}
+.pane span {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #111827cf;
+  color: white;
+  border-radius: 5px;
+  padding: 5px 9px;
+  line-height: 1.4;
+}
+.pane b {
+  font-size: 12px;
+  font-weight: 450;
+  margin-left: 7px;
+  color: #e2e8f0;
+}
+.tools,
+.choose-scene,
+.modes,
+.zoom {
+  display: flex;
+  align-items: center;
+}
+.tools {
+  padding: 10px 14px;
+  gap: 18px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink);
+}
+.choose-scene {
+  position: relative;
+  margin-right: auto;
+}
+.choose-scene svg {
+  pointer-events: none;
+  position: absolute;
+}
+.choose-scene svg:last-child {
+  right: 0;
+}
+.choose-scene select {
+  padding: 6px 21px 6px 24px;
+  background: transparent;
+  appearance: none;
+  color: inherit;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.modes {
+  background: #eef1f6;
+  padding: 3px;
+  border-radius: 7px;
+}
+.modes button {
+  border-radius: 5px;
+  color: #515e72;
+  padding: 4px 11px;
+}
+.modes [aria-pressed='true'] {
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 1px 3px #16254026;
+}
+.zoom {
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+  gap: 4px;
+}
+.zoom button {
+  font-size: 19px;
+  line-height: 28px;
+  width: 28px;
+  border-radius: 5px;
+}
+.zoom button:disabled {
+  color: #a4afbd;
+  cursor: default;
+}
+.zoom button:hover:not(:disabled) {
+  background: var(--soft);
+}
+.zoom output {
+  white-space: nowrap;
+  width: 26px;
+  text-align: center;
+}
+.viewer-notes {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.viewer-notes p {
+  margin: 4px 0;
+}
+#identifier {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  margin-right: 12px;
+}
+#dates {
+  display: inline-block;
+}
+.pair-files > div {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: baseline;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.pair-files > div > code {
+  text-align: center;
+  color: var(--accent);
+}
+.pair-files strong {
+  display: block;
+}
+.pair-files p,
+.reading-list p {
+  margin: 0;
+}
+.reading-list {
+  padding-left: 25px;
+}
+.reading-list li {
+  padding-left: 6px;
+  margin: 20px 0;
+}
+.reading-list li::marker {
+  color: var(--muted);
+}
+.reading-list li > a {
+  font-weight: 600;
+}
+@media (max-width: 610px) {
+  .tools {
+    padding: 8px;
+    gap: 6px;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .zoom {
+    padding-left: 0;
+    border-left: 0;
+    gap: 0;
+  }
+  .zoom output {
+    width: 21px;
+  }
+  .zoom button {
+    width: 24px;
+  }
+  .modes button {
+    padding: 4px 7px;
+  }
+  .choose-scene svg:first-child {
+    display: none;
+  }
+  .choose-scene select {
+    padding-left: 2px;
+    padding-right: 16px;
+  }
+  .pane {
+    aspect-ratio: 0.88;
+  }
+  .pane span {
+    left: 6px;
+    top: 6px;
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  .pane b {
+    margin-left: 3px;
+    font-size: 10px;
+  }
+}
+/* Each grid spans the same square ground footprint, despite different pixel counts. */
+.pane img {
+  width: 100%;
+  height: 115%;
+  top: -7.5%;
+}
+@media (max-width: 610px) {
+  .pane img {
+    height: 100%;
+    top: 0;
+    width: 113.6364%;
+    left: -6.8182%;
+    max-width: none;
+  }
+}
+@media (max-width: 375px) {
+  .tools {
+    justify-content: space-between;
+  }
+  .choose-scene {
+    margin-right: 0;
+  }
+  .modes {
+    order: 1;
+    width: 100%;
+  }
+  .modes button {
+    flex: 1;
+  }
+}

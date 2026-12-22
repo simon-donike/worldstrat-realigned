@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 388" font-family="Helvetica Neue, Arial, sans-serif" font-size="17" fill="#19221b">
+<title>Quality flags across 3,928 image pairs</title>
+<desc>Each bar shows the share of all pairs. A pair can have several flags.</desc>
+<style>@media(max-width:500px){svg{font-size:22px}g{font-size:18px}.bars{transform:translateX(104px) scaleX(.765)}.scale{transform:translateX(55px)}}</style>
+<rect width="660" height="388" fill="#f7f6f0"/>
+<g font-size="14" fill="#585e55" font-weight="bold">
+<text x="12" y="24">Quality flag</text>
+<text class="scale" x="207" y="24">Out of 3,928 pairs</text>
+<text x="556" y="24" text-anchor="end">Pairs</text>
+<text x="648" y="24" text-anchor="end">Share</text></g>
+<path d="M12 37H648" stroke="#c8ccc1"/>
+<text x="12" y="69">Median shift</text>
+<g class="bars"><rect x="207" y="55" width="280" height="16" fill="#e1e4da"/>
+<rect x="207" y="55" width="213.422" height="16" fill="#c74317"/></g>
+<text x="556" y="69" text-anchor="end" font-weight="bold">2,994</text>
+<text x="648" y="69" text-anchor="end">76.2%</text>
+<text x="12" y="109">Spectral angle</text>
+<g class="bars"><rect x="207" y="95" width="280" height="16" fill="#e1e4da"/>
+<rect x="207" y="95" width="179.206" height="16" fill="#c74317"/></g>
+<text x="556" y="109" text-anchor="end" font-weight="bold">2,514</text>
+<text x="648" y="109" text-anchor="end">64.0%</text>
+<text x="12" y="149">Local shift</text>
+<g class="bars"><rect x="207" y="135" width="280" height="16" fill="#e1e4da"/>
+<rect x="207" y="135" width="74.990" height="16" fill="#c74317"/></g>
+<text x="556" y="149" text-anchor="end" font-weight="bold">1,052</text>
+<text x="648" y="149" text-anchor="end">26.8%</text>
+<text x="12" y="189">Temporal gap</text>
+<g class="bars"><rect x="207" y="175" width="280" height="16" fill="#e1e4da"/>
+<rect x="207" y="175" width="40.774" height="16" fill="#c74317"/></g>
+<text x="556" y="189" text-anchor="end" font-weight="bold">572</text>
+<text x="648" y="189" text-anchor="end">14.6%</text>
+<text x="12" y="229">Limited clear area</text>
+<g class="bars"><rect x="207" y="215" width="280" height="16" fill="#e1e4da"/>
+<rect x="207" y="215" width="29.582" height="16" fill="#c74317"/></g>
+<text x="556" y="229" text-anchor="end" font-weight="bold">415</text>
+<text x="648" y="229" text-anchor="end">10.6%</text>
+<text x="12" y="269">Uncertain registration</text>
+<g class="bars"><rect x="207" y="255" width="280" height="16" fill="#e1e4da"/>
+<rect x="207" y="255" width="19.745" height="16" fill="#c74317"/></g>
+<text x="556" y="269" text-anchor="end" font-weight="bold">277</text>
+<text x="648" y="269" text-anchor="end">7.1%</text>
+<text x="12" y="309">Uncertain radiometry</text>
+<g class="bars"><rect x="207" y="295" width="280" height="16" fill="#e1e4da"/>
+<rect x="207" y="295" width="17.179" height="16" fill="#c74317"/></g>
+<text x="556" y="309" text-anchor="end" font-weight="bold">241</text>
+<text x="648" y="309" text-anchor="end">6.1%</text>
+<path d="M12 324H648" stroke="#c8ccc1"/>
+<text x="12" y="355">Passed all checks</text>
+<g class="bars"><rect x="207" y="341" width="280" height="16" fill="#e1e4da"/>
+<rect x="207" y="341" width="22.098" height="16" fill="#28734e"/></g>
+<text x="556" y="355" text-anchor="end" font-weight="bold">310</text>
+<text x="648" y="355" text-anchor="end">7.9%</text>
+</svg>

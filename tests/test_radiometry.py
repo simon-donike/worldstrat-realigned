@@ -1,6 +1,6 @@
 import numpy as np
 
-from worldstrat_sisr.radiometry import apply, fit
+from worldstrat_realigned.radiometry import apply, fit
 
 
 def test_linear_mapping_recovers_known_transform():

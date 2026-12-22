@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masks and selection · WorldStrat Realigned Docs</title>
+  <meta name="description" content="Compare all 16 observations of a wetland scene. See how clouds, missing pixels, acquisition dates and matching errors affect the choice.">
+  <link rel="icon" href="layers.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="handbook.css">
+  <link rel="stylesheet" href="selection.css">
+  <script defer src="assets/selection-data.js"></script>
+  <script defer src="selection.js"></script>
+  <script defer src="search-index.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="topbar">
+    <button class="menu-button icon-button" aria-label="Toggle chapters" aria-controls="chapters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
+    <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
+    <nav class="utility" aria-label="Project links">
+      <a href="https://simon-donike.github.io/worldstrat-realigned/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="https://github.com/simon-donike/worldstrat-realigned" class="repository" aria-label="GitHub repository"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.14c-3.24.71-3.93-1.37-3.93-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.59-.29-5.31-1.3-5.31-5.77 0-1.27.45-2.32 1.2-3.13-.12-.29-.52-1.48.11-3.08 0 0 .99-.32 3.2 1.19a11.2 11.2 0 0 1 5.84 0c2.22-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.86 1.2 3.13 0 4.49-2.73 5.47-5.33 5.76.42.37.79 1.08.79 2.18v3.14c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
+</a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <nav class="chapters" id="chapters" aria-label="Chapters">
+    <strong>Getting started</strong>
+<a href="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4q6-2 9 1 3-3 9-1v15q-6-2-9 1-3-3-9-1ZM12 5v15"/></svg>Overview</a>
+<a href="guide.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1Zm3 5 3 3-3 3m6 0h4"/></svg>Build and load</a>
+<strong>Dataset construction</strong>
+<a href="pipeline.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v6H3ZM14 15h7v6h-7ZM6.5 9v7q0 2 2 2H14M14 6h6m-3-3 3 3-3 3"/></svg>Build pipeline</a>
+<a href="selection.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l9-4 9 4-9 4Zm0 6 9 4 9-4M3 18l9 4 9-4"/></svg>Masks and selection</a>
+<a href="alignment.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 1v6m0 10v6M1 12h6m10 0h6M12 12h.1"/></svg>Registration and color</a>
+<a href="lab.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM3 17l5-5 4 4 4-6 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z"/></svg>Image lab</a>
+<strong>Reference</strong>
+<a href="manifest.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3Zm0 5h18M3 14h18M9 9v11"/></svg>Pair manifest</a>
+<a href="metrics.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16v-6m7 6V3m7 13v-4"/></svg>Quality metrics</a>
+<a href="benchmarks.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 14l4-5 3 3 6-7m-6 0h6v6"/></svg>Benchmarks</a>
+    <div class="resources">
+      <a href="guide.html#citation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7v7l-4 7H3l3-7H3ZM14 5h7v7l-4 7h-3l3-7h-3Z"/></svg> Cite the dataset</a>
+      <a href="guide.html#credits"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4V3h10l4 4v14H5ZM14 3v6h5M9 12h6m-6 4h6"/></svg> Sources &amp; licenses</a>
+    </div>
+  </nav>
+  <main id="main">
+    <div class="breadcrumb"><span>Dataset construction</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Masks and selection</div>
+    <h1>Choosing a Sentinel-2 visit</h1>
+    <p class="intro">Compare all 16 observations of a wetland scene. See how clouds, missing pixels, acquisition dates and matching errors affect the choice.</p>
+    <details class="mobile-outline"><summary>On this page</summary><a href="#mask-selection">One scene, 16 visits</a><a href="#masking">Cloud and shadow masks</a><a href="#candidate-chart">Compare visits</a><a href="#scoring">Score and ranking</a><a href="#revisit-workflow">Training subset</a></details>
+    <article>
+      <section id="mask-selection" data-nav="One scene, 16 visits" class="hs-selection">
+  <h2>Every target gets sixteen chances to match</h2>
+  <p class="hs-lede">WorldStrat contains several Sentinel‑2 observations for each SPOT scene. The build evaluates every visit on the same target, then selects one visit by quality band and time gap. This chapter follows <code>Landcover-750496</code>, where visit 1 was selected from 16 candidates.</p>
+
+  <div class="hs-callout">
+    <strong>Selection and eligibility are separate decisions.</strong>
+    <span><code>quality_score</code> is the overall 0–1 match score. <code>quality_category</code> maps it to Review, Balanced or Tight. The legacy <code>quality_pass</code> flag remains available for strict-gate comparisons.</span>
+  </div>
+
+  <section id="masking" data-nav="Cloud and shadow masks" class="hs-section">
+    <p class="hs-kicker">01 · Masking</p>
+    <h3>Clouds are removed before the images are compared</h3>
+    <p>The Sentinel‑2 archive provides a validity layer, cloud labels, cloud probability and, for most visits, a scene classification layer. A pixel can be invalid, cloudy or shadowed. Those categories travel through the registration and radiometry steps in a compact QA raster. QA bit 8 marks each input cell with less than 98% valid target coverage after warping. The internal mask in the SPOT file identifies individual invalid target pixels.</p>
+    <div class="hs-media-grid">
+      <figure><img src="assets/selection-lr.webp" alt="Sentinel-2 image for Landcover-750496"><figcaption>The selected visit in natural color. The released input retains all 12 bands.</figcaption></figure>
+      <figure><img src="assets/selection-qa.png" alt="QA bit map for Landcover-750496"><figcaption>QA bits on the Sentinel‑2 grid. Clear pixels are pale. Orange marks cloud, blue marks shadow, gray marks invalid input and ochre marks insufficient target support.</figcaption></figure>
+    </div>
+    <p>Visit 1 initially has a clear fraction of 0.949. After warping the full target, the pipeline checks the footprint again. Both the selected revisit record and the saved pair report the final value of <strong>0.948</strong>. Other candidates can have provisional coverage if they never led the ranking.</p>
+    <div class="hs-equation" aria-label="Clear fraction formula">
+      <math display="block"><mrow><msub><mi>f</mi><mtext>clear</mtext></msub><mo>=</mo><mfrac><mrow><mo>#</mo><mo>{</mo><mtext>pixels</mtext><mo>:</mo><mi>QA</mi><mo>=</mo><mn>0</mn><mo>}</mo></mrow><mrow><mo>#</mo><mo>{</mo><mtext>all LR pixels</mtext><mo>}</mo></mrow></mfrac></mrow></math>
+      <span>Only pixels with a zero QA value count as clear overlap.</span>
+    </div>
+  </section>
+
+  <section id="candidate-chart" data-nav="Compare visits" class="hs-section">
+    <p class="hs-kicker">02 · Candidate measurements</p>
+    <h3>Compare the 16 candidates</h3>
+    <p>Use the controls to compare quality score, clear overlap and spectral error. The horizontal position is the source visit number. Blue marks the selected visit, green marks Tight candidates, amber marks Balanced candidates and brown marks Review candidates. The table gives the acquisition gap in days and lists the legacy flags separately.</p>
+    <div class="hs-controls" role="group" aria-label="Candidate chart metric">
+      <button type="button" class="hs-metric is-active" data-metric="quality_score">Quality score</button>
+      <button type="button" class="hs-metric" data-metric="clear_fraction">Clear fraction</button>
+      <button type="button" class="hs-metric" data-metric="sam_deg">SAM error</button>
+    </div>
+    <div class="hs-chart-wrap"><svg class="hs-chart" role="img" aria-label="Candidate visits chart"></svg></div>
+    <p class="hs-chart-note" aria-live="polite"></p>
+    <div class="table-wrap hs-candidate-table"><table><caption>Landcover-750496 · all 16 visits</caption><thead><tr><th>Visit</th><th>Category</th><th>Score</th><th>Rank</th><th>Gap (days)</th><th>Clear</th><th>SAM</th><th>MAE</th><th>Legacy flags</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="scoring" data-nav="Score and ranking" class="hs-section">
+    <p class="hs-kicker">03 · Score versus ranking</p>
+    <h3>How the pipeline ranks visits</h3>
+    <p>Each visit has one score from 0 to 1. The limits for clear coverage, timing, position and color determine the band. Review scores fall below 0.60, Balanced starts at 0.60 and Tight starts at 0.80. The formula below places each score between the lower and upper bounds <i>L</i> and <i>U</i> of its band.</p>
+    <p>Geometry, spectral agreement and timing use <code>f(x) = 1 / (1 + x²)</code> on their normalized errors. Structure uses the correlation after registration clipped to [0, 1]. The <a href="metrics.html#score">score definition</a> gives the exact limits and a worked example.</p>
+    <div class="hs-equation" aria-label="Quality score formula">
+      <math display="block"><mrow><mi>Q</mi><mo>=</mo><mi>L</mi><mo>+</mo><mo>(</mo><mi>U</mi><mo>−</mo><mi>L</mi><mo>)</mo><mi>clear</mi><msup><mi>G</mi><mn>0.4</mn></msup><msup><mi>S</mi><mn>0.4</mn></msup><msup><mi>T</mi><mn>0.1</mn></msup><msup><mi>N</mi><mn>0.1</mn></msup></mrow></math>
+      <span><i>G</i> geometry · <i>S</i> spectral agreement · <i>T</i> timing · <i>N</i> normalized correlation · exponents are weights</span>
+    </div>
+    <div class="hs-ranking">
+      <div><span class="hs-rank-no">1</span><strong>Tight candidate</strong><small>Nearest date with a score of at least 0.80</small></div>
+      <div><span class="hs-rank-no">2</span><strong>Balanced candidate</strong><small>Nearest date if no visit qualifies as Tight</small></div>
+      <div><span class="hs-rank-no">3</span><strong>Best available</strong><small>Highest score, then clearer coverage and shorter gap</small></div>
+      <div><span class="hs-rank-no">4</span><strong>Visit number</strong><small>Stable final tie-break</small></div>
+    </div>
+    <p>Within Tight and Balanced, the pipeline prefers the smallest absolute date gap and then the lower revisit number. If no Tight or Balanced candidate exists, it keeps the highest-scoring available visit, breaking ties by clearer support, nearer date and lower visit number. Missing required measurements or unreliable fits set the entire score to zero. These measurements describe agreement within a scene. They cannot establish how well a trained model will perform. <a href="notebooks/02_quality_and_landcover.ipynb" download>Download the worked example in Notebook 02 ↓</a></p>
+    <p>Visit 1 scores 0.958 and is only one day from SPOT. Visit 6 also qualifies as Tight at 0.929, but is 11 days away. Visit 2 has no legacy flags, yet its 17-day gap places it in Review at 0.405. A flag alone cannot tell you the category.</p>
+  </section>
+
+  <section id="revisit-workflow" data-nav="Training subset" class="hs-section">
+    <p class="hs-kicker">04 · Why this matters for training</p>
+    <h3>Choose the pair before you open the raster</h3>
+    <ol class="hs-steps">
+      <li><b>Filter</b><span>Use <code>min_quality="review"</code> (0.00), <code>"balanced"</code> (0.60) or <code>"tight"</code> (0.80). Use <code>quality_category</code> for one band only.</span></li>
+      <li><b>Rank</b><span>Sort retained pairs by <code>quality_score</code> when you want the closest matches.</span></li>
+      <li><b>Inspect</b><span>Use <code>flags</code>, residuals and overlap warnings before evaluation.</span></li>
+      <li><b>Load</b><span>Pass the selected row to the loader. It reads LR, HR, QA and WorldCover on matching grids.</span></li>
+    </ol>
+    <pre><code class="language-python">import pandas as pd
+from worldstrat_realigned.cli import DEFAULT_ROOT
+from worldstrat_realigned.dataset import read_pair
+
+root = DEFAULT_ROOT / "release"
+pairs = pd.read_parquet(root / "metadata.parquet")
+usable = pairs.loc[
+    (pairs.split == "train")
+    &amp; (pairs.quality_score &gt;= 0.60)
+    &amp; ~pairs.cross_split_overlap
+].sort_values("quality_score", ascending=False)
+sample = read_pair(root, usable.iloc[0], window=(8, 8, 96, 96))</code></pre>
+    <p class="hs-next">Continue with <a href="alignment.html">registration and radiometry</a>, or inspect the <a href="manifest.html#fields">compact manifest fields</a>.</p>
+  </section>
+</section>
+
+    </article>
+    <nav class="paging" aria-label="Chapter navigation"><a class="previous" href="pipeline.html"><small>Previous</small>Build pipeline <span>←</span></a><a class="next" href="alignment.html"><small>Next</small>Registration and color <span>→</span></a></nav>
+    <footer>Imagery © Airbus DS 2013–2021. Contains modified Copernicus Sentinel data. <a href="guide.html#credits">Sources and licenses</a></footer>
+  </main>
+  <aside class="outline">
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong><a href="#mask-selection">One scene, 16 visits</a><a href="#masking">Cloud and shadow masks</a><a href="#candidate-chart">Compare visits</a><a href="#scoring">Score and ranking</a><a href="#revisit-workflow">Training subset</a></nav>
+    <a class="source" href="https://github.com/simon-donike/worldstrat-realigned/tree/main/src/worldstrat_realigned"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> View source <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+  </aside>
+</div>
+<dialog id="search-dialog" aria-label="Search the handbook">
+  <form method="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg>
+    <input autofocus id="query" type="search" autocomplete="off" placeholder="Search pages, formulas and fields…" aria-label="Search pages, formulas and fields">
+    <button type="submit" value="close" aria-label="Close search">Esc</button>
+  </form>
+  <div id="results"></div>
+  <div class="search-hint"><span>↑ ↓ Navigate</span><span>↵ Open page</span><span>Esc Close</span></div>
+</dialog>
+</body>
+</html>
