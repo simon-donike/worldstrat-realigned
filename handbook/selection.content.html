@@ -1,6 +1,6 @@
 <section id="mask-selection" data-nav="One scene, 16 visits" class="hs-selection">
   <h2>Every target gets sixteen chances to match</h2>
-  <p class="hs-lede">WorldStrat contains several Sentinel‑2 observations for each SPOT scene. The build evaluates every visit on the same target, then selects one visit by quality band and time gap. This chapter follows <code>Landcover-750496</code>, where visit 1 was selected from 16 candidates.</p>
+  <p class="hs-lede">Each SPOT scene has 16 Sentinel‑2 visits. The build scores all of them, then selects by quality band and time gap. Example: <code>Landcover-750496</code>, visit 1 selected.</p>
 
   <div class="hs-callout">
     <strong>Selection and eligibility are separate decisions.</strong>
@@ -10,12 +10,12 @@
   <section id="masking" data-nav="Cloud and shadow masks" class="hs-section">
     <p class="hs-kicker">01 · Masking</p>
     <h3>Clouds are removed before the images are compared</h3>
-    <p>The Sentinel‑2 archive provides a validity layer, cloud labels, cloud probability and, for most visits, a scene classification layer. A pixel can be invalid, cloudy or shadowed. Those categories travel through the registration and radiometry steps in a compact QA raster. QA bit 8 marks each input cell with less than 98% valid target coverage after warping. The internal mask in the SPOT file identifies individual invalid target pixels.</p>
+    <p>Validity, cloud, shadow and scene-classification layers feed the compact QA raster. QA bit 8 marks LR cells with &lt;98% valid target coverage after warping. The SPOT internal mask marks invalid HR pixels.</p>
     <div class="hs-media-grid">
       <figure><img src="assets/selection-lr.webp" alt="Sentinel-2 image for Landcover-750496"><figcaption>The selected visit in natural color. The released input retains all 12 bands.</figcaption></figure>
       <figure><img src="assets/selection-qa.png" alt="QA bit map for Landcover-750496"><figcaption>QA bits on the Sentinel‑2 grid. Clear pixels are pale. Orange marks cloud, blue marks shadow, gray marks invalid input and ochre marks insufficient target support.</figcaption></figure>
     </div>
-    <p>Visit 1 initially has a clear fraction of 0.949. After warping the full target, the pipeline checks the footprint again. Both the selected revisit record and the saved pair report the final value of <strong>0.948</strong>. Other candidates can have provisional coverage if they never led the ranking.</p>
+    <p>Visit 1 changes from 0.949 to a final clear fraction of <strong>0.948</strong> after warping. Unselected candidates may retain provisional coverage.</p>
     <div class="hs-equation" aria-label="Clear fraction formula">
       <math display="block"><mrow><msub><mi>f</mi><mtext>clear</mtext></msub><mo>=</mo><mfrac><mrow><mo>#</mo><mo>{</mo><mtext>pixels</mtext><mo>:</mo><mi>QA</mi><mo>=</mo><mn>0</mn><mo>}</mo></mrow><mrow><mo>#</mo><mo>{</mo><mtext>all LR pixels</mtext><mo>}</mo></mrow></mfrac></mrow></math>
       <span>Only pixels with a zero QA value count as clear overlap.</span>
@@ -25,7 +25,7 @@
   <section id="candidate-chart" data-nav="Compare visits" class="hs-section">
     <p class="hs-kicker">02 · Candidate measurements</p>
     <h3>Compare the 16 candidates</h3>
-    <p>Use the controls to compare quality score, clear overlap and spectral error. The horizontal position is the source visit number. Blue marks the selected visit, green marks Tight candidates, amber marks Balanced candidates and brown marks Review candidates. The table gives the acquisition gap in days and lists the legacy flags separately.</p>
+    <p>Compare score, clear overlap and spectral error by visit number. Blue marks the selected visit. Green, amber and brown mark Tight, Balanced and Review. The table gives date gaps and legacy flags.</p>
     <div class="hs-controls" role="group" aria-label="Candidate chart metric">
       <button type="button" class="hs-metric is-active" data-metric="quality_score">Quality score</button>
       <button type="button" class="hs-metric" data-metric="clear_fraction">Clear fraction</button>
@@ -39,8 +39,8 @@
   <section id="scoring" data-nav="Score and ranking" class="hs-section">
     <p class="hs-kicker">03 · Score versus ranking</p>
     <h3>How the pipeline ranks visits</h3>
-    <p>Each visit has one score from 0 to 1. The limits for clear coverage, timing, position and color determine the band. Review scores fall below 0.60, Balanced starts at 0.60 and Tight starts at 0.80. The formula below places each score between the lower and upper bounds <i>L</i> and <i>U</i> of its band.</p>
-    <p>Geometry, spectral agreement and timing use <code>f(x) = 1 / (1 + x²)</code> on their normalized errors. Structure uses the correlation after registration clipped to [0, 1]. The <a href="metrics.html#score">score definition</a> gives the exact limits and a worked example.</p>
+    <p>Each visit has a 0–1 score. Review &lt;0.60, Balanced ≥0.60 and Tight ≥0.80. The formula places each score between its band bounds <i>L</i> and <i>U</i>.</p>
+    <p>Geometry, spectral agreement and timing use <code>f(x)=1/(1+x²)</code> on normalized errors. Structure uses post-registration correlation clipped to [0,1]. See the <a href="metrics.html#score">score definition</a>.</p>
     <div class="hs-equation" aria-label="Quality score formula">
       <math display="block"><mrow><mi>Q</mi><mo>=</mo><mi>L</mi><mo>+</mo><mo>(</mo><mi>U</mi><mo>−</mo><mi>L</mi><mo>)</mo><mi>clear</mi><msup><mi>G</mi><mn>0.4</mn></msup><msup><mi>S</mi><mn>0.4</mn></msup><msup><mi>T</mi><mn>0.1</mn></msup><msup><mi>N</mi><mn>0.1</mn></msup></mrow></math>
       <span><i>G</i> geometry · <i>S</i> spectral agreement · <i>T</i> timing · <i>N</i> normalized correlation · exponents are weights</span>
@@ -51,15 +51,15 @@
       <div><span class="hs-rank-no">3</span><strong>Best available</strong><small>Highest score, then clearer coverage and shorter gap</small></div>
       <div><span class="hs-rank-no">4</span><strong>Visit number</strong><small>Stable final tie-break</small></div>
     </div>
-    <p>Within Tight and Balanced, the pipeline prefers the smallest absolute date gap and then the lower revisit number. If no Tight or Balanced candidate exists, it keeps the highest-scoring available visit, breaking ties by clearer support, nearer date and lower visit number. Missing required measurements or unreliable fits set the entire score to zero. These measurements describe agreement within a scene. They cannot establish how well a trained model will perform. <a href="notebooks/02_quality_and_landcover.ipynb" download>Download the worked example in Notebook 02 ↓</a></p>
-    <p>Visit 1 scores 0.958 and is only one day from SPOT. Visit 6 also qualifies as Tight at 0.929, but is 11 days away. Visit 2 has no legacy flags, yet its 17-day gap places it in Review at 0.405. A flag alone cannot tell you the category.</p>
+    <p>Tight and Balanced prefer the smallest date gap, then lower visit number. Otherwise use highest score, clearer support, nearer date and lower visit number. Missing measurements or unreliable fits set score to zero. These are pair diagnostics, not model accuracy. <a href="notebooks/02_quality_and_landcover.ipynb" download>Notebook 02 ↓</a></p>
+    <p>Visit 1 scores 0.958 at a one-day gap. Visit 6 scores 0.929 but is 11 days away. Visit 2 has no legacy flags, yet its 17-day gap yields Review 0.405.</p>
   </section>
 
   <section id="revisit-workflow" data-nav="Training subset" class="hs-section">
     <p class="hs-kicker">04 · Why this matters for training</p>
     <h3>Choose the pair before you open the raster</h3>
     <ol class="hs-steps">
-      <li><b>Filter</b><span>Use <code>min_quality="review"</code> (0.00), <code>"balanced"</code> (0.60) or <code>"tight"</code> (0.80). Use <code>quality_category</code> for one band only.</span></li>
+      <li><b>Filter</b><span>Use <code>min_quality</code> at 0.00, 0.60 or 0.80. Use <code>quality_category</code> for one band.</span></li>
       <li><b>Rank</b><span>Sort retained pairs by <code>quality_score</code> when you want the closest matches.</span></li>
       <li><b>Inspect</b><span>Use <code>flags</code>, residuals and overlap warnings before evaluation.</span></li>
       <li><b>Load</b><span>Pass the selected row to the loader. It reads LR, HR, QA and WorldCover on matching grids.</span></li>

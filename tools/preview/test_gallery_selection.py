@@ -16,6 +16,8 @@ def _candidate(scene_id):
         source="Landcover",
         split="train",
         quality_pass=True,
+        quality_category="tight",
+        flags=[],
         cross_split_overlap=False,
         clear_fraction=0.93,
         delta_days=-1,
@@ -28,7 +30,7 @@ def _candidate(scene_id):
     "change",
     [
         {"split": "test"},
-        {"quality_pass": False},
+        {"flags": ["bad"]},
         {"cross_split_overlap": True},
         {"clear_fraction": 0.91},
         {"delta_days": -2},

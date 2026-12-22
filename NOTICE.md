@@ -8,7 +8,7 @@ WorldStrat Realigned © Simon Donike to the extent he holds rights in the origin
 
 | Component | Origin and changes | Conditions |
 | --- | --- | --- |
-| SPOT 6/7 targets and imagery in comparisons | Includes material © Airbus DS 2013–2021. We registered and resampled the pansharpened imagery, calibrated four bands and encoded the output. Some previews show experimental back-projection, crops, display stretches, outlines or animations. | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| SPOT 6/7 targets and imagery in comparisons | Includes material © Airbus DS 2013–2021. We registered and resampled the pansharpened imagery, calibrated four bands and encoded the output. Previews may include crops, display stretches, outlines or animations. | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 | Sentinel-2 observations and original WorldStrat labels | Contains modified Copernicus Sentinel data 2017–2022, processed by Sentinel Hub. We selected one observation per tile, preserved the supplied input samples, repackaged the rasters and indexed the visits and splits. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Land-cover rasters, maps and proportions | Adapted from Zanaga et al. (2022), [ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221). We sampled class codes on the Sentinel-2 grid and summarized mapped areas. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
@@ -30,4 +30,4 @@ For concerns about data rights or safety, contact [the project author](https://i
 
 ## Processing dependencies
 
-The build uses [CloudSEN12](https://doi.org/10.1038/s41597-022-01878-2) for cloud and shadow estimates when scene classification is unavailable. The [model weights](https://huggingface.co/isp-uv-es/cloudsen12_models) have separate [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) terms and are excluded from the dataset. The optional back-projection method draws on [OpenSR-model](https://github.com/ESAOpenSR/opensr-model). Benchmark model weights, downloaded archives, processing caches and third-party software are excluded from the data distribution. These data notices grant no separate software license.
+The build uses [CloudSEN12](https://doi.org/10.1038/s41597-022-01878-2) for cloud and shadow estimates when scene classification is unavailable. The [model weights](https://huggingface.co/isp-uv-es/cloudsen12_models) have separate [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) terms and are excluded from the dataset. The data distribution excludes model weights, source archives, processing caches and third-party software. These data notices grant no separate software license.

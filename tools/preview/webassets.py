@@ -295,46 +295,43 @@ def _metric(row: dict[str, Any], *names: str) -> float | None:
     return None
 
 
-# The first four examples span the original urban settlement categories.
-# Captions point to landmarks that are visible in both composites.
+# Reviewed training pairs in display order.
 SHOWCASE = {
-    "Landcover-771274": (
-        "Urban district",
-        "Find the oval track near the top and the two bright roofs beside the rail lines on the right.",
-    ),
-    "Landcover-771889": (
-        "Suburb",
-        "Trace the curved road along the edge of the grassland. Look for the small roofs and gardens to its right.",
-    ),
-    "Landcover-771485": (
-        "Town edge",
-        "Follow the diagonal road where closely spaced roofs give way to open ground.",
+    "Landcover-776611": (
+        "Colorado suburb",
+        "Follow the curved streets past the rows of roofs in the center.",
     ),
     "Landcover-770179": (
         "Snowy city",
         "Follow the street grid between the broad rail corridor on the left and the winding river on the right.",
     ),
-    "Landcover-1568936": (
-        "Forest",
-        "Compare the straight edges of the clearings with the uneven texture of the surrounding canopy.",
+    "Landcover-975316": (
+        "Desert",
+        "Trace the pale ridges across the red soil in South Australia.",
     ),
     "Landcover-750496": (
         "Wetland",
         "Trace the channel between the dark pools and the ridges of vegetation.",
     ),
+    "Landcover-771274": (
+        "Urban district",
+        "Find the oval track near the top and the two bright roofs beside the rail lines on the right.",
+    ),
     "Landcover-730059": (
         "Farmland",
         "Follow the road across the lower half of the fields. Look for the narrow tracks that meet it.",
     ),
-    "Landcover-1210235": (
-        "Ice field",
-        "Find the dark fractures near the center. The fine streaks in the ice are easiest to see on the right.",
+    "Landcover-771485": (
+        "Town edge",
+        "Follow the diagonal road where closely spaced roofs give way to open ground.",
+    ),
+    "Landcover-1568936": (
+        "Forest",
+        "Compare the straight edges of the clearings with the uneven texture of the surrounding canopy.",
     ),
 }
 
-# Vertical object-position percentages for wide screens. The two sides of
-# the divider, both composites and the thumbnail share a single framing.
-FOCUS_Y = {"Landcover-771274": 16, "Landcover-771889": 84, "Landcover-771485": 62}
+FOCUS_Y = {"Landcover-776611": 31, "Landcover-771274": 16, "Landcover-771485": 62}
 
 
 def _showcase_candidate(row):
@@ -342,9 +339,10 @@ def _showcase_candidate(row):
     return (
         row.get("source") == "Landcover"
         and row.get("split") == "train"
-        and row.get("quality_pass") is True
+        and row.get("quality_category") in ("tight", "balanced", "review")
+        and (not row.get("flags") or (row.get("quality_category") == "tight" and row.get("flags") == ["spectral_angle"]))
         and not row.get("cross_split_overlap")
-        and (_metric(row, "clear_fraction") or 0) >= 0.92
+        and (_metric(row, "clear_fraction") or 0) > 0.91
         and (gap := _metric(row, "delta_days")) is not None
         and abs(gap) <= 1
         and (after := _metric(row, "residual_median_lr")) is not None
@@ -547,20 +545,10 @@ def generate(
                 ]
             )
 
-        # Compare actual stored baseline pixels on the observation grid. Using
-        # the projected target here would mostly display the solver constraint.
-        spot_lr = np.stack(
-            [
-                cv2.resize(
-                    band, (lr.shape[2], lr.shape[1]), interpolation=cv2.INTER_AREA
-                )
-                for band in calibrated
-            ]
-        )
         stem = f"{index:02d}"
         views = {
             "lr": display_grid(lr_rgbn),
-            "matched": display_grid(spot_lr),
+            "native": raw,
             "initial": raw,
             "registered": registered,
             "before": registered,

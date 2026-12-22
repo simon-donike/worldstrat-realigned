@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Build and load · WorldStrat Realigned Docs</title>
-  <meta name="description" content="Build a 64-scene pilot or the full release. Choose a minimum score or a single band, inspect a pair with NumPy and load matched PyTorch crops.">
+  <meta name="description" content="Build a sample or the full dataset, filter by quality and load aligned crops with NumPy or PyTorch.">
   <link rel="icon" href="layers.svg" type="image/svg+xml">
   <link rel="stylesheet" href="handbook.css">
   <script defer src="search-index.js"></script>
@@ -18,7 +18,7 @@
     <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
-      <a href="https://simon-donike.github.io/worldstrat-realigned/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       <a href="https://github.com/simon-donike/worldstrat-realigned" class="repository" aria-label="GitHub repository"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.14c-3.24.71-3.93-1.37-3.93-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.59-.29-5.31-1.3-5.31-5.77 0-1.27.45-2.32 1.2-3.13-.12-.29-.52-1.48.11-3.08 0 0 .99-.32 3.2 1.19a11.2 11.2 0 0 1 5.84 0c2.22-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.86 1.2 3.13 0 4.49-2.73 5.47-5.33 5.76.42.37.79 1.08.79 2.18v3.14c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
 </a>
     </nav>
@@ -37,7 +37,6 @@
 <strong>Reference</strong>
 <a href="manifest.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3Zm0 5h18M3 14h18M9 9v11"/></svg>Pair manifest</a>
 <a href="metrics.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16v-6m7 6V3m7 13v-4"/></svg>Quality metrics</a>
-<a href="benchmarks.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 14l4-5 3 3 6-7m-6 0h6v6"/></svg>Benchmarks</a>
     <div class="resources">
       <a href="guide.html#citation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7v7l-4 7H3l3-7H3ZM14 5h7v7l-4 7h-3l3-7h-3Z"/></svg> Cite the dataset</a>
       <a href="guide.html#credits"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4V3h10l4 4v14H5ZM14 3v6h5M9 12h6m-6 4h6"/></svg> Sources &amp; licenses</a>
@@ -46,22 +45,21 @@
   <main id="main">
     <div class="breadcrumb"><span>Getting started</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Build and load</div>
     <h1>Build and load the dataset</h1>
-    <p class="intro">Build a 64-scene pilot or the full release. Choose a minimum score or a single band, inspect a pair with NumPy and load matched PyTorch crops.</p>
-    <details class="mobile-outline"><summary>On this page</summary><a href="#colab">Colab and hosting</a><a href="#build">Full build</a><a href="#pilot">64-scene pilot</a><a href="#load">PyTorch batches</a><a href="#quality-selection">Select by score</a><a href="#native">Single pairs and NumPy</a><a href="#release">Files and masks</a><a href="#worldcover">Land cover</a><a href="#splits">Split assignments</a><a href="#benchmark">Evaluation subset</a><a href="#sources">Original imagery</a><a href="#experiments">Separate runs</a><a href="#verify">Tests and previews</a><a href="#citation">Cite the dataset</a><a href="#credits">Source licenses</a></details>
+    <p class="intro">Build a sample or the full dataset, filter by quality and load aligned crops with NumPy or PyTorch.</p>
+    <details class="mobile-outline"><summary>On this page</summary><a href="#colab">Colab and hosting</a><a href="#build">Full build</a><a href="#pilot">64-scene pilot</a><a href="#load">PyTorch batches</a><a href="#quality-selection">Select by score</a><a href="#native">Single pairs and NumPy</a><a href="#release">Files and masks</a><a href="#worldcover">Land cover</a><a href="#splits">Split assignments</a><a href="#benchmark">Evaluation subset</a><a href="#verify">Tests and previews</a><a href="#citation">Cite the dataset</a><a href="#credits">Source licenses</a></details>
     <article>
       <section id="colab" data-nav="Colab and hosting">
   <h2>Start with a pair or the whole manifest</h2>
-  <p>Download either notebook and run it in the project’s Python environment. Set <code>LOCAL_RELEASE</code> to the directory containing <code>metadata.parquet</code>, or set <code>WORLDSTRAT_RELEASE</code> before starting the notebook. Use a <a href="#pilot">pilot</a> or the <a href="#build">full v1.1.0 release</a>. A pilot may have too few matching scenes for a particular example.</p>
+  <p>Download a notebook and set <code>LOCAL_RELEASE</code> to the directory containing <code>metadata.parquet</code>. Use the <a href="#pilot">pilot</a> first if storage is limited.</p>
   <div class="notebook-list">
     <a href="notebooks/01_load_worldstrat_realigned.ipynb" download><strong>01 &nbsp; Load paired images ↓</strong><span>Compare score cutoffs, inspect a scene and its WorldCover map, then create a two-pair PyTorch batch.</span></a>
     <a href="notebooks/02_quality_and_landcover.ipynb" download><strong>02 &nbsp; Explore quality ↓</strong><span>Reproduce the retention curves, compare minimums and exact categories, select cropland and check one winner against all 16 visits.</span></a>
   </div>
-  <p>For Colab, upload a downloaded notebook or open <a href="https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/01_load_worldstrat_realigned.ipynb">01 in Colab ↗</a> or <a href="https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/02_quality_and_landcover.ipynb">02 in Colab ↗</a>. Mount the release folder and use the setup instructions in the notebook.</p>
-  <p>The Hugging Face dataset mirror and Zenodo deposit are in preparation. The Zenodo DOI <code>10.5281/zenodo.25525586</code> is reserved. Once the mirror is available, set <code>LOCAL_RELEASE = None</code> to fetch individual files. For reproducibility, record the data and code revisions and your selection settings. See <a href="#citation">citation and release status</a>.</p>
+  <p>In Colab, mount the release directory and run the setup cell. Record your data revision and selection settings.</p>
 </section>
 <section id="build" data-nav="Full build">
   <h2>Build the full dataset</h2>
-  <p>WorldStrat Realigned downloads the original Sentinel-2 L2A visits, SPOT targets and metadata, then writes a self-contained release under your chosen root. The default run is CPU-only. Install <a href="https://docs.astral.sh/uv/">uv</a> and run the commands below from the repository root. The lockfile uses CPU PyTorch on Linux. No training step or GPU is required.</p>
+  <p>WorldStrat Realigned downloads Sentinel-2 visits, SPOT targets and metadata, then writes a self-contained release. The build is CPU-only. Install <a href="https://docs.astral.sh/uv/">uv</a> and run this from the repository root:</p>
   <blockquote><p><strong>First time?</strong> Start with the <a href="#pilot">64-scene pilot</a>. Allow about 60 GB of downloads and 120 GB of working space for a full build. SPOT derivatives are for <a href="#credits">non-commercial use</a>.</p></blockquote>
   <pre><code class="language-bash">git clone https://github.com/simon-donike/worldstrat-realigned.git
 cd worldstrat-realigned
@@ -72,17 +70,15 @@ uv run worldstrat-realigned verify-sources
 uv run worldstrat-realigned build --workers 6
 uv run worldstrat-realigned validate --replay
 uv run worldstrat-realigned report</code></pre>
-  <p>Keep this shell open so the loader and CLI see the same <code>WORLDSTRAT_ROOT</code>. Run the Python examples with <code>uv run python</code>. If you already have the repository, skip the first two lines.</p>
-  <p>The v1.1 selection can change which observation is saved. A build records its processing version and checksums, so preserve those with your release. A repeat build reuses verified checkpoints from the same version, fetches any missing <a href="#worldcover">WorldCover windows</a> and refreshes the sidecars, scores and split labels.</p>
+  <p>Set <code>WORLDSTRAT_ROOT</code> to a writable directory. The build records its version and checksums; preserve both when sharing a build.</p>
   <details><summary>Storage and source options</summary>
-    <p>Set <code>WORLDSTRAT_ROOT</code> to a writable data directory or override it with <code>--root /path/to/data</code>. The regular <code>download</code> command fetches everything needed for this alignment method. Native panchromatic and 6&nbsp;m multispectral products are optional inputs for local experiments and are not part of the hosted release.</p>
-    <p>The downloader uses HTTP byte ranges, pinned ZIP64 central directories and member CRCs. It skips L1C, the raw Airbus archive and display previews. Use <code>uv run worldstrat-realigned download-native</code> to fetch native products later, then rerun <code>verify-sources</code>.</p>
+    <p>Native panchromatic and 6&nbsp;m multispectral products are optional local inputs and are not in the hosted release.</p>
   </details>
 </section>
 
 <section id="pilot" data-nav="64-scene pilot">
   <h2>Try 64 scenes first</h2>
-  <p>Run this from a local checkout with uv installed. It skips the separate panchromatic and multispectral files. The full build above can reuse the pilot checkpoints.</p>
+  <p>Run this from a local checkout. The full build can reuse the pilot checkpoints.</p>
   <pre><code class="language-bash">export WORLDSTRAT_ROOT="$HOME/data/worldstrat-realigned"
 uv sync --locked
 uv run worldstrat-realigned download --limit 64
@@ -90,11 +86,11 @@ uv run worldstrat-realigned verify-sources --pairs-only --limit 64
 uv run worldstrat-realigned build --limit 64
 uv run worldstrat-realigned validate --limit 64 --replay
 uv run worldstrat-realigned report</code></pre>
-  <p>Rerun an interrupted command to resume. The manifest appears after every requested tile has a checkpoint.</p>
+  <p>Rerun an interrupted command to resume.</p>
 </section>
 <section id="load" data-nav="PyTorch batches">
   <h2>Train on 128×128 inputs and 512×512 targets</h2>
-  <p>Point <code>make_dataloader</code> at a built <code>release/</code> directory. Each training sample starts with a random 128 × 128 crop of the original Sentinel-2 observation. The loader maps its four edges onto the SPOT grid and averages the same ground area into 512 × 512 target pixels. Every pair in a batch has the requested shapes.</p>
+  <p>Point <code>make_dataloader</code> at a built <code>release/</code> directory. A 128 × 128 Sentinel-2 crop maps to a 512 × 512 SPOT target over the same ground area.</p>
   <pre><code class="language-python">from worldstrat_realigned.cli import DEFAULT_ROOT
 from worldstrat_realigned.dataset import make_dataloader
 
@@ -119,7 +115,7 @@ print(batch["id"])</code></pre>
     <tr><th><code>id</code></th><td>4 strings</td><td>Scene IDs in batch order</td></tr>
   </tbody></table></div>
   <h3 id="quality-selection" data-nav="Select by score">Choose a minimum or a single category</h3>
-  <p>In v1.1.0, <code>make_dataloader</code> defaults to a minimum of 0.60 for every split. It includes Balanced and Tight. The raw <code>WorldStratRealigned</code> dataset exposes all pairs unless you request a filter. A cutoff filters the saved pairs once. It never substitutes another observation. Individual crops can still contain clouds or invalid pixels.</p>
+  <p>In v1.1.0, <code>make_dataloader</code> defaults to score ≥ 0.60. The raw dataset exposes all pairs. A cutoff filters the saved pairs; it does not substitute another observation. Crops may still contain clouds or invalid pixels.</p>
   <div class="table-wrap"><table class="numbers">
     <thead><tr><th>Minimum</th><th>Train</th><th>Validation</th><th>Test</th><th>Unknown</th><th>Total</th></tr></thead>
     <tbody>
@@ -146,18 +142,16 @@ for minimum in (0, "review", "balanced", 0.72, "tight"):
 for band in ("review", "balanced", "tight"):
     ds = WorldStratRealigned(root, split="train", quality_category=band)
     print(band, len(ds))  # 1,688 / 660 / 761</code></pre>
-  <p>Use the <a href="metrics.html#score">interactive selector</a> for every hundredth from 0 to 1. Local builds may export split-count CSV and SVG summaries. The loader accepts finer thresholds as well. <a href="notebooks/02_quality_and_landcover.ipynb" download>Notebook 02</a> checks the counts directly against the manifest.</p>
-  <p>Earlier releases used a different score scale and lack <code>quality_category</code>. Their loader keeps the previous unfiltered default. <code>quality_only=True</code> applies the legacy no-flags check. It can select a different set of pairs and cannot be combined with a score selector.</p>
+  <p>Use the <a href="metrics.html#score">selector</a> for other cutoffs; <a href="notebooks/02_quality_and_landcover.ipynb" download>Notebook 02</a> checks counts against the manifest. Earlier releases use a different score scale and do not support <code>quality_category</code>.</p>
   <h3>How the crop stays aligned</h3>
   <p>The native scale is roughly 6.7× and varies by scene and axis. A 128-pixel crop along a 159-pixel input axis spans about 849 of the 1,054 native SPOT pixels. The loader uses the fractional boundaries of that footprint for area averaging. The resulting 4× target has about 2.5 m spacing. Sentinel-2, QA and WorldCover keep their original pixels.</p>
   <p>Pass an integer for a square or a <code>(height, width)</code> tuple for each grid. For example, <code>crop_size_lr=(96, 128)</code> and <code>crop_size_hr=(384, 512)</code> give a rectangular 4× pair. Keep the same aspect ratio for uniform scaling. The LR crop must fit the scene or the loader raises <code>ValueError</code>. Asking for more output pixels than the native SPOT footprint contains adds no new detail.</p>
-  <h3>Random crops, flips and rotations</h3>
+  <h3>Random crops and augmentation</h3>
   <ul>
-    <li><strong>Training.</strong> By default the helper shuffles <code>train</code> each epoch and samples one crop per scene. Each access draws the top-left corner uniformly from all positions where the LR crop fits, including positions flush with the bottom and right edges.</li>
-    <li><strong>Evaluation.</strong> The helper uses centered crops in manifest order for <code>val</code>, <code>test</code> and <code>unknown</code>. Override these defaults with <code>crop_mode="random"</code> or <code>"center"</code> and <code>shuffle=True</code> or <code>False</code>.</li>
-    <li><strong>Augmentation.</strong> Set <code>augment=True</code> to enable independent horizontal and vertical flips, each with probability ½, followed by a uniform choice of 0°, 90°, 180° or 270° counterclockwise. If either grid is rectangular, only 0° and 180° are used so the shapes stay fixed. All bands, both masks and WorldCover get the same transform. Augmentation defaults to off for every split.</li>
-    <li><strong>Reproducibility.</strong> Recreate the loader with the same seed, worker count and iteration order to repeat a run. Reuse it across epochs to advance the random sequence. Each worker gets its own random stream. The default <code>num_workers=0</code> reads in the calling process.</li>
-    <li><strong>Batching.</strong> The helper forwards extra PyTorch options to <code>DataLoader</code>. Use <code>drop_last=True</code> to skip a short final batch. A custom <code>sampler</code> or <code>batch_sampler</code> controls the order in place of the default shuffle.</li>
+    <li><strong>Training.</strong> The helper shuffles <code>train</code> and samples a random crop per scene.</li>
+    <li><strong>Evaluation.</strong> <code>val</code>, <code>test</code> and <code>unknown</code> use centered crops by default. Set <code>crop_mode="random"</code> or <code>"center"</code> and choose <code>shuffle</code> explicitly.</li>
+    <li><strong>Augmentation.</strong> <code>augment=True</code> applies the same random flips and rotations to images and masks. It is off by default.</li>
+    <li><strong>Reproducibility.</strong> Reuse the same seed, worker count and iteration order.</li>
   </ul>
   <h3>Mask a 4× training loss</h3>
   <p>A fixed-size target pixel is valid only when every native SPOT pixel contributing to it is valid. The loader zeros invalid target pixels. To exclude clouds and shadows as well, expand the clear LR mask onto the target grid and combine it with <code>hr_valid</code>. In this example each input pixel covers exactly 4 × 4 output pixels.</p>
@@ -174,7 +168,7 @@ def masked_l1(prediction, target, keep):
 
 <section id="native" data-nav="Single pairs and NumPy">
   <h2>Choose an exact window or keep native samples</h2>
-  <p>Use <code>WorldStratRealigned</code> directly for a PyTorch dataset, or <code>read_pair</code> for NumPy arrays. Both accept <code>crop_size_hr</code> to request a fixed target grid. You can also <a href="manifest.html#filter">filter and rank pairs</a> before reading any pixels.</p>
+  <p>Use <code>WorldStratRealigned</code> for PyTorch or <code>read_pair</code> for NumPy. Both accept <code>crop_size_hr</code>; filter rows before reading pixels.</p>
   <pre><code class="language-python">from worldstrat_realigned.cli import DEFAULT_ROOT
 from worldstrat_realigned.dataset import WorldStratRealigned, read_pair
 
@@ -207,15 +201,14 @@ print(crop["hr"][:, valid_hr].shape)</code></pre>
     <tr><th><code>worldcover</code></th><td>Two-dimensional uint8 class codes cropped to the same window as <code>qa</code>. Zero means no map coverage.</td></tr>
   </tbody></table></div>
   <p>Band order is B01, B02, B03, B04, B05, B06, B07, B08, B8A, B09, B11, B12. RGBN is <code>[3, 2, 1, 7]</code>. The explicit NumPy window uses <code>(row, column, height, width)</code> in LR pixels. With no window, <code>read_pair</code> reads the full LR scene.</p>
-  <p>When constructing <code>WorldStratRealigned</code> directly, omit both crop sizes for full scenes or set only <code>crop_size_lr</code> for native HR crops. In native mode the loader rounds each mapped edge to the closest HR pixel edge and reads both images without interpolation. Target sizes can vary, so use batch size one or a custom collator. The dataset itself defaults to random cropping on every split. Set <code>crop_mode="center"</code> for a fixed center crop.</p>
+  <p>Omit crop sizes for full scenes. Native HR crops use the mapped pixel edges without interpolation and may have different shapes; use batch size one or a custom collator.</p>
   <p>The two masks live on different grids. Use <code>qa == 0</code> for clear overlap. The HR validity mask captures the finer boundary but does not exclude every cloud. To test one condition, use a bitwise check such as <code>(crop["qa"] &amp; 2) != 0</code> for clouds.</p>
   <figure><img src="figures/bands.webp" alt="Snowy streets, a wetland and arid terrain in natural and false color" width="1568" height="928" loading="lazy"><figcaption>Three selected targets. Compare RGB (top) with NIR, red and green (bottom). For these two composites, index the HR tensor with <code>[0, 1, 2]</code> and <code>[3, 0, 1]</code>. Each preview has a display stretch.</figcaption></figure>
 </section>
 
 <section id="release" data-nav="Files and masks">
   <h2>Read the release files</h2>
-  <p>The loader uses the 34-field <code>pairs</code> index by default. Choose <code>pairs_full</code> for processing details or <code>revisits</code> to compare candidates. Paths in the indexes are relative to the release root.</p>
-  <p>The Hugging Face dataset card defines three configurations. The <code>pairs</code> and <code>pairs_full</code> configurations contain scene records, while <code>revisits</code> contains candidate-visit records. The actual <code>split</code> column remains authoritative for scenes and is used by <code>benchmark=True</code>.</p>
+  <p>The loader uses <code>pairs</code> by default. <code>pairs_full</code> adds diagnostics and <code>revisits</code> contains all candidate visits. The <code>split</code> column is authoritative.</p>
   <div class="table-wrap"><table><thead><tr><th>Configuration</th><th>File</th><th>Rows</th><th>Meaning</th></tr></thead><tbody>
     <tr><th><code>pairs</code></th><td><code>metadata.parquet</code></td><td>3,928</td><td>Compact selected-scene index</td></tr>
     <tr><th><code>pairs_full</code></th><td><code>metadata_full.parquet</code></td><td>3,928</td><td>Selected scenes with full diagnostics</td></tr>
@@ -229,14 +222,12 @@ print(crop["hr"][:, valid_hr].shape)</code></pre>
     <tr><th><code>worldcover/</code></th><td>One land-cover GeoTIFF per patch on the Sentinel-2 grid</td></tr>
     <tr><th><code>checksums.sha256</code></th><td>Digest list for release assets</td></tr>
   </tbody></table></div>
-  <p>On disk, LR values are Float32 reflectance. The HR GeoTIFF stores UInt16 values. Divide by 10,000 once when reading with Rasterio. Both loaders already apply this scale, recorded as <code>hr_scale</code> in the full table. Use the HR file's internal mask for exact valid edges.</p>
-  <p>Validation checks raster grids, storage, hashes, class summaries, <a href="metrics.html#score">quality scores</a>, split consistency and the selected visit per tile. A local source replay also checks the official splits and LR samples, resamples the original land-cover windows and reconstructs each HR target.</p>
+  <p>LR values are Float32 reflectance. HR GeoTIFF values are UInt16; divide by 10,000 once when reading with Rasterio. The loaders apply this scale. Validation checks grids, hashes, scores, splits and selected visits.</p>
 </section>
 
 <section id="worldcover" data-nav="Land cover">
   <h2>Find patches by class</h2>
-  <p>The <code>worldcover</code> column points to a single-band GeoTIFF. Each pixel holds the nearest <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover 2021 v200</a> class at the Sentinel-2 pixel center. The map describes 2021, even when the image dates differ. A zero in <code>worldcover</code> means unmapped land or water. A zero in <code>qa</code> means a clear, valid pixel. Older releases without the map omit the <code>worldcover</code> loader key. The original WorldStrat <code>LCCS class</code> and <code>IPCC Class</code> labels remain available.</p>
-  <p>Use <code>worldcover_majority_name</code> for the most frequent class. The full table also gives its numeric code in <code>worldcover_majority_class</code>. The most frequent class can cover less than half the patch. The smaller code wins a tie. The JSON string <code>worldcover_percentages_json</code> gives all 11 class percentages from 0 to 100 among mapped pixels, including cloudy areas. These summaries describe the whole patch. For a smaller crop, count its own pixels.</p>
+  <p><code>worldcover</code> is a single-band GeoTIFF with the nearest <a href="https://esa-worldcover.org/en/data-access">ESA WorldCover 2021 v200</a> class on the Sentinel-2 grid. A zero means no map coverage. The map date is 2021 even when imagery dates differ. Use <code>worldcover_majority_name</code> or <code>worldcover_percentages_json</code> to filter patches.</p>
   <pre><code class="language-python">import json
 import pandas as pd
 from worldstrat_realigned.cli import DEFAULT_ROOT
@@ -252,7 +243,7 @@ if len(train):
     patch = read_pair(root, train.iloc[0], window=(8, 8, 96, 96))
     clear_built_up = (patch["worldcover"] == 50) &amp; (patch["qa"] == 0)
     print(clear_built_up.sum())</code></pre>
-  <p><code>worldcover_valid_fraction</code> gives the mapped share of the patch. In the full release, 3,906 patches have complete coverage. The remaining 22 Antarctic patches have all-zero rasters, a null majority and zero for every percentage. In <code>metadata_full.parquet</code>, <code>worldcover_tiles</code> lists the source tile IDs and <code>worldcover_sha256</code> identifies the saved raster.</p>
+  <p><code>worldcover_valid_fraction</code> gives mapped coverage. In the full release, 3,906 patches have complete coverage; 22 Antarctic patches have none.</p>
   <details><summary>WorldCover class codes</summary>
     <p>10 tree cover, 20 shrubland, 30 grassland, 40 cropland, 50 built-up, 60 bare or sparse vegetation, 70 snow and ice, 80 permanent water, 90 herbaceous wetland, 95 mangroves and 100 moss and lichen. See the <a href="https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200#bands">class table</a> for the map legend.</p>
   </details>
@@ -260,14 +251,14 @@ if len(train):
 
 <section id="splits" data-nav="Split assignments">
   <h2>Filter before you train</h2>
-  <p>Both pair tables keep all 3,928 pairs and the same <code>train</code>, <code>val</code>, <code>test</code> and <code>unknown</code> labels. Filter on <code>quality_score</code> when you choose a training category. The full table preserves every original split label, including duplicates, in <code>source_splits</code>.</p>
+  <p>Both pair tables keep all 3,928 pairs and the same <code>train</code>, <code>val</code>, <code>test</code> and <code>unknown</code> labels. Filter on <code>quality_score</code> before training.</p>
   <div class="table-wrap"><table><thead><tr><th>Split</th><th>All scenes</th><th>Filter expression</th></tr></thead><tbody>
     <tr><th>Train</th><td>3,109</td><td><code>split == "train"</code></td></tr>
     <tr><th>Validation</th><td>387</td><td><code>split == "val"</code></td></tr>
     <tr><th>Test</th><td>383</td><td><code>split == "test"</code></td></tr>
     <tr><th>Unknown</th><td>49</td><td><code>split == "unknown"</code></td></tr>
   </tbody></table></div>
-  <p>In WorldStrat v1.1, 38 scenes have no assignment and 11 have conflicting labels. All 49 use <code>split="unknown"</code>. In all, 165 footprints intersect a different split, including those with unknown labels. Filter on <code>cross_split_overlap</code> in the default index. For the assignment reason and the IDs of intersecting scenes, inspect <code>split_status</code> and <code>cross_split_overlap_ids</code> in <code>metadata_full.parquet</code>.</p>
+  <p>WorldStrat v1.1 has 38 unassigned and 11 conflicting scenes; all 49 use <code>split="unknown"</code>. Use <code>cross_split_overlap</code> to exclude footprints intersecting another split.</p>
   <h3 id="benchmark" data-nav="Evaluation subset">Reproduce the recommended evaluation subset</h3>
   <p>By default the training loader and retention curves apply the score cutoff alone. For evaluation, also require a known split and exclude footprints flagged for overlap with another split. Starting from the 1,795 pairs at 0.60, that removes 30 unknown assignments and 22 flagged pairs across the three known splits. The remaining <strong>1,743 pairs</strong> comprise 1,407 train, 166 validation and 170 test scenes.</p>
   <p>Pass <code>benchmark=True</code> to <code>WorldStratRealigned</code> or <code>make_dataloader</code> with a known split. This option includes its own score cutoff. Use it alone, without <code>min_quality</code>, <code>quality_category</code> or <code>quality_only</code>.</p>
@@ -285,38 +276,7 @@ test = make_dataloader(
     crop_size_lr=128, crop_size_hr=512, batch_size=4,
 )
 print(len(test.dataset))  # 170</code></pre>
-  <p>Keep the original scene assignments when cropping. Choose settings on validation and report final results on test, including the scene IDs and how many scenes lacked valid clear pixels. Excluding intersecting footprints still leaves some nearby scenes that may be correlated. <a href="notebooks/02_quality_and_landcover.ipynb" download>Compare the counts in Notebook 02 ↓</a></p>
-</section>
-
-<section id="sources" data-nav="Original imagery">
-  <h2>Read the original observations</h2>
-  <p>Source verification is a local reproducibility step. It checks pinned archive members, acquisition dates, geographic bounds and SHA-256 digests before a release is staged. Source archives and source inventory tables are not part of the hosted dataset.</p>
-  <pre><code class="language-python">from zipfile import ZipFile
-import pandas as pd
-import rasterio
-from rasterio.io import MemoryFile
-from worldstrat_realigned.cli import DEFAULT_ROOT
-
-cache = DEFAULT_ROOT / "cache"
-scene = (pd.read_parquet(cache / "sources.parquet")
-         .set_index("tile").iloc[0])
-with ZipFile(cache / scene.s2) as visits:
-    with MemoryFile(visits.read(scene.s2_visits[0])) as mem:
-        with mem.open() as src:
-            first_visit = src.read()
-with rasterio.open(cache / scene.spot) as src:
-    spot = src.read()
-if "pan" in scene:
-    with rasterio.open(cache / scene.pan) as src:
-        pan = src.read(1)
-    with rasterio.open(cache / scene.rgbn) as src:
-        multispectral = src.read()</code></pre>
-  <p>The source table includes <code>s2</code> and <code>s2_visits</code> for the repacked Sentinel-2 ZIP. Its member names and uncompressed bytes are preserved. <code>s2_visits</code> lists visits 1–16 and <code>s2_members</code> includes all ancillary files. The table also includes <code>spot</code>, <code>pan</code> and <code>rgbn</code> paths for the SPOT products when native files are included. Use the source bounds when opening original SPOT rasters because their embedded transforms may be identity matrices.</p>
-</section>
-
-<section id="experiments" data-nav="Separate runs">
-  <h2>Keep a pilot separate from a full build</h2>
-  <p>A pilot is useful for checking the loader and storage before a full build. Keep its generated release separate from the version 1.1.0 baseline, and do not mix pilot indexes or rasters into a hosted release. The public dataset uses the baseline targets and the documented benchmark filter.</p>
+  <p>Choose settings on validation and report test scene IDs and clear-pixel failures. Nearby footprints may still be correlated.</p>
 </section>
 
 <section id="verify" data-nav="Tests and previews">
@@ -324,24 +284,22 @@ if "pan" in scene:
   <p>Open <code>docs/handbook/index.html</code> to read these chapters offline. To serve the explorer and handbook together, run a static HTTP server from the repository’s <code>docs/</code> directory.</p>
   <pre><code class="language-bash">uv run pytest -q
 python3 -m http.server 8800 --bind 127.0.0.1 --directory docs</code></pre>
-  <p>The gallery opens with an <a href="https://simon-donike.github.io/worldstrat-realigned/?scene=Landcover-771274#compare">urban district</a>, a <a href="https://simon-donike.github.io/worldstrat-realigned/?scene=Landcover-771889#compare">suburb beside grassland</a>, a town edge and a snow-covered city. The other four scenes show forest, wetland, farmland and ice. All eight are training pairs with observations at most one day apart. Their scores also account for differences in brightness and color. The checked-in previews and handbook are static assets, so serving them does not require the dataset release.
-  <h3>Compare the near-infrared band</h3>
-  <p>Every 10 seconds the explorer switches both sides and the thumbnails between RGB and false-color infrared. Click <strong>RGB</strong> or <strong>False color · NIR</strong> to hold a view. <strong>Pause</strong> and <strong>Play</strong> control the cycle. It starts paused when your device requests reduced motion. The divider, zoom and footprint settings stay in place when the colors change.</p>
-  <p>RGB displays Sentinel-2 B04, B03 and B02. False color assigns B08, B04 and B03 to the red, green and blue display channels. SPOT uses the corresponding near-infrared, red and green bands. Look for red vegetation between streets and roofs. Both sensors share a display stretch for each composite, and the orange outlines in <strong>Footprints</strong> come from the same visible-band edges in both views.</p>
-  <p>The WebP previews use cropping, resampling, display stretches, contours and compression. They are display-only derivatives. The release rasters and Parquet indexes remain the canonical data.</p>
+  <p>Compare shows the Sentinel-2 input, original SPOT image and released SPOT target from left to right. Alignment overlays Sentinel-2 edges on SPOT before and after registration. Color compares the registered image before and after calibration. Use RGB and NIR to switch bands.</p>
 </section>
 <section id="citation" data-nav="Cite the dataset">
   <h2>Cite WorldStrat Realigned</h2>
-  <blockquote><p>Donike, Simon. <em>WorldStrat Realigned</em> [dataset]. Zenodo, version 1.1.0, DOI <code>10.5281/zenodo.25525586</code> reserved. Universitat de València · OpenSR.</p></blockquote>
-  <p>Uploads are in progress. Until the hosted revision is verified, cite the <a href="https://github.com/simon-donike/worldstrat-realigned">project repository</a> and exact code commit. Record the data revision, baseline targets, split and quality filter.</p>
-  <p><a href="worldstrat.bib" download>Download provisional BibTeX ↓</a> · <a href="https://github.com/simon-donike/worldstrat-realigned/blob/main/CITATION.cff">Citation metadata ↗</a> · <a href="https://github.com/simon-donike/worldstrat-realigned/blob/main/NOTICE.md">Data rights and attribution ↗</a></p>
-  <p>The source DOIs below identify the works adapted here. Include the WorldStrat paper and data release alongside the derivative. Cite ESA WorldCover when using maps or land-cover statistics.</p>
+  <blockquote>
+    <p><strong>Please cite both datasets and the original paper.</strong></p>
+    <p>Simon Donike. <em>WorldStrat Realigned</em> v1.1.0. Universitat de València, OpenSR. Reserved Zenodo DOI <code>10.5281/zenodo.25525586</code>.</p>
+    <p>Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis. <a href="https://doi.org/10.5281/zenodo.15382551"><em>The WorldStrat Dataset</em> v1.1</a> (2025) and <a href="https://doi.org/10.52202/068431-1884"><em>Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution</em></a> (NeurIPS 2022).</p>
+  </blockquote>
+  <p><a href="worldstrat.bib" download>Download BibTeX</a> · <a href="https://github.com/simon-donike/worldstrat-realigned/blob/main/CITATION.cff">CITATION.cff</a></p>
+  <p>Record the data revision, code commit, split and score cutoff. Cite ESA WorldCover if you use the maps or class percentages.</p>
 </section>
 <section id="credits" data-nav="Source licenses">
   <h2>Sources and licenses</h2>
 <p>The source authors and providers have not endorsed this adaptation. Keep the credits, license notices, source links and change history when sharing the dataset or a subset. See the <a href="https://github.com/simon-donike/worldstrat-realigned/blob/main/NOTICE.md">component terms and disclaimer</a>.</p>
 <p><strong>Disclaimer.</strong> The data are provided as is, without warranties of accuracy or fitness for a particular purpose, to the extent permitted by law. SPOT targets use the paired Sentinel-2 observation for calibration. Dates can differ and alignment and masks can be wrong. Some georeferenced scenes cover sensitive locations. Consider risks to people before sharing site-level results.</p>
-<p>Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis created <strong>WorldStrat</strong>. Please cite their paper and the dataset version when using these pairs. <a href="worldstrat.bib">Download BibTeX</a>.</p>
 <ul>
 <li><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/a6fe99561d9eb9c90b322afe664587fd-Abstract-Datasets_and_Benchmarks.html">Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution</a>. NeurIPS 2022, Datasets and Benchmarks Track.</li>
 <li><a href="https://doi.org/10.5281/zenodo.15382551">WorldStrat v1.1</a>. Zenodo, June 2025. This pipeline reads the SPOT and Sentinel-2 L2A archives, metadata, official splits and license from this version. See also the <a href="https://doi.org/10.5281/zenodo.6810792">original 2022 release</a> and <a href="https://github.com/worldstrat/worldstrat">upstream repository</a>.</li>
@@ -356,7 +314,7 @@ python3 -m http.server 8800 --bind 127.0.0.1 --directory docs</code></pre>
     <footer>Imagery © Airbus DS 2013–2021. Contains modified Copernicus Sentinel data. <a href="guide.html#credits">Sources and licenses</a></footer>
   </main>
   <aside class="outline">
-    <nav class="toc" aria-label="On this page"><strong>On this page</strong><a href="#colab">Colab and hosting</a><a href="#build">Full build</a><a href="#pilot">64-scene pilot</a><a href="#load">PyTorch batches</a><a href="#quality-selection">Select by score</a><a href="#native">Single pairs and NumPy</a><a href="#release">Files and masks</a><a href="#worldcover">Land cover</a><a href="#splits">Split assignments</a><a href="#benchmark">Evaluation subset</a><a href="#sources">Original imagery</a><a href="#experiments">Separate runs</a><a href="#verify">Tests and previews</a><a href="#citation">Cite the dataset</a><a href="#credits">Source licenses</a></nav>
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong><a href="#colab">Colab and hosting</a><a href="#build">Full build</a><a href="#pilot">64-scene pilot</a><a href="#load">PyTorch batches</a><a href="#quality-selection">Select by score</a><a href="#native">Single pairs and NumPy</a><a href="#release">Files and masks</a><a href="#worldcover">Land cover</a><a href="#splits">Split assignments</a><a href="#benchmark">Evaluation subset</a><a href="#verify">Tests and previews</a><a href="#citation">Cite the dataset</a><a href="#credits">Source licenses</a></nav>
     <a class="source" href="https://github.com/simon-donike/worldstrat-realigned/tree/main/src/worldstrat_realigned"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> View source <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
   </aside>
 </div>

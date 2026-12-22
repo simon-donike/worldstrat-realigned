@@ -64,7 +64,7 @@ def test_generate_webp_and_json(tmp_path):
     images = tmp_path / "site" / "images"
     assert data["scenes"][0]["hasNir"]
     assert len(list(images.glob("00-*.webp"))) == 14
-    assert (images / "00-matched.webp").read_bytes() != (
+    assert (images / "00-native.webp").read_bytes() != (
         images / "00-lr.webp"
     ).read_bytes()
     assert (
@@ -91,7 +91,7 @@ def test_composites_use_real_nir_and_match_the_two_grids(tmp_path):
     pd.DataFrame([record]).to_parquet(release / "metadata.parquet")
     site = tmp_path / "site"
     generate(root, site, scene_ids=["one"], size=32)
-    for view in ("lr", "matched", "initial", "registered", "before", "after", "thumb"):
+    for view in ("lr", "native", "initial", "registered", "before", "after", "thumb"):
         with Image.open(site / "images" / f"00-{view}.webp") as rgb:
             red, green, blue = rgb.getpixel((16, 16))
             assert blue > red > green

@@ -28,6 +28,8 @@ def main():
         "--scenes", nargs="+", help="Explicit scene IDs in display order"
     )
     args = sub.parse_args()
+    if args.baseline_only and args.scenes is None:
+        args.scenes = list(__import__("webassets").SHOWCASE)
     source_root = args.root.expanduser().resolve()
     root = run_root(source_root, args.run)
     from webassets import generate
@@ -70,7 +72,6 @@ def main():
             "manifest.html",
             "alignment.html",
             "metrics.html",
-            "benchmarks.html",
         ):
             target = output / name
             target.parent.mkdir(parents=True, exist_ok=True)

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Build pipeline · WorldStrat Realigned Docs</title>
-  <meta name="description" content="Follow a scene through the full build, from the original WorldStrat archives to the GeoTIFFs, masks and tables in a portable release.">
+  <meta name="description" content="How WorldStrat scenes become paired GeoTIFFs, masks and Parquet tables.">
   <link rel="icon" href="layers.svg" type="image/svg+xml">
   <link rel="stylesheet" href="handbook.css">
   <link rel="stylesheet" href="pipeline.css">
@@ -20,7 +20,7 @@
     <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
-      <a href="https://simon-donike.github.io/worldstrat-realigned/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       <a href="https://github.com/simon-donike/worldstrat-realigned" class="repository" aria-label="GitHub repository"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.14c-3.24.71-3.93-1.37-3.93-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.59-.29-5.31-1.3-5.31-5.77 0-1.27.45-2.32 1.2-3.13-.12-.29-.52-1.48.11-3.08 0 0 .99-.32 3.2 1.19a11.2 11.2 0 0 1 5.84 0c2.22-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.86 1.2 3.13 0 4.49-2.73 5.47-5.33 5.76.42.37.79 1.08.79 2.18v3.14c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
 </a>
     </nav>
@@ -39,7 +39,6 @@
 <strong>Reference</strong>
 <a href="manifest.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3Zm0 5h18M3 14h18M9 9v11"/></svg>Pair manifest</a>
 <a href="metrics.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16v-6m7 6V3m7 13v-4"/></svg>Quality metrics</a>
-<a href="benchmarks.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 14l4-5 3 3 6-7m-6 0h6v6"/></svg>Benchmarks</a>
     <div class="resources">
       <a href="guide.html#citation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7v7l-4 7H3l3-7H3ZM14 5h7v7l-4 7h-3l3-7h-3Z"/></svg> Cite the dataset</a>
       <a href="guide.html#credits"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4V3h10l4 4v14H5ZM14 3v6h5M9 12h6m-6 4h6"/></svg> Sources &amp; licenses</a>
@@ -48,12 +47,12 @@
   <main id="main">
     <div class="breadcrumb"><span>Dataset construction</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Build pipeline</div>
     <h1>From source images to pairs</h1>
-    <p class="intro">Follow a scene through the full build, from the original WorldStrat archives to the GeoTIFFs, masks and tables in a portable release.</p>
+    <p class="intro">How WorldStrat scenes become paired GeoTIFFs, masks and Parquet tables.</p>
     <details class="mobile-outline"><summary>On this page</summary><a href="#pipeline-map">Pipeline overview</a><a href="#pipeline-inputs">Source archives</a><a href="#pipeline-grids">Image grids</a><a href="#pipeline-mask">Validity masks</a><a href="#pipeline-correction">Geometry and color</a><a href="#pipeline-selection">Visit ranking</a><a href="#pipeline-encode">Raster encoding</a><a href="#pipeline-index">Release checks</a><a href="#pipeline-example">Worked example</a></details>
     <article>
       <section id="pipeline-map" data-nav="Pipeline overview">
   <h2>Six stages of the build</h2>
-  <p>The pipeline evaluates 16 Sentinel-2 observations for each SPOT scene. It records how each observation performed and saves enough information to reconstruct the chosen target.</p>
+  <p>The pipeline evaluates 16 Sentinel-2 observations per SPOT scene, records each visit and saves enough provenance to replay the winner.</p>
   <div class="ws-flow" role="img" aria-label="Pipeline flow from source archives through masks, comparison, registration, radiometry, selection, encoding and validation">
     <div class="ws-flow-step"><b>Source</b><span>ZIP64 archives<br>catalog + split rows</span></div>
     <div class="ws-flow-step"><b>Mask</b><span>dataMask · SCL<br>cloud · shadow</span></div>
@@ -68,18 +67,18 @@
 <section id="pipeline-inputs" data-nav="Source archives">
   <p class="eyebrow">01 · Inputs and provenance</p>
   <h2>Pin the observation before processing it</h2>
-  <p>The source catalog has one row per Sentinel-2 revisit. The row carries a stable scene identifier, revisit number <code>n</code>, acquisition dates, geographic bounds, original WorldStrat classes, and cloud coverage. The source inventory adds archive paths, member names and digests. The build groups rows by <code>tile</code>, preserving every candidate in <code>revisits.parquet</code>.</p>
-  <p>Source bytes are checked before they enter the numerical pipeline. The pipeline checks the LR member’s size and CRC against the ZIP index, records its SHA-256 digest and compares its footprint with the catalog bounds. A missing CRS or identity transform can be reconstructed from those bounds. A conflicting CRS, transform or band count stops the scene.</p>
+  <p>The catalog stores scene ID, revisit number, dates, bounds, classes and cloud coverage. Inventory adds archive paths, member names and digests; <code>revisits.parquet</code> preserves every candidate.</p>
+  <p>Source bytes are checked for size, CRC, SHA-256, footprint, CRS, transform and band count. Conflicts stop the scene.</p>
   <pre><code>uv run worldstrat-realigned verify-sources --pairs-only
 uv run worldstrat-realigned build --workers 4
 uv run worldstrat-realigned validate --replay --workers 4</code></pre>
-  <p>Official split labels are joined by scene ID. Missing and conflicting labels become <code>split="unknown"</code>. The full pair table retains <code>source_splits</code> and <code>split_status</code>, while the compact index keeps the resolved split for filtering. See <a href="guide.html#splits">split assignments</a> and <a href="manifest.html#fields">field reference</a>.</p>
+  <p>Split labels join by scene ID. Missing or conflicting labels become <code>split="unknown"</code>; full provenance remains in the pair table. See <a href="guide.html#splits">split assignments</a> and the <a href="manifest.html#fields">field reference</a>.</p>
 </section>
 
 <section id="pipeline-grids" data-nav="Image grids">
   <p class="eyebrow">02 · Two grids</p>
   <h2>How much ground does one pixel cover?</h2>
-  <p>At nominal resolution, three Sentinel-2 pixels span the same 30 m as twenty SPOT pixels. Each input pixel covers 6⅔ target pixels along each axis. A simple 7 × 7 average would include some ground outside the input cell.</p>
+  <p>Three Sentinel-2 pixels span the same 30 m as twenty SPOT pixels. Each input pixel covers 6⅔ target pixels per axis, so area integration uses fractional overlap rather than a fixed 7 × 7 window.</p>
   <figure class="ws-footprint">
     <div class="ws-grid-diagram">
       <div class="ws-grid-card">
@@ -94,80 +93,79 @@ uv run worldstrat-realigned validate --replay --workers 4</code></pre>
       </div>
     </div>
     <output id="footprint-result" aria-live="polite">The central input pixel covers 36 full and 28 partial SPOT pixels.</output>
-    <figcaption>Select an input cell to see its footprint. Darker squares contribute more area. This illustration assumes two perfectly aligned 30 m squares with no invalid pixels.</figcaption>
+  <figcaption>Select an input cell to see its footprint. Darker squares contribute more area.</figcaption>
   </figure>
-  <p>The Sentinel-2 band order is <code>B01, B02, B03, B04, B05, B06, B07, B08, B8A, B09, B11, B12</code>. SPOT is stored as the common red, green, blue and near-infrared channels <code>B04, B03, B02, B08</code>. The four common channels are the only ones that can be compared spectrally. The other eight Sentinel-2 channels remain intact as LR inputs.</p>
-  <p>Scene dimensions vary. A 163 × 153 LR scene can correspond to a 1,054 × 1,054 HR target. The column and row ratios are stored separately as <code>scale_x</code> and <code>scale_y</code>. The loader maps crop edges through the fractional footprint and preserves the measured ratios.</p>
+  <p>Sentinel-2 order is <code>B01, B02, B03, B04, B05, B06, B07, B08, B8A, B09, B11, B12</code>. SPOT stores <code>B04, B03, B02, B08</code>; the other eight Sentinel-2 bands remain LR inputs.</p>
+  <p>Scene dimensions vary. A 163 × 153 LR scene can map to a 1,054 × 1,054 HR target. The loader stores separate <code>scale_x</code> and <code>scale_y</code> and maps crop edges through the fractional footprint.</p>
   <div class="equation" aria-label="Area averaging equation">
     <math display="block"><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>A</mi><mi>i</mi></msub></mfrac><msub><mo>∫</mo><msub><mi>A</mi><mi>i</mi></msub></msub><mi>h</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false">)</mo><mi>d</mi><mi>A</mi></mrow></math>
-    <p>Here <code>pᵢ</code> is the SPOT proxy value for an LR cell, and <code>Aᵢ</code> is the HR footprint touched by that cell. The code approximates this integral with OpenCV’s <code>INTER_AREA</code> reduction, carries validity as a separate weight and applies a small Gaussian blur to match the sensor response.</p>
+    <p><code>pᵢ</code> is the SPOT proxy value and <code>Aᵢ</code> its HR footprint. The code uses OpenCV <code>INTER_AREA</code>, separate validity weights and a sensor-response blur.</p>
   </div>
 </section>
 
 <section id="pipeline-mask" data-nav="Validity masks">
   <p class="eyebrow">03 · Validity and clouds</p>
   <h2>Mask before matching</h2>
-  <p>The mask builder combines the archive <code>dataMask</code>, cloud labels and scene classification. SCL classes 0 and 1 are invalid, class 3 is shadow, and classes 8–10 are cloud. CLM uses a 0.5 threshold. CLP is interpreted on its documented 0–255 scale, with 127.5 as the cloud threshold. When SCL is absent, the checksum-pinned CloudSEN12 model supplies a fallback cloud and shadow estimate.</p>
+  <p>The mask builder combines archive <code>dataMask</code>, cloud labels and SCL. Classes 0–1 are invalid, 3 is shadow and 8–10 are cloud. CLM uses 0.5; CLP uses 127.5 on its 0–255 scale. Without SCL, the checksum-pinned CloudSEN12 model supplies masks.</p>
   <div class="ws-bit-table"><div><b>Bit</b><b>Meaning</b><b>Used for</b></div><div><code>1</code><span>invalid LR</span><span>exclude from fitting and clear support</span></div><div><code>2</code><span>cloud</span><span>exclude from clear comparisons</span></div><div><code>4</code><span>shadow</span><span>exclude from clear comparisons</span></div><div><code>8</code><span>invalid HR support</span><span>exclude after the SPOT warp</span></div></div>
-  <p>The clear mask is eroded by a 3 × 3 kernel before registration. That removes uncertain boundaries from local matching. After the winning HR warp, any LR cell with less than 98% valid HR support receives bit 8. Pairs with less than 90% clear, supported LR cells are flagged. They remain in the release if no better visit wins.</p>
+  <p>The clear mask is eroded by 3 × 3 before registration. After warping, LR cells with less than 98% valid HR support receive bit 8. Pairs below 90% clear supported area are flagged but remain if selected.</p>
 </section>
 
 <section id="pipeline-correction" data-nav="Geometry and color">
   <p class="eyebrow">04 · Geometry and color</p>
   <h2>Estimate geometry first, radiometry second</h2>
-  <p>A reduced SPOT proxy and Sentinel-2 RGBN image are standardized per band and combined into one feature image. High-pass filtering removes broad brightness differences. Phase correlation proposes a coarse displacement. Local control patches then test a translation, and only accept an affine or smooth local model when held-out check points improve as well.</p>
+  <p>Reduced SPOT and Sentinel-2 RGBN are standardized into one feature image. High-pass filtering removes broad brightness differences. Phase correlation proposes a shift; control patches accept affine or local models only when held-out checks improve.</p>
   <div class="equation" aria-label="Residual displacement equation">
     <math display="block"><mrow><msub><mi>r</mi><mi>j</mi></msub><mo>=</mo><mo stretchy="false">‖</mo><msub><mi>q</mi><mi>j</mi></msub><mo>−</mo><mi>W</mi><mo stretchy="false">(</mo><msub><mi>p</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">‖</mo></mrow></math>
-    <p><code>rⱼ</code> is the check-point residual after transform <code>W</code>. The manifest reports the median and 90th percentile in LR pixels, plus median HR pixels after axis scaling. The legacy flag limits are 1 HR pixel for the median and 0.5 LR pixels for the 90th percentile. Registration reliability is a separate check, with looser limits of 0.6 and 1.5 LR pixels respectively.</p>
+    <p><code>rⱼ</code> is the residual after transform <code>W</code>. The manifest reports median and p90 in LR pixels plus scaled HR median. Pair limits are 1 HR pixel median and 0.5 LR pixels p90; reliability limits are 0.6 and 1.5 LR pixels.</p>
   </div>
-  <p>After warping, the color mapper is fitted only on valid RGBN pixels. The fit, model selection and final evaluation normally use separate spatial blocks. The <a href="alignment.html#radiometry">calibration reference</a> covers the fallback for very few usable pixels. Candidate models include linear per-band fits, gains, a shared gain and a monotone quantile lookup table. A model is reliable only with enough support, non-constant bands and a bounded held-out spectral error.</p>
+  <p>After warping, colour is fitted on valid RGBN pixels in separate fit, selection and evaluation blocks. Candidates include per-band linear, gain, shared-gain and monotone quantile maps. See the <a href="alignment.html#radiometry">calibration reference</a>.</p>
   <div class="equation" aria-label="Radiometric fit equation">
     <math display="block"><mrow><msub><mi>y</mi><mi>b</mi></msub><mo>=</mo><msub><mi>a</mi><mi>b</mi></msub><msub><mi>x</mi><mi>b</mi></msub><mo>+</mo><msub><mi>c</mi><mi>b</mi></msub></mrow></math>
-    <p>For a linear fit, <code>xᵦ</code> is the registered SPOT proxy in band <code>b</code>, and <code>yᵦ</code> is Sentinel-2 reflectance. The held-out measurements include MAE, RMSE, bias, correlation, PSNR, SSIM and spectral angle.</p>
+    <p>For a linear fit, <code>xᵦ</code> is registered SPOT and <code>yᵦ</code> is Sentinel-2 reflectance. Held-out measurements include MAE, RMSE, bias, correlation, PSNR, SSIM and spectral angle.</p>
   </div>
-  <p>Open the <a href="lab.html">worked registration lab</a> for a real scene and before/after image measurements. The <a href="metrics.html#score">metric definitions</a> explain how these diagnostics become one documented score and three selectable quality categories.</p>
+  <p>See the <a href="lab.html">worked registration lab</a> and <a href="metrics.html#score">metric definitions</a>.</p>
 </section>
 
 <section id="pipeline-selection" data-nav="Visit ranking">
   <p class="eyebrow">05 · Choose one visit</p>
   <h2>Choose a visit by band and date</h2>
-  <p>Each tile is evaluated across its 16 Sentinel-2 visits. The selection first tries the closest Tight candidate, then the closest Balanced candidate. If neither exists in the 14-day window, it keeps the highest-scoring available candidate and records that choice. Equal gaps in Tight or Balanced favor the lower visit number. For Review, equal scores favor clearer coverage, then a smaller date gap, then the lower visit number. The selected visit and the score remain separate fields.</p>
+  <p>Each tile is evaluated across 16 visits. Select the closest Tight, then Balanced candidate. If neither exists within 14 days, keep the highest-scoring candidate. Ties use lower visit number, then clearer coverage and shorter gap for Review.</p>
   <div class="equation" aria-label="Quality score equation">
     <math display="block"><mrow><mi>Q</mi><mo>=</mo><mi>L</mi><mo>+</mo><mo>(</mo><mi>U</mi><mo>−</mo><mi>L</mi><mo>)</mo><msub><mi>c</mi><mi>clear</mi></msub><msup><mi>G</mi><mn>0.4</mn></msup><msup><mi>S</mi><mn>0.4</mn></msup><msup><mi>T</mi><mn>0.1</mn></msup><msup><mi>N</mi><mn>0.1</mn></msup></mrow></math>
-    <p><code>Q</code> is a banded 0–1 match score. The lower and upper anchors <code>L</code> and <code>U</code> are the score category bounds. Geometry and spectral agreement carry 40% each. Timing and post-registration correlation carry 10% each through a weighted geometric mean. Geometry, spectral agreement and timing use <code>f(x) = 1 / (1 + x²)</code> on normalized errors. Correlation is clipped to [0, 1]. See the <a href="metrics.html#score">limits and retention curves</a>.</p>
+    <p><code>Q</code> is a banded 0–1 score. Geometry and spectral agreement carry 40% each; timing and correlation carry 10% each through a weighted geometric mean. See <a href="metrics.html#score">limits and retention curves</a>.</p>
   </div>
-  <p>For a selected pair, the strict HR support check is applied once more after the target is calibrated. That can add <code>limited_clear_area</code> and change the final compact pair’s <code>clear_fraction</code> and <code>quality_score</code>. If that changes the ranking, the pipeline checks the new leader until the selection is stable. Read final pair metadata from <code>metadata.parquet</code> after this check. All selected pairs remain in the release, including pairs with low scores.</p>
-  <p>Use the <a href="selection.html">selection explorer</a> to inspect all 16 visits for a scene and compare rank, flags, score and clear support.</p>
+  <p>After calibration, the HR support check can add <code>limited_clear_area</code> and change <code>clear_fraction</code> or <code>quality_score</code>. Recheck the leader until stable. Read final values from <code>metadata.parquet</code>. All selected pairs remain.</p>
+  <p>Use the <a href="selection.html">selection explorer</a> to inspect rank, flags, score and clear support.</p>
 </section>
 
 <section id="pipeline-encode" data-nav="Raster encoding">
   <p class="eyebrow">06 · Write the release</p>
   <h2>Encode once, then make the files portable</h2>
-  <p>The winning SPOT image is warped with the accepted transform and local displacement field, then calibrated with its selected radiometric mapping. Invalid target pixels are written as zero and protected by the internal GeoTIFF mask. Valid reflectance is stored as unsigned 16-bit integers using <code>hr_scale = 10,000</code>.</p>
+  <p>The winning SPOT image is warped and calibrated. Invalid target pixels are zero and protected by the internal GeoTIFF mask. Valid reflectance is UInt16 with <code>hr_scale = 10,000</code>.</p>
   <div class="equation" aria-label="Integer encoding equation">
     <math display="block"><mrow><msub><mi>u</mi><mi>b</mi></msub><mo>=</mo><mi>round</mi><mo stretchy="false">(</mo><mi>clip</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mi>b</mi></msub><mo>,</mo><mn>0</mn><mo>,</mo><mn>6.5535</mn><mo stretchy="false">)</mo><mo>×</mo><mn>10000</mn><mo stretchy="false">)</mo></mrow></math>
-    <p>The encoded ceiling is 65,535. <code>clipped_fraction</code> counts valid samples outside the representable reflectance range before clipping. Divide the stored HR values by 10,000 exactly once.</p>
+    <p>The ceiling is 65,535. <code>clipped_fraction</code> counts valid samples outside range. Divide HR values by 10,000 once.</p>
   </div>
-  <p>Each LR, HR, QA and WorldCover asset is written as a tiled, Zstandard-compressed Cloud-Optimized GeoTIFF. The release includes the 12-band LR observation, four-band calibrated target, one-band QA mask and one-band nearest-neighbor WorldCover map.</p>
-  <p>WorldCover 2021 v200 is fetched by geographic tile, reprojected to the LR transform with nearest-neighbor sampling, then summarized over mapped pixels. It is a fixed 2021 reference for every observation date.</p>
+  <p>LR, HR, QA and WorldCover are tiled, Zstandard-compressed Cloud-Optimized GeoTIFFs: 12-band LR, four-band HR, QA mask and nearest-neighbour WorldCover.</p>
+  <p>WorldCover 2021 v200 is fetched by geographic tile, reprojected to the LR transform and summarized over mapped pixels. It is fixed for every observation date.</p>
 </section>
 
 <section id="pipeline-index" data-nav="Release checks">
   <p class="eyebrow">07 · Indexes and audit trail</p>
   <h2>What validation checks</h2>
   <div class="ws-file-grid"><div><b><code>metadata.parquet</code></b><span>34 fields for filtering and loading selected pairs</span></div><div><b><code>metadata_full.parquet</code></b><span>All 128 selected-pair fields, including transforms, calibration and hashes</span></div><div><b><code>revisits.parquet</code></b><span>All 16 candidates per scene with shared diagnostics</span></div><div><b><code>checksums.sha256</code></b><span>Digest list for every release file</span></div></div>
-  <p>Local builds may generate retention CSV and SVG summaries. They are documentation aids and are omitted from the minimal hosted data package. The score and category fields in the manifest remain canonical.</p>
-  <p>The compact table is selected from the full table in the same row order. The full table retains replay and diagnostic fields. JSONL mirrors may be produced by a local build for integrity checks, but they are omitted from the minimal hosted release. Read the <a href="manifest.html#fields">manifest reference</a> for the recommended fields and complete diagnostic groups.</p>
-  <p>Validation opens every referenced raster, checks dimensions, CRS, transforms, COG layout, compression, internal masks, hashes and WorldCover summaries. With the source cache available, <code>validate --replay</code> reconstructs the LR bytes, WorldCover map, warp and radiometry transform, then compares the regenerated HR pixels to the release. A valid baseline has zero pair errors and zero replay mismatches.</p>
+  <p>Retention plots and JSONL mirrors are local aids, omitted from the minimal hosted package. The score and category fields remain canonical. The <a href="manifest.html#fields">manifest reference</a> describes compact and full indexes.</p>
+  <p>Validation checks dimensions, CRS, transforms, COG layout, compression, masks, hashes and WorldCover summaries. With the source cache, <code>validate --replay</code> rebuilds inputs and compares target pixels. A valid baseline has zero pair and replay errors.</p>
   <p>Run <code>sha256sum -c checksums.sha256</code> from the downloaded dataset directory to check the files against their published digests.</p>
 </section>
 
 <section id="pipeline-example" data-nav="Worked example">
   <p class="eyebrow">Worked record</p>
   <h2>Landcover-750496, from archive row to pair</h2>
-  <p>This selected row was captured by Sentinel-2 on 14 May 2020 and SPOT on 13 May 2020. Its 163 × 153 LR grid maps to a 1,054 × 1,054 target. The final pair has 94.81% clear and supported LR cells, a 0.117 LR-pixel median residual, a 0.775 HR-pixel median residual and a 1.341° held-out spectral angle. Its quality score of 0.958 puts it in Tight.</p>
+  <p>Sentinel-2 was captured on 14 May 2020 and SPOT on 13 May 2020. The 163 × 153 LR grid maps to a 1,054 × 1,054 target. Clear support is 94.81%, median residual 0.117 LR pixels, HR median 0.775 pixels, spectral angle 1.341° and score 0.958 (Tight).</p>
   <table class="ws-record"><thead><tr><th>Stage</th><th>Recorded evidence</th></tr></thead><tbody><tr><th>Source</th><td><code>n = 1</code>, one-day acquisition gap, stable scene bounds</td></tr><tr><th>Mask</th><td><code>clear_fraction = 0.9481</code>, source <code>SCL+archive_masks</code></td></tr><tr><th>Registration</th><td>translation model, <code>ncc_after = 0.919</code></td></tr><tr><th>Radiometry</th><td>gain mapping, <code>sam_deg = 1.341°</code></td></tr><tr><th>Release</th><td>12-band LR, 4-band HR, QA and WorldCover COGs</td></tr></tbody></table>
-  <p>The same record is shown in the <a href="manifest.html#scene">wetland manifest example</a>. Use the <a href="alignment.html">alignment reference</a> for implementation-level registration details and <a href="benchmarks.html">benchmarks</a> for experimental back-projection, which is kept separate from the baseline release.</p>
+  <p>The same record is shown in the <a href="manifest.html#scene">wetland manifest example</a>. Use the <a href="alignment.html">alignment reference</a> for registration and radiometry details.</p>
 </section>
 
     </article>

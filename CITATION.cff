@@ -3,13 +3,13 @@ type: dataset
 version: "1.1.0"
 doi: "10.5281/zenodo.25525586"
 title: "WorldStrat Realigned"
-message: "Cite this independent derivative together with WorldStrat v1.1 and the WorldStrat paper. Cite ESA WorldCover when using land cover. Record the exact dataset revision."
+message: "Please cite both WorldStrat Realigned and the original WorldStrat v1.1 by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis (10.5281/zenodo.15382551), plus their NeurIPS 2022 paper (10.52202/068431-1884). Cite ESA WorldCover when using land cover."
 authors:
   - family-names: Donike
     given-names: Simon
     affiliation: "Universitat de València"
 repository-code: "https://github.com/simon-donike/worldstrat-realigned"
-url: "https://simon-donike.github.io/worldstrat-realigned/"
+url: "https://worldstrat-realigned.opensr.eu/"
 abstract: "Developed within the OpenSR project. A single-image super-resolution adaptation of WorldStrat v1.1. Each observed Sentinel-2 input is paired with a spatially registered and spectrally matched SPOT target. Includes quality diagnostics, masks and ESA WorldCover composition. SPOT derivatives are for non-commercial use."
 keywords:
   - remote sensing

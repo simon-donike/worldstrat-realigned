@@ -20,7 +20,7 @@
     <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
-      <a href="https://simon-donike.github.io/worldstrat-realigned/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       <a href="https://github.com/simon-donike/worldstrat-realigned" class="repository" aria-label="GitHub repository"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.61c.58.1.8-.25.8-.56v-2.14c-3.24.71-3.93-1.37-3.93-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.59-.29-5.31-1.3-5.31-5.77 0-1.27.45-2.32 1.2-3.13-.12-.29-.52-1.48.11-3.08 0 0 .99-.32 3.2 1.19a11.2 11.2 0 0 1 5.84 0c2.22-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.79.12 3.08.75.81 1.2 1.86 1.2 3.13 0 4.49-2.73 5.47-5.33 5.76.42.37.79 1.08.79 2.18v3.14c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>
 </a>
     </nav>
@@ -39,7 +39,6 @@
 <strong>Reference</strong>
 <a href="manifest.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3Zm0 5h18M3 14h18M9 9v11"/></svg>Pair manifest</a>
 <a href="metrics.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M5 16v-6m7 6V3m7 13v-4"/></svg>Quality metrics</a>
-<a href="benchmarks.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v18h17M8 14l4-5 3 3 6-7m-6 0h6v6"/></svg>Benchmarks</a>
     <div class="resources">
       <a href="guide.html#citation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7v7l-4 7H3l3-7H3ZM14 5h7v7l-4 7h-3l3-7h-3Z"/></svg> Cite the dataset</a>
       <a href="guide.html#credits"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4V3h10l4 4v14H5ZM14 3v6h5M9 12h6m-6 4h6"/></svg> Sources &amp; licenses</a>
@@ -49,18 +48,18 @@
     <div class="breadcrumb"><span>Getting started</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Overview</div>
     <h1>WorldStrat Realigned</h1>
     <p class="intro">Version 1.1.0 pairs 3,928 Sentinel-2 observations with higher-resolution SPOT targets for single-image super-resolution. Each pair comes with a score from 0 to 1.</p>
-    <details class="mobile-outline"><summary>On this page</summary><a href="#compare">Compare a pair</a><a href="#pair">What’s in a pair?</a><a href="#construction">How pairs are built</a><a href="#using">Choosing a subset</a><a href="#release-status">Release notes</a></details>
+    <details class="mobile-outline"><summary>On this page</summary><a href="#compare">Inspect a pair</a><a href="#pair">What’s in a pair?</a><a href="#construction">How pairs are built</a><a href="#using">Choosing a subset</a><a href="#release-status">Release notes</a></details>
     <article>
-      <section id="compare" data-nav="Compare a pair">
+      <section id="compare" data-nav="Inspect a pair">
   <figure class="viewer">
     <div class="panes" tabindex="0" role="group" aria-label="Matched crops. Zoom in and drag or use the arrow keys to pan both images.">
       <div class="pane">
         <img id="input-image" src="assets/overview-776198-rgb-lr.webp" draggable="false" alt="Sentinel-2 view of a village beside a forest">
-        <span>Sentinel-2 <b>10 m</b></span>
+        <span>Sentinel-2 input</span>
       </div>
       <div class="pane">
         <img id="target-image" src="assets/overview-776198-rgb-hr.webp" draggable="false" alt="SPOT target of the same village and forest">
-        <span>SPOT <b>1.5 m</b></span>
+        <span>SPOT target</span>
       </div>
     </div>
     <div class="tools" hidden>
@@ -99,13 +98,12 @@
     <div><code>qa</code><p><strong>Valid overlap</strong> Use <code>qa == 0</code> on the input grid and the loader’s <code>hr_valid</code> mask on the target grid. Cloud, shadow and missing support affect which pixels you can use.</p></div>
   </div>
   <details><summary>How to read the image comparison</summary>
-    <p>The viewer uses the central 80% of each grid along both axes and crops the same footprint to fit both panes. Both images use the same display stretch for each scene and band combination, with the 0.5th and 99.5th percentiles as endpoints and a power of 0.78. The viewer preserves visible input pixels as you zoom. Drag a zoomed image or focus it and use the arrow keys to pan.</p>
-    <p>RGB displays B04, B03 and B02. False color assigns B08, B04 and B03 to red, green and blue. Vegetation often reflects strongly in the near infrared, making it stand out in red. The resolution labels are nominal ground sampling distances.</p>
+    <p>The viewer opens in a manual full-resolution view. Choose a scene and band mode, then zoom and drag or use the arrow keys to pan. RGB uses B04, B03 and B02; false color uses B08, B04 and B03.</p>
   </details>
 </section>
 <section id="construction" data-nav="How pairs are built">
   <h2>How pairs are built</h2>
-  <p>The build starts with <strong>62,848 candidate visits</strong>. It scores all 16 visits per scene and preserves each result in the revisit table. Follow a single wetland scene through the <a href="pipeline.html">complete build pipeline</a> or inspect a stage below.</p>
+  <p>The build scores <strong>62,848 candidate visits</strong>, 16 per scene, and keeps them in the revisit table. The selected pair then passes through four stages:</p>
   <ol class="reading-list">
     <li><a href="selection.html#masking">Mask unusable pixels</a><p>Identify clouds, shadows and missing coverage before matching.</p></li>
     <li><a href="alignment.html#registration">Register and calibrate SPOT</a><p>Match image structure at a common resolution, then fit a color correction for each band. Inspect the result in the <a href="lab.html">image lab</a>.</p></li>
@@ -115,16 +113,15 @@
 </section>
 <section id="using" data-nav="Choosing a subset">
   <h2>Choosing a subset</h2>
-  <p>All <strong>3,928 pairs</strong> remain available. The training loader’s default minimum of 0.60 includes 843 Balanced and 952 Tight pairs. That gives 1,795 pairs overall and 1,421 in the training split. Set the minimum to 0 for every pair, including the 2,133 in Review.</p>
+  <p>All <strong>3,928 pairs</strong> remain available. The default score minimum of 0.60 selects 1,795 pairs overall, including 1,421 training pairs. Set it to 0 to include the 2,133 Review pairs.</p>
   <p><a href="metrics.html#score">Try a cutoff on each split</a>, <a href="guide.html#quality-selection">choose a band in Python</a> or <a href="guide.html#colab">download the two notebooks</a>. Changing the filter always keeps the original visit choice.</p>
   <p>The <a href="manifest.html#default-fields">default manifest</a> has 34 fields per pair. The full table keeps all 128 fields for diagnostics, while the revisit table records every candidate. The same scene ID connects all three.</p>
-  <p>To try the dataset locally, <a href="guide.html#pilot">build a 64-scene pilot</a> and <a href="guide.html#load">load a batch</a>. See the <a href="guide.html#credits">source licenses</a> before using or redistributing the imagery.</p>
+  <p>For local use, start with the <a href="guide.html#pilot">64-scene pilot</a> or <a href="guide.html#load">load a batch</a>. Read the <a href="guide.html#credits">source licenses</a> before sharing imagery.</p>
 </section>
 
 <section id="release-status" data-nav="Release notes">
-  <h2>Version 1.1.0 release candidate</h2>
-  <p>The local build includes 3,928 aligned pairs, 62,848 visit records, checksums and source notices. The score and category apply to the selected observation. A previous release may have chosen a different date for the same scene. Record the version and your filter when reporting results.</p>
-  <p>The recommended <a href="guide.html#benchmark">evaluation subset</a> also checks split assignments and footprint overlap. This extra step leaves 1,743 pairs. You can try it with a <a href="guide.html#build">local build</a> while the public data mirrors are in preparation. See <a href="guide.html#citation">citation and hosting details</a>.</p>
+  <h2>Dataset v1.1.0</h2>
+  <p>The <a href="guide.html#benchmark">evaluation subset</a> has 1,743 pairs after filtering by score and split overlap. For citation details, see <a href="guide.html#citation">WorldStrat Realigned and the original WorldStrat dataset</a>.</p>
 </section>
 
     </article>
@@ -132,7 +129,7 @@
     <footer>Imagery © Airbus DS 2013–2021. Contains modified Copernicus Sentinel data. <a href="guide.html#credits">Sources and licenses</a></footer>
   </main>
   <aside class="outline">
-    <nav class="toc" aria-label="On this page"><strong>On this page</strong><a href="#compare">Compare a pair</a><a href="#pair">What’s in a pair?</a><a href="#construction">How pairs are built</a><a href="#using">Choosing a subset</a><a href="#release-status">Release notes</a></nav>
+    <nav class="toc" aria-label="On this page"><strong>On this page</strong><a href="#compare">Inspect a pair</a><a href="#pair">What’s in a pair?</a><a href="#construction">How pairs are built</a><a href="#using">Choosing a subset</a><a href="#release-status">Release notes</a></nav>
     <a class="source" href="https://github.com/simon-donike/worldstrat-realigned/tree/main/src/worldstrat_realigned"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> View source <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
   </aside>
 </div>

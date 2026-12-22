@@ -27,7 +27,7 @@ PAGES = [
         "Getting started",
         "Build and load",
         "Build and load the dataset",
-        "Build a 64-scene pilot or the full release. Choose a minimum score or a single band, inspect a pair with NumPy and load matched PyTorch crops.",
+        "Build a sample or the full dataset, filter by quality and load aligned crops with NumPy or PyTorch.",
         [],
     ),
     (
@@ -35,7 +35,7 @@ PAGES = [
         "Dataset construction",
         "Build pipeline",
         "From source images to pairs",
-        "Follow a scene through the full build, from the original WorldStrat archives to the GeoTIFFs, masks and tables in a portable release.",
+        "How WorldStrat scenes become paired GeoTIFFs, masks and Parquet tables.",
         ["pipeline.css", "pipeline.js"],
     ),
     (
@@ -43,7 +43,7 @@ PAGES = [
         "Dataset construction",
         "Masks and selection",
         "Choosing a Sentinel-2 visit",
-        "Compare all 16 observations of a wetland scene. See how clouds, missing pixels, acquisition dates and matching errors affect the choice.",
+        "How clouds, acquisition dates and matching errors determine which of 16 visits to keep.",
         ["selection.css", "assets/selection-data.js", "selection.js"],
     ),
     (
@@ -51,7 +51,7 @@ PAGES = [
         "Dataset construction",
         "Registration and color",
         "Registration and color",
-        "Follow the SPOT target from its published bounds to the Sentinel-2 reference grid. Learn which geometric and spectral corrections the pipeline accepts.",
+        "How we register SPOT to Sentinel-2 and calibrate the four shared bands.",
         [],
     ),
     (
@@ -75,7 +75,7 @@ PAGES = [
         "Reference",
         "Quality metrics",
         "Quality metrics",
-        "See how the score combines spatial, spectral and temporal agreement. Try the three quality presets or a custom cutoff on any split.",
+        "Filter each split by alignment, color and acquisition date.",
         [
             "outcomes.css",
             "outcomes-data.js",
@@ -85,16 +85,8 @@ PAGES = [
             "quality-retention-ui.js",
         ],
     ),
-    (
-        "benchmarks",
-        "Reference",
-        "Benchmarks",
-        "Method benchmarks",
-        "Compare the experiments that informed the build. The protocols cover geometry, color, fine detail and the number of scenes each method can process.",
-        [],
-    ),
 ]
-LEGACY = ("guide", "alignment", "metrics", "manifest", "benchmarks")
+LEGACY = ("guide", "alignment", "metrics", "manifest")
 PATHS = {
     "menu": "M3 5h18M3 12h18M3 19h18",
     "search": "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
@@ -106,7 +98,6 @@ PATHS = {
     "lab": "M4 3h16q1 0 1 1v16q0 1-1 1H4q-1 0-1-1V4q0-1 1-1ZM3 17l5-5 4 4 4-6 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z",
     "manifest": "M3 4h18v16H3Zm0 5h18M3 14h18M9 9v11",
     "metrics": "M3 20h18M5 16v-6m7 6V3m7 13v-4",
-    "benchmarks": "M4 3v18h17M8 14l4-5 3 3 6-7m-6 0h6v6",
     "quote": "M3 5h7v7l-4 7H3l3-7H3ZM14 5h7v7l-4 7h-3l3-7h-3Z",
     "license": "M5 4V3h10l4 4v14H5ZM14 3v6h5M9 12h6m-6 4h6",
     "external": "M6 18 18 6M7 6h11v11",
