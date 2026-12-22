@@ -7,9 +7,9 @@ from pathlib import Path
 from PIL import Image
 
 SHOWCASE = {
-    "Landcover-776611": (
-        "Colorado suburb",
-        "Follow the curved streets past the rows of roofs in the center.",
+    "Landcover-771274": (
+        "Urban district",
+        "Find the oval track near the top and the two bright roofs beside the rail lines on the right.",
     ),
     "Landcover-770179": (
         "Snowy city",
@@ -23,9 +23,9 @@ SHOWCASE = {
         "Wetland",
         "Trace the channel between the dark pools and the ridges of vegetation.",
     ),
-    "Landcover-771274": (
-        "Urban district",
-        "Find the oval track near the top and the two bright roofs beside the rail lines on the right.",
+    "Landcover-776611": (
+        "Colorado suburb",
+        "Follow the curved streets past the rows of roofs in the center.",
     ),
     "Landcover-730059": (
         "Farmland",
@@ -52,15 +52,21 @@ def test_published_gallery_has_matching_images_and_captions():
     assert [s["id"] for s in scenes] == list(SHOWCASE)
     assert len({s["title"] for s in scenes}) == 8
     opening = scenes[0]
-    assert 39.52 < opening["lat"] < 39.53 and -105.02 < opening["lon"] < -105.01
+    assert opening["id"] == "Landcover-771274"
     assert opening["qualityCategory"] == "tight"
-    assert opening["flags"] == ["spectral_angle"]
+    html = (docs / "index.html").read_text()
+    for stage in ("lr", "native", "after"):
+        assert f'src="{opening["path"]}-{stage}.webp' in html
+    assert f'--focus-y:{opening["focusY"]}%' in html
     for scene in scenes:
         assert (scene["title"], scene["landmark"]) == SHOWCASE[scene["id"]]
         assert scene["hasNir"] and scene["split"] == "train"
         assert scene["qualityCategory"] in {"review", "balanced", "tight"}
         assert scene["passed"] == (not scene["flags"])
-        if scene is not opening:
+        if scene["id"] == "Landcover-776611":
+            assert scene["flags"] == ["spectral_angle"]
+            assert 39.52 < scene["lat"] < 39.53 and -105.02 < scene["lon"] < -105.01
+        else:
             assert scene["passed"]
         gap = date.fromisoformat(scene["lrDate"]) - date.fromisoformat(scene["hrDate"])
         assert abs(gap.days) <= 1
@@ -102,9 +108,6 @@ def test_explorer_opens_on_release_rasters_and_only_changes_bands_manually():
     style = (docs / "style.css").read_text()
     assert "--split-left:calc(var(--position) - var(--half-strip))" in style
     assert "--split-right:calc(var(--position) + var(--half-strip))" in style
-    assert 'src="images/00-native.webp' in html
-    assert 'src="images/00-after.webp' in html
-    assert 'src="images/00-lr.webp' in html
     for name in ("rgb", "nir"):
         assert f'data-band="{name}"' in html
     assert "setInterval" not in script

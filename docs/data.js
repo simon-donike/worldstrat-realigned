@@ -545,61 +545,59 @@ window.WORLDSTRAT_DATA = {
   "medianAreaMaeAfter": 0.017055135731071,
   "scenes": [
     {
-      "id": "Landcover-776611",
+      "id": "Landcover-771274",
       "hasNir": true,
-      "settlement": "Rural: Low Dens",
-      "focusY": 31,
+      "settlement": "Urban: Centre",
+      "focusY": 16,
       "label": "Settlement",
-      "lat": 39.52717293768879,
-      "lon": -105.0123151958204,
-      "hrDate": "2017-08-02",
-      "lrDate": "2017-08-02",
-      "shift": 0.9930509501224573,
+      "lat": 40.0548911871298,
+      "lon": 113.2039660562708,
+      "hrDate": "2020-06-23",
+      "lrDate": "2020-06-24",
+      "shift": 0.40925419091544935,
       "footprint": {
-        "width": 158,
-        "height": 158,
-        "dx": 0.28058438675859065,
-        "dy": 0.9525873143425798,
+        "width": 154,
+        "height": 162,
+        "dx": 0.36904049410621553,
+        "dy": -0.17691270867776154,
         "outline": [
           [
-            0.0017759,
-            0.006029
+            0.0023964,
+            -0.0010921
           ],
           [
-            1.0017759,
-            0.006029
+            1.0023964,
+            -0.0010921
           ],
           [
-            1.0017759,
-            1.006029
+            1.0023964,
+            0.9989079
           ],
           [
-            0.0017759,
-            1.006029
+            0.0023964,
+            0.9989079
           ]
         ]
       },
-      "residualBefore": 0.9989205201781256,
-      "residual": 0.0710972498627324,
-      "passed": false,
-      "flags": [
-        "spectral_angle"
-      ],
-      "samBefore": 2.9676552003790833,
-      "samAfter": 2.9551421180707997,
-      "nccBefore": 0.705793249355892,
-      "nccAfter": 0.9345418658159437,
-      "areaMae": 0.021893770891642433,
-      "qualityScore": 0.9310171471144458,
+      "residualBefore": 0.35283463927391756,
+      "residual": 0.1419348771420474,
+      "passed": true,
+      "flags": [],
+      "samBefore": 3.1797072509082493,
+      "samAfter": 1.9825558020602805,
+      "nccBefore": 0.7717129742154876,
+      "nccAfter": 0.8001177665892076,
+      "areaMae": 0.013390249890165937,
+      "qualityScore": 0.9403046449164418,
       "qualityCategory": "tight",
       "selectionReason": "nearest_tight",
-      "medianShiftHR": 0.47428165414759466,
-      "localShiftLR": 0.20034770463080684,
-      "proxyMae": 0.015638299362438532,
-      "clear": 0.9181621535010415,
+      "medianShiftHR": 0.9397932040435681,
+      "localShiftLR": 0.31381860377868886,
+      "proxyMae": 0.012085052211647499,
+      "clear": 0.9475308641975309,
       "split": "train",
-      "visit": 5.0,
-      "dayGap": 0.0,
+      "visit": 8.0,
+      "dayGap": 1.0,
       "cover": {
         "map": true,
         "valid": 1.0,
@@ -608,38 +606,38 @@ window.WORLDSTRAT_DATA = {
           [
             50,
             "Built-up",
-            41.23537894568178,
+            66.25380792047459,
             "#d24d3c"
+          ],
+          [
+            40,
+            "Cropland",
+            16.09748276414943,
+            "#f6d673"
+          ],
+          [
+            60,
+            "Bare / sparse vegetation",
+            7.924482924482924,
+            "#c5ad94"
           ],
           [
             30,
             "Grassland",
-            36.16007050152219,
+            6.689915023248356,
             "#b1ce61"
           ],
           [
             10,
             "Tree cover",
-            22.27207178336805,
+            3.034311367644701,
             "#17553c"
-          ],
-          [
-            60,
-            "Bare / sparse vegetation",
-            0.2924210863643647,
-            "#c5ad94"
-          ],
-          [
-            40,
-            "Cropland",
-            0.0400576830636116,
-            "#f6d673"
           ]
         ]
       },
-      "path": "images/00",
-      "title": "Colorado suburb",
-      "landmark": "Follow the curved streets past the rows of roofs in the center."
+      "path": "images/04",
+      "title": "Urban district",
+      "landmark": "Find the oval track near the top and the two bright roofs beside the rail lines on the right."
     },
     {
       "id": "Landcover-770179",
@@ -927,59 +925,61 @@ window.WORLDSTRAT_DATA = {
       "landmark": "Trace the channel between the dark pools and the ridges of vegetation."
     },
     {
-      "id": "Landcover-771274",
+      "id": "Landcover-776611",
       "hasNir": true,
-      "settlement": "Urban: Centre",
-      "focusY": 16,
+      "settlement": "Rural: Low Dens",
+      "focusY": 31,
       "label": "Settlement",
-      "lat": 40.0548911871298,
-      "lon": 113.2039660562708,
-      "hrDate": "2020-06-23",
-      "lrDate": "2020-06-24",
-      "shift": 0.40925419091544935,
+      "lat": 39.52717293768879,
+      "lon": -105.0123151958204,
+      "hrDate": "2017-08-02",
+      "lrDate": "2017-08-02",
+      "shift": 0.9930509501224573,
       "footprint": {
-        "width": 154,
-        "height": 162,
-        "dx": 0.36904049410621553,
-        "dy": -0.17691270867776154,
+        "width": 158,
+        "height": 158,
+        "dx": 0.28058438675859065,
+        "dy": 0.9525873143425798,
         "outline": [
           [
-            0.0023964,
-            -0.0010921
+            0.0017759,
+            0.006029
           ],
           [
-            1.0023964,
-            -0.0010921
+            1.0017759,
+            0.006029
           ],
           [
-            1.0023964,
-            0.9989079
+            1.0017759,
+            1.006029
           ],
           [
-            0.0023964,
-            0.9989079
+            0.0017759,
+            1.006029
           ]
         ]
       },
-      "residualBefore": 0.35283463927391756,
-      "residual": 0.1419348771420474,
-      "passed": true,
-      "flags": [],
-      "samBefore": 3.1797072509082493,
-      "samAfter": 1.9825558020602805,
-      "nccBefore": 0.7717129742154876,
-      "nccAfter": 0.8001177665892076,
-      "areaMae": 0.013390249890165937,
-      "qualityScore": 0.9403046449164418,
+      "residualBefore": 0.9989205201781256,
+      "residual": 0.0710972498627324,
+      "passed": false,
+      "flags": [
+        "spectral_angle"
+      ],
+      "samBefore": 2.9676552003790833,
+      "samAfter": 2.9551421180707997,
+      "nccBefore": 0.705793249355892,
+      "nccAfter": 0.9345418658159437,
+      "areaMae": 0.021893770891642433,
+      "qualityScore": 0.9310171471144458,
       "qualityCategory": "tight",
       "selectionReason": "nearest_tight",
-      "medianShiftHR": 0.9397932040435681,
-      "localShiftLR": 0.31381860377868886,
-      "proxyMae": 0.012085052211647499,
-      "clear": 0.9475308641975309,
+      "medianShiftHR": 0.47428165414759466,
+      "localShiftLR": 0.20034770463080684,
+      "proxyMae": 0.015638299362438532,
+      "clear": 0.9181621535010415,
       "split": "train",
-      "visit": 8.0,
-      "dayGap": 1.0,
+      "visit": 5.0,
+      "dayGap": 0.0,
       "cover": {
         "map": true,
         "valid": 1.0,
@@ -988,38 +988,38 @@ window.WORLDSTRAT_DATA = {
           [
             50,
             "Built-up",
-            66.25380792047459,
+            41.23537894568178,
             "#d24d3c"
-          ],
-          [
-            40,
-            "Cropland",
-            16.09748276414943,
-            "#f6d673"
-          ],
-          [
-            60,
-            "Bare / sparse vegetation",
-            7.924482924482924,
-            "#c5ad94"
           ],
           [
             30,
             "Grassland",
-            6.689915023248356,
+            36.16007050152219,
             "#b1ce61"
           ],
           [
             10,
             "Tree cover",
-            3.034311367644701,
+            22.27207178336805,
             "#17553c"
+          ],
+          [
+            60,
+            "Bare / sparse vegetation",
+            0.2924210863643647,
+            "#c5ad94"
+          ],
+          [
+            40,
+            "Cropland",
+            0.0400576830636116,
+            "#f6d673"
           ]
         ]
       },
-      "path": "images/04",
-      "title": "Urban district",
-      "landmark": "Find the oval track near the top and the two bright roofs beside the rail lines on the right."
+      "path": "images/00",
+      "title": "Colorado suburb",
+      "landmark": "Follow the curved streets past the rows of roofs in the center."
     },
     {
       "id": "Landcover-730059",
