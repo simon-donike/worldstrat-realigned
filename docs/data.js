@@ -637,12 +637,7 @@ window.WORLDSTRAT_DATA = {
       },
       "path": "images/00",
       "title": "Urban district",
-      "landmark": "Find the oval track near the top and the two bright roofs beside the rail lines on the right.",
-      "projectionBefore": 0.013390249892446153,
-      "projectionAfter": 3.2794548078732895e-06,
-      "projectionSamBefore": 1.8896344785388985,
-      "projectionSamAfter": 0.0012735618780740127,
-      "projectionDetailCosine": 0.9459779211461322
+      "landmark": "Find the oval track near the top and the two bright roofs beside the rail lines on the right."
     },
     {
       "id": "Landcover-771889",
@@ -743,12 +738,7 @@ window.WORLDSTRAT_DATA = {
       },
       "path": "images/01",
       "title": "Suburb",
-      "landmark": "Trace the curved road along the edge of the grassland. Look for the small roofs and gardens to its right.",
-      "projectionBefore": 0.009874983231185486,
-      "projectionAfter": 3.292583620865553e-06,
-      "projectionSamBefore": 1.807311512392088,
-      "projectionSamAfter": 0.0013632288472114308,
-      "projectionDetailCosine": 0.934116714935579
+      "landmark": "Trace the curved road along the edge of the grassland. Look for the small roofs and gardens to its right."
     },
     {
       "id": "Landcover-771485",
@@ -855,12 +845,7 @@ window.WORLDSTRAT_DATA = {
       },
       "path": "images/02",
       "title": "Town edge",
-      "landmark": "Follow the diagonal road where closely spaced roofs give way to open ground.",
-      "projectionBefore": 0.014604400820541057,
-      "projectionAfter": 3.3094974957175493e-06,
-      "projectionSamBefore": 1.3159078785307463,
-      "projectionSamAfter": 0.0008363623127994965,
-      "projectionDetailCosine": 0.9524787969486138
+      "landmark": "Follow the diagonal road where closely spaced roofs give way to open ground."
     },
     {
       "id": "Landcover-770179",
@@ -967,12 +952,7 @@ window.WORLDSTRAT_DATA = {
       },
       "path": "images/03",
       "title": "Snowy city",
-      "landmark": "Follow the street grid between the broad rail corridor on the left and the winding river on the right.",
-      "projectionBefore": 0.07829805329417698,
-      "projectionAfter": 1.137575852859976e-05,
-      "projectionSamBefore": 2.142719975230078,
-      "projectionSamAfter": 0.007948530775747899,
-      "projectionDetailCosine": 0.9464062523098653
+      "landmark": "Follow the street grid between the broad rail corridor on the left and the winding river on the right."
     },
     {
       "id": "Landcover-1568936",
@@ -1627,12 +1607,7 @@ window.WORLDSTRAT_DATA = {
       },
       "path": "images/04",
       "title": "Forest",
-      "landmark": "Compare the straight edges of the clearings with the uneven texture of the surrounding canopy.",
-      "projectionBefore": 0.00592064581136412,
-      "projectionAfter": 3.2798586108574774e-06,
-      "projectionSamBefore": 1.133329991308304,
-      "projectionSamAfter": 0.001707664218453806,
-      "projectionDetailCosine": 0.9603464043003814
+      "landmark": "Compare the straight edges of the clearings with the uneven texture of the surrounding canopy."
     },
     {
       "id": "Landcover-750496",
@@ -1727,12 +1702,7 @@ window.WORLDSTRAT_DATA = {
       },
       "path": "images/05",
       "title": "Wetland",
-      "landmark": "Trace the channel between the dark pools and the ridges of vegetation.",
-      "projectionBefore": 0.006684327964842489,
-      "projectionAfter": 3.298713895950138e-06,
-      "projectionSamBefore": 1.559675324374871,
-      "projectionSamAfter": 0.002524785868354231,
-      "projectionDetailCosine": 0.9544744183073104
+      "landmark": "Trace the channel between the dark pools and the ridges of vegetation."
     },
     {
       "id": "Landcover-730059",
@@ -1827,12 +1797,7 @@ window.WORLDSTRAT_DATA = {
       },
       "path": "images/06",
       "title": "Farmland",
-      "landmark": "Follow the road across the lower half of the fields. Look for the narrow tracks that meet it.",
-      "projectionBefore": 0.0064421170613766145,
-      "projectionAfter": 3.2905472843859866e-06,
-      "projectionSamBefore": 0.7904900102801435,
-      "projectionSamAfter": 0.0011430729948166218,
-      "projectionDetailCosine": 0.972027383600216
+      "landmark": "Follow the road across the lower half of the fields. Look for the narrow tracks that meet it."
     },
     {
       "id": "Landcover-1210235",
@@ -1903,12 +1868,7 @@ window.WORLDSTRAT_DATA = {
       },
       "path": "images/07",
       "title": "Ice field",
-      "landmark": "Find the dark fractures near the center. The fine streaks in the ice are easiest to see on the right.",
-      "projectionBefore": 0.02167221800826239,
-      "projectionAfter": 3.2757593233726157e-06,
-      "projectionSamBefore": 0.33907757243243664,
-      "projectionSamAfter": 0.00021915802772005176,
-      "projectionDetailCosine": 0.9751070047422339
+      "landmark": "Find the dark fractures near the center. The fine streaks in the ice are easiest to see on the right."
     }
   ],
   "curated": true,
@@ -2098,16 +2058,5 @@ window.WORLDSTRAT_DATA = {
         ]
       ]
     }
-  },
-  "projection": {
-    "count": 8,
-    "measured": 8,
-    "improved": 8,
-    "maeBefore": 0.01163261656181582,
-    "maeAfter": 3.2915654526257697e-06,
-    "samBefore": 1.4377916014528087,
-    "samAfter": 0.0013183953626427218,
-    "detailCosine": 0.9534766076279622,
-    "scope": "gallery"
   }
 };

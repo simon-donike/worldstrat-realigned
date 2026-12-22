@@ -48,6 +48,7 @@ def test_published_gallery_has_matching_images_and_captions():
     data = json.loads(payload)
     scenes = data["scenes"]
     assert data["curated"]
+    assert "projection" not in data
     assert [s["id"] for s in scenes] == list(SHOWCASE)
     assert len({s["title"] for s in scenes}) == 8
     assert {s["settlement"] for s in scenes[:4]} == {
@@ -64,15 +65,13 @@ def test_published_gallery_has_matching_images_and_captions():
         gap = date.fromisoformat(scene["lrDate"]) - date.fromisoformat(scene["hrDate"])
         assert abs(gap.days) <= 1
         assert scene["residual"] < min(scene["residualBefore"], 0.15)
-        assert scene["projectionAfter"] < scene["projectionBefore"]
+        assert not any(key.startswith("projection") for key in scene)
         for view in (
             "lr",
-            "matched",
             "initial",
             "registered",
             "before",
             "after",
-            "projected",
             "thumb",
         ):
             rgb = docs / f"{scene['path']}-{view}.webp"
@@ -85,3 +84,17 @@ def test_published_gallery_has_matching_images_and_captions():
                         (240, 240) if view == "thumb" else (900, 900)
                     )
                     preview.verify()
+
+
+def test_explorer_opens_on_release_rasters_and_only_changes_bands_manually():
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    html = (docs / "index.html").read_text()
+    script = (docs / "site.js").read_text()
+    assert 'data-mode="input" aria-pressed="true"' in html
+    assert "input: ['lr', 'after'" in script
+    assert "radiometry: ['before', 'after'" in script
+    for name in ("rgb", "nir"):
+        assert f'data-band="{name}"' in html
+    assert "setInterval" not in script
+    for obsolete in ('data-mode="match"', 'data-mode="projection"', 'band-cycle'):
+        assert obsolete not in html

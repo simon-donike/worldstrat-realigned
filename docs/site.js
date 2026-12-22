@@ -2,11 +2,9 @@
 
 const $ = id => document.getElementById(id);
 const modes = {
-  match: ['lr', 'matched', 'Sentinel-2 · 10 m', 'Aligned SPOT · 10 m', 'Drag across the landmarks. The baseline SPOT target is averaged onto the Sentinel-2 grid before back-projection. Both views use the same color stretch.'],
-  input: ['lr', 'after', 'Sentinel-2 · 10 m', 'SPOT · 1.5 m', 'Drag to compare the observed input with the aligned SPOT target. Both use the same display stretch.'],
+  input: ['lr', 'after', 'Sentinel-2 · 10 m', 'SPOT · 1.5 m', 'Drag to compare the 10 m observation with the pre-registered, color-matched SPOT target at 1.5 m.'],
   registration: ['initial', 'registered', 'Original footprint', 'Registered footprint', 'Swipe across the image to check roads and boundaries against fixed orange Sentinel-2 edges. The diagram magnifies the shift of the SPOT footprint. Its arrow shows the correction at the scene center.'],
   radiometry: ['before', 'after', 'Raw registered SPOT', 'Harmonized SPOT', 'Both views use the registered SPOT footprint. The left view shows raw digital numbers divided by 10,000.'],
-  projection: ['after', 'projected', 'Baseline harmonized', 'Back-projected', 'Compare the previous scene-wide calibration with local Sentinel-2 color transfer and back-projection. Both use the same SPOT registration and display stretch.']
 };
 const label = scene => scene.title || scene.label || scene.id;
 const fmt = (v, unit='', digits=2) => Number.isFinite(v) ? v.toFixed(digits) + unit : '—';
@@ -79,17 +77,6 @@ function renderResults(data) {
     $('pixels').textContent = 'Averaging SPOT onto the 10 m grid, the median four-band mean absolute error (MAE) fell from ' +
       data.medianAreaMaeBefore.toFixed(5) + ' to ' + data.medianAreaMaeAfter.toFixed(5) +
       ' in reflectance units. This check uses the stored pixels, including calibration areas. The quality score uses the separate proxy MAE.';
-  }
-  const projection = data.projection;
-  const projectionReady = projection && Number.isFinite(projection.maeBefore) && Number.isFinite(projection.maeAfter);
-  $('projection-tab').hidden = !projectionReady;
-  $('projection-summary').hidden = !projectionReady;
-  if (projectionReady) {
-    $('projection-copy').textContent = (projection.scope === 'gallery' ? 'These measurements cover the eight gallery examples. ' : '') + 'After averaging the saved targets to the Sentinel-2 grid, the median four-band error fell from ' +
-      fmt(projection.maeBefore, '', 7) + ' to ' + fmt(projection.maeAfter, '', 7) + ' on clear pixels. The median spectral angle fell from ' +
-      fmt(projection.samBefore, '°', 4) + ' to ' + fmt(projection.samAfter, '°', 4) + '. Mean absolute error decreased in ' +
-      projection.improved.toLocaleString('en') + ' of ' + projection.measured.toLocaleString('en') +
-      ' scenes. The median cosine similarity of fine detail to the baseline was ' + fmt(projection.detailCosine, '', 3) + '.';
   }
 }
 
@@ -181,50 +168,18 @@ function renderManifest(s) {
 function explorer(scenes) {
   const requested = new URLSearchParams(location.search).get('scene');
   let index = Math.max(0, scenes.findIndex(s => s.id === requested));
-  let mode = 'match', generation = 0, shownScene, shownMode;
+  let mode = 'input', generation = 0, shownScene, shownMode;
   const tabs = Array.from(document.querySelectorAll('[data-mode]'));
   const viewer = $('viewer');
   const slider = $('slider');
   const bandButtons = Array.from(document.querySelectorAll('[data-band]'));
-  const cycle = $('band-cycle');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let cycling = !reducedMotion.matches, nir = false, timer;
+  let nir = false;
   const imagePath = (s, view, infrared) =>
-    s.path + '-' + view + (infrared && s.hasNir ? '-nir' : '') + '.webp';
+    s.path + '-' + view + (infrared && s.hasNir ? '-nir' : '') + '.webp?v=1.1.0';
 
-  function scheduleCycle() {
-    const action = cycling ? 'Pause' : 'Play';
-    $('cycle-action').textContent = action;
-    cycle.classList.toggle('paused', !cycling);
-    cycle.title = action + ' automatic color changes every 10 seconds';
-    cycle.setAttribute('aria-label', cycle.title);
-    if (!cycling || document.hidden || !scenes[index].hasNir) {
-      clearTimeout(timer);
-      timer = null;
-      return;
-    }
-    // Browsing through scenes or comparison modes keeps the same ten-second cycle.
-    if (timer != null) return;
-    timer = setTimeout(() => {
-      timer = null;
-      nir = !nir;
-      render();
-    }, 10000);
-  }
-  cycle.onclick = () => {
-    cycling = !cycling;
-    scheduleCycle();
-  };
   bandButtons.forEach(button => button.onclick = () => {
-    cycling = false;
-    scheduleCycle();
     nir = button.dataset.band === 'nir';
     render();
-  });
-  document.addEventListener('visibilitychange', scheduleCycle);
-  reducedMotion.addEventListener('change', () => {
-    cycling = !reducedMotion.matches;
-    scheduleCycle();
   });
   slider.oninput = () => viewer.style.setProperty('--split',slider.value+'%');
   $('zoom').onclick = () => {
@@ -290,13 +245,8 @@ function explorer(scenes) {
     const current = ++generation;
     const s = scenes[index];
     const infrared = nir && s.hasNir;
-    const hasProjection = Boolean(window.WORLDSTRAT_DATA?.projection && Number.isFinite(window.WORLDSTRAT_DATA.projection.maeAfter) && s.path);
-    const selectedMode = mode === 'projection' && !hasProjection ? 'input' : mode;
-    const modeSpec = selectedMode === 'input' && hasProjection
-      ? ['lr', 'projected', 'Sentinel-2 · 10 m', 'Back-projected SPOT · 1.5 m', 'Drag to compare the original Sentinel-2 pixels with the back-projected target. Both images use the same color stretch.']
-      : selectedMode === 'radiometry' && hasProjection
-      ? ['before', 'projected', 'Raw registered SPOT', 'Back-projected', 'Compare registered SPOT values divided by 10,000 with the full correction, including Sentinel-2 color transfer. Both views use the same stretch.']
-      : modes[selectedMode];
+    const selectedMode = mode;
+    const modeSpec = modes[selectedMode];
     const [a,b,left,right,note] = modeSpec;
     const files = [a,b].map(view => imagePath(s, view, infrared));
     const images = files.map(src => {
@@ -308,9 +258,7 @@ function explorer(scenes) {
     catch {
       if (current !== generation) return;
       if (infrared) {
-        cycling = false;
         nir = false;
-        scheduleCycle();
         return render();
       }
       $('description').textContent='This image could not load. Select another scene or retry.';
@@ -330,15 +278,6 @@ function explorer(scenes) {
       const path = imagePath(scenes[i], 'thumb', infrared);
       if (img.getAttribute('src') !== path) img.src = path;
     });
-    scheduleCycle();
-    if (cycling && s.hasNir) {
-      // Only prefetch the opposite side of the color cycle for this comparison.
-      for (const view of [a, b]) {
-        const next = new Image();
-        next.fetchPriority = 'low';
-        next.src = imagePath(s, view, !infrared);
-      }
-    }
     // A band switch must not reset the footprint slider or re-announce the
     // same caption and metadata every ten seconds.
     if (shownScene === s && shownMode === selectedMode) return;
@@ -347,10 +286,8 @@ function explorer(scenes) {
     viewer.style.setProperty('--focus-y', (s.focusY ?? 50) + '%');
     $('left').textContent = left;
     $('right').textContent = right;
-    const hint = selectedMode === 'match'
-      ? 'Both sides use the 10 m grid before back-projection. Choose Full detail for the 1.5 m target.'
-      : 'Drag to compare the original input with the aligned target at the same color stretch.';
-    $('description').textContent = s.landmark && ['match','input'].includes(selectedMode)
+    const hint = 'Drag to compare the original input with the aligned target at the same color stretch.';
+    $('description').textContent = s.landmark && selectedMode === 'input'
       ? s.landmark+' '+hint : note;
     renderManifest(s);
     $('id').textContent = s.id;
@@ -381,9 +318,7 @@ function explorer(scenes) {
     const details = [
       ['Sentinel-2 date', s.lrDate],['SPOT date',s.hrDate],
       ['Shift applied',fmt(s.shift,' LR px')],
-      selectedMode==='match' ? ['Baseline area MAE · RGBN',fmt(s.areaMae,'',5)] :
       selectedMode==='registration' ? ['Residual shift',fmt(s.residualBefore)+' → '+fmt(s.residual,' LR px')] :
-      selectedMode==='projection' ? ['Clear RGBN area MAE',fmt(s.projectionBefore,'',7)+' → '+fmt(s.projectionAfter,'',7)] :
       selectedMode==='radiometry' ? ['Proxy spectral angle',fmt(s.samBefore,'°',3)+' → '+fmt(s.samAfter,'°',3)] :
         ['Clear overlap',fmt(s.clear * 100,'%',1)]
     ];
