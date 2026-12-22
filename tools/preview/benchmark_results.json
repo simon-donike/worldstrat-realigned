@@ -1,0 +1,187 @@
+{
+  "fresh": {
+    "n": 128,
+    "rows": [
+      [
+        "Robust affine",
+        2.28658,
+        0.014226
+      ],
+      [
+        "Coarse quadratic + local",
+        1.60376,
+        0.010809
+      ]
+    ]
+  },
+  "color": {
+    "n": 255,
+    "rows": [
+      [
+        "Robust affine",
+        2.09352,
+        0.012457
+      ],
+      [
+        "Histogram",
+        2.10449,
+        0.013383
+      ],
+      [
+        "Local affine",
+        1.99972,
+        0.011947
+      ],
+      [
+        "Multiscale",
+        1.96546,
+        0.011687
+      ],
+      [
+        "Multiscale + blur",
+        1.90829,
+        0.011749
+      ],
+      [
+        "Multiband affine",
+        1.75277,
+        0.010828
+      ],
+      [
+        "Quadratic",
+        1.59202,
+        0.010187
+      ],
+      [
+        "Coarse quadratic + local",
+        1.52956,
+        0.009716
+      ],
+      [
+        "OpenSR + affine",
+        2.04832,
+        0.012875
+      ]
+    ]
+  },
+  "fusion": {
+    "n": 248,
+    "rows": [
+      [
+        "Published SPOT",
+        0.99688,
+        0.009453
+      ],
+      [
+        "Upsampled 6 m",
+        0.25703,
+        0.00788
+      ],
+      [
+        "High-pass PAN",
+        0.95295,
+        0.008251
+      ],
+      [
+        "Local PAN ratio",
+        0.96048,
+        0.008517
+      ],
+      [
+        "Native color ratio",
+        0.95243,
+        0.008637
+      ]
+    ]
+  },
+  "geometry": {
+    "n": 144,
+    "rows": [
+      [
+        "Published bounds",
+        0.71215,
+        0.014783
+      ],
+      [
+        "Phase correlation",
+        0.29154,
+        0.013486
+      ],
+      [
+        "ECC translation",
+        0.27018,
+        0.013227
+      ],
+      [
+        "ECC affine",
+        0.29911,
+        0.013474
+      ],
+      [
+        "Optical flow",
+        0.24401,
+        0.013074
+      ],
+      [
+        "SIFT + RANSAC",
+        0.33502,
+        0.013682
+      ],
+      [
+        "SuperGlue",
+        0.35963,
+        0.013614
+      ]
+    ]
+  },
+  "validation": {
+    "n": 64,
+    "rows": [
+      [
+        "Robust affine",
+        2.08824,
+        0.013052
+      ],
+      [
+        "Histogram",
+        1.98884,
+        0.014044
+      ],
+      [
+        "Local affine",
+        2.07467,
+        0.012784
+      ],
+      [
+        "Multiscale",
+        2.01803,
+        0.011304
+      ],
+      [
+        "Multiscale + blur",
+        1.86824,
+        0.011649
+      ],
+      [
+        "Multiband affine",
+        1.65964,
+        0.010579
+      ],
+      [
+        "Quadratic",
+        1.62997,
+        0.010275
+      ],
+      [
+        "Coarse quadratic + local",
+        1.5869,
+        0.009592
+      ],
+      [
+        "Per-scene choice",
+        1.62019,
+        0.009795
+      ]
+    ]
+  }
+}

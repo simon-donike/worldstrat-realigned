@@ -1,0 +1,23 @@
+{
+  "title": "WorldStrat Realigned",
+  "resource_type": "Dataset",
+  "creators": [{"family_name": "Donike", "given_name": "Simon", "affiliation": "Universitat de València"}],
+  "version": "1.1.0",
+  "publication_date": null,
+  "zenodo_record_id": 25525586,
+  "version_doi": "10.5281/zenodo.25525586",
+  "concept_doi": null,
+  "description": "WorldStrat Realigned v1.1.0 is an independent single-image super-resolution adaptation of WorldStrat v1.1 by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis. Simon Donike developed it at the Universitat de València within OpenSR. It contains 3,928 real 12-band Sentinel-2 L2A inputs and spatially registered, radiometrically matched SPOT 6/7 targets, with all selected pairs retained. It includes validity masks, measurements for 62,848 visits, one documented 0–1 quality score per pair, quality flags, land-cover rasters and class percentages. Users can select cumulative score cutoffs or the disjoint review [0,.60), balanced [.60,.80) and tight [.80,1] score categories. The current counts are 2,133 review, 843 balanced and 952 tight. The recommended benchmark excludes unknown assignments and flagged cross-split overlaps at a minimum score of 0.60, leaving 1,407 train, 166 validation and 170 test scenes. Derived targets approximate the paired input at finer resolution. Separate experimental back-projected targets are excluded.",
+  "license": "CC-BY-NC-4.0",
+  "license_scope": "Paired product including SPOT material © Airbus DS 2013–2021. Sentinel-2 and source labels retain CC BY 4.0. Contains modified Copernicus Sentinel data 2017–2022, processed by Sentinel Hub. WorldCover adaptations retain CC BY 4.0. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. See NOTICE.md and LICENSE.txt.",
+  "keywords": ["WorldStrat", "single-image super-resolution", "Sentinel-2", "SPOT", "registration", "spectral harmonization", "ESA WorldCover"],
+  "related_identifiers": [
+    {"relation": "IsDerivedFrom", "identifier": "10.5281/zenodo.15382551", "scheme": "doi"},
+    {"relation": "IsDerivedFrom", "identifier": "10.5281/zenodo.7254221", "scheme": "doi"},
+    {"relation": "Cites", "identifier": "10.52202/068431-1884", "scheme": "doi"},
+    {"relation": "Cites", "identifier": "10.1038/s41597-022-01878-2", "scheme": "doi"},
+    {"relation": "IsDocumentedBy", "identifier": "https://simon-donike.github.io/worldstrat-realigned/", "scheme": "url"},
+    {"relation": "IsCompiledBy", "identifier": "https://github.com/simon-donike/worldstrat-realigned", "scheme": "url"}
+  ],
+  "huggingface_id": "simon-donike/worldstrat-realigned"
+}
