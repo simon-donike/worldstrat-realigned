@@ -295,7 +295,8 @@ def _metric(row: dict[str, Any], *names: str) -> float | None:
     return None
 
 
-# Reviewed training pairs in display order.
+# Keep asset numbers stable when changing the opening scene.
+OPENING_SCENE = "Landcover-771274"
 SHOWCASE = {
     "Landcover-776611": (
         "Colorado suburb",
@@ -645,6 +646,9 @@ def generate(
         _showcase_candidate(row) for row in chosen
     ):
         data["curated"] = True
+        if scene_ids is None:
+            opening = list(SHOWCASE).index(OPENING_SCENE)
+            scenes[0], scenes[opening] = scenes[opening], scenes[0]
     if projection_by_id is not None:
         metric_rows = list(projection_by_id.values())
         measured = [
