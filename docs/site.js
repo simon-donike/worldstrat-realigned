@@ -43,6 +43,27 @@ function renderQuality(data) {
   });
 }
 
+function renderBandMetrics(id, bands, caption) {
+  const details = $(id);
+  details.hidden = !bands;
+  if (!bands) return;
+  if (!details.querySelector('table')) {
+    details.append($('band-table').content.cloneNode(true));
+  }
+  details.querySelector('caption').textContent = caption;
+  const names = {B04: 'Red', B03: 'Green', B02: 'Blue', B08: 'NIR'};
+  details.querySelector('tbody').replaceChildren(...Object.entries(names).map(([code, name]) => {
+    const band = bands[code];
+    const row = document.createElement('tr');
+    const heading = text('th', name);
+    heading.scope = 'row';
+    heading.append(' ', text('span', code));
+    row.append(heading, text('td', fmt(band?.mae, '', 5)), text('td', fmt(band?.rmse, '', 5)),
+      text('td', fmt(band?.bias, '', 5)), text('td', fmt(band?.correlation, '', 3)));
+    return row;
+  }));
+}
+
 function renderResults(data) {
   const highlights = $('selection-note');
   if (data.curated) {
@@ -50,6 +71,7 @@ function renderResults(data) {
     highlights.hidden = false;
   }
   const total = data.count.toLocaleString('en');
+  renderBandMetrics('release-bands', data.medianPerBand, 'Proxy medians across ' + total + ' scenes');
   $('stage').textContent = (data.stage === 'pilot' ? 'Pilot' : 'Full release') +
     (data.version ? ' · v' + data.version : '') + ' · Native SPOT and aligned SPOT';
   $('coverage').textContent = 'We compared ' + data.candidates.toLocaleString('en') +
@@ -122,6 +144,7 @@ function renderManifest(s) {
   $('record-local').textContent = fmt(s.localShiftLR, ' LR px', 3);
   $('record-mae').textContent = fmt(s.proxyMae, '', 5);
   $('record-angle').textContent = fmt(s.samAfter, '°');
+  renderBandMetrics('scene-bands', s.perBand, label(s) + ' · Proxy metrics');
   $('cover-panel').hidden = !s.cover;
   if (!s.cover) return;
   if (s.cover.map) {

@@ -185,7 +185,7 @@ dl{grid-template-columns:repeat(2,1fr);gap:18px}dt{font-size:10px}
 .notes{font-size:13px}
 }
 
-.scene-card { margin-top:32px; padding:32px 0; border-block:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr 1.65fr; gap:3vw; align-items:center }
+.scene-card { margin-top:32px; padding:32px 0; border-block:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr 1.65fr; gap:16px 3vw; align-items:center }
 .scene-card[hidden], .scene-card figure[hidden] { display:none }
 .scene-card h2 { font-size:clamp(28px,2.7vw,46px); letter-spacing:-.055em; margin:15px 0 }
 .scene-card a { text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--orange) }
@@ -211,6 +211,27 @@ dl{grid-template-columns:repeat(2,1fr);gap:18px}dt{font-size:10px}
   .record-stats { margin:20px 0; gap:12px }
   #cover-map { width:36% }
   #cover-legend, #cover-legend b { font-size:12px }
+}
+.band-metrics{grid-column:1/-1;min-width:0;font-size:14px;--rule:var(--line);--secondary:var(--muted)}
+.results .band-metrics{margin-top:12px;--rule:#626c60;--secondary:#bdc5bb}
+.band-metrics summary{width:fit-content;padding:6px 0;cursor:pointer;color:var(--secondary)}
+.band-metrics summary:hover,.band-metrics[open] summary{color:inherit}
+.band-breakdown{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr;gap:4vw;align-items:center;margin:10px 0;max-width:76em}
+.band-breakdown table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+.band-breakdown caption,.band-breakdown th:first-child{text-align:left}
+.band-breakdown caption,.band-breakdown th{font-weight:550}
+.band-breakdown tr{border-bottom:1px solid var(--rule)}
+.band-breakdown th,.band-breakdown td{padding:7px 0 7px 6px}
+.band-breakdown th:first-child{padding-left:0}
+.band-breakdown thead th{color:var(--secondary);font-weight:400}
+.band-breakdown th span{color:var(--secondary);font:12px var(--mono);margin-left:4px}
+@media(max-width:850px){
+  .band-breakdown{grid-template-columns:1fr;gap:12px}
+  .scene-card .band-metrics{margin-top:16px}
+}
+@media(max-width:480px){
+  .band-breakdown table{font-size:clamp(12px,3.5vw,14px)}
+  .band-breakdown th span{display:block;margin-left:0;font-size:11px}
 }
 .selection-note{margin:0 0 12px;color:var(--muted);font:11px/1.6 var(--mono);letter-spacing:.04em;text-transform:uppercase}
 .use-pairs{border-top:1px solid var(--line);margin-top:clamp(36px,5vw,76px);padding-top:clamp(36px,5vw,76px)}

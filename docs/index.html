@@ -9,9 +9,9 @@
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="handbook/brand.css">
   <link rel="stylesheet" href="handbook/quality-retention.css">
-  <link rel="stylesheet" href="style.css?v=1.1.0h">
-  <script src="data.js?v=1.1.0f"></script>
-  <script defer src="site.js?v=1.1.0f"></script>
+  <link rel="stylesheet" href="style.css?v=1.1.0i">
+  <script src="data.js?v=1.1.0i"></script>
+  <script defer src="site.js?v=1.1.0i"></script>
   <script defer src="handbook/quality-retention-ui.js"></script>
 </head>
 <body id="top">
@@ -126,7 +126,26 @@
         <p class="fine" id="cover-valid"></p>
       </figcaption>
     </figure>
+    <details class="band-metrics" id="scene-bands" hidden>
+      <summary>Metrics by spectral band</summary>
+    </details>
   </section>
+  <template id="band-table">
+    <div class="band-breakdown">
+      <table>
+        <caption></caption>
+        <thead><tr>
+          <th scope="col">Band</th>
+          <th scope="col" title="Mean absolute error">MAE</th>
+          <th scope="col" title="Root mean square error">RMSE</th>
+          <th scope="col">Bias</th>
+          <th scope="col" title="Pearson correlation coefficient">Pearson <i>r</i></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="fine">We compare the calibrated SPOT proxy with Sentinel-2 at 10 m using pixels excluded from the color fit. MAE, RMSE and bias are in reflectance units. Positive bias means SPOT is brighter on average.</p>
+    </div>
+  </template>
   <noscript>Enable JavaScript to move the strip and select scenes. All images and measurements are served from this site.</noscript>
 </section>
 <section class="wrap use-pairs" id="why-sisr" aria-labelledby="why-heading">
@@ -182,6 +201,9 @@
   <p class="lead" id="coverage"></p>
   <div class="metrics" id="metrics"></div>
   <p class="fine" id="pixels"></p>
+  <details class="band-metrics" id="release-bands" hidden>
+    <summary>Medians by spectral band</summary>
+  </details>
   <a class="notes" href="handbook/metrics.html#definitions">See how the errors are measured →</a>
 </div></section>
 <section id="method" class="wrap method">
