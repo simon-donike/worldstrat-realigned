@@ -27,3 +27,5 @@ build/
 /scripts/prepare_release.py
 /tests/test_release_staging.py
 /demo/
+/media/
+/AGENTS.md
