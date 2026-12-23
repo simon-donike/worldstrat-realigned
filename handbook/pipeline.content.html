@@ -105,7 +105,7 @@ uv run worldstrat-realigned validate --replay --workers 4</code></pre>
   <div class="ws-file-grid"><div><b><code>metadata.parquet</code></b><span>34 fields for filtering and loading selected pairs</span></div><div><b><code>metadata_full.parquet</code></b><span>All 128 selected-pair fields, including transforms, calibration and hashes</span></div><div><b><code>revisits.parquet</code></b><span>All 16 candidates per scene with shared diagnostics</span></div><div><b><code>checksums.sha256</code></b><span>Digest list for every release file</span></div></div>
   <p>Retention plots and JSONL mirrors are local aids, omitted from the minimal hosted package. The score and category fields remain canonical. The <a href="manifest.html#fields">manifest reference</a> describes compact and full indexes.</p>
   <p>Validation checks dimensions, CRS, transforms, COG layout, compression, masks, hashes and WorldCover summaries. With the source cache, <code>validate --replay</code> rebuilds inputs and compares target pixels. A valid baseline has zero pair and replay errors.</p>
-  <p>Run <code>sha256sum -c checksums.sha256</code> from the downloaded dataset directory to check the files against their published digests.</p>
+  <p>Run <code>sha256sum -c checksums.sha256</code> in the downloaded dataset directory to verify the files. If you extracted v1.1.0 into <code>release/</code>, run <code>worldstrat-realigned validate --root .</code> from its parent directory to check the tables and rasters.</p>
 </section>
 
 <section id="pipeline-example" data-nav="Worked example">

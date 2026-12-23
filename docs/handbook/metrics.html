@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
   <title>Quality metrics · WorldStrat Realigned Docs</title>
   <meta name="description" content="Filter each split by alignment, color and acquisition date.">
-  <link rel="icon" href="layers.svg" type="image/svg+xml">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="handbook.css">
   <link rel="stylesheet" href="outcomes.css">
   <script defer src="outcomes-data.js"></script>
@@ -21,7 +23,7 @@
 <header class="masthead">
   <div class="topbar">
     <button class="menu-button icon-button" aria-label="Toggle chapters" aria-controls="chapters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-    <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt=""> WorldStrat <span>Realigned</span> <small>Docs</small></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
       <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -51,30 +53,30 @@
   <main id="main">
     <div class="breadcrumb"><span>Reference</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Quality metrics</div>
     <h1>Quality metrics</h1>
-    <p class="intro">Filter each split by alignment, color and acquisition date.</p>
+    <p class="intro">WorldStrat Realigned is an independent derivative of <a href="https://worldstrat.github.io/">WorldStrat v1.1</a>. Filter each split by alignment, color and acquisition date.</p>
     <details class="mobile-outline"><summary>On this page</summary><a href="#baseline">Baseline results</a><a href="#outcomes">Before and after</a><a href="#shift">Try a shift threshold</a><a href="#definitions">Metric definitions</a><a href="#score">Overall quality score</a><a href="#flags">Quality flags</a><a href="#reproduce">Reproduce the scores</a></details>
     <article>
       <section id="baseline" data-nav="Baseline results">
   <h2>How much closer are the images?</h2>
-  <p>Across 3,766 scenes with measurable local matches, the median residual shift fell from <strong>0.621 to 0.215 Sentinel-2 pixels</strong>. After alignment and color calibration, <strong>3,919 of 3,928</strong> saved targets had lower four-band mean absolute error (MAE) against their selected inputs.</p>
+  <p>Across 3,741 scenes with measurable local matches, the median residual shift fell from <strong>0.621 to 0.215 Sentinel-2 pixels</strong>. After alignment and color calibration, <strong>3,894 of 3,903</strong> saved targets had lower four-band mean absolute error (MAE) against their selected inputs.</p>
   <div class="table-wrap"><table class="numbers">
     <thead><tr><th>Median across scenes</th><th>Before</th><th>After</th><th>Scenes</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Residual shift · LR px ↓</th><td>0.62094</td><td>0.21513</td><td>3,766</td></tr>
-      <tr><th scope="row">Image correlation ↑</th><td>0.80760</td><td>0.87448</td><td>3,928</td></tr>
-      <tr><th scope="row">Proxy spectral angle ↓</th><td>3.98394°</td><td>2.67547°</td><td>3,928</td></tr>
-      <tr><th scope="row">Area MAE ↓</th><td>0.042328</td><td>0.017055</td><td>3,928</td></tr>
-      <tr><th scope="row">Area RMSE ↓</th><td>0.058381</td><td>0.028120</td><td>3,928</td></tr>
-      <tr><th scope="row">Area spectral angle ↓</th><td>4.32934°</td><td>2.65573°</td><td>3,928</td></tr>
+      <tr><th scope="row">Residual shift · LR px ↓</th><td>0.62109</td><td>0.21527</td><td>3,741</td></tr>
+      <tr><th scope="row">Image correlation ↑</th><td>0.80663</td><td>0.87396</td><td>3,903</td></tr>
+      <tr><th scope="row">Proxy spectral angle ↓</th><td>3.98946°</td><td>2.68479°</td><td>3,903</td></tr>
+      <tr><th scope="row">Area MAE ↓</th><td>0.042359</td><td>0.017083</td><td>3,903</td></tr>
+      <tr><th scope="row">Area RMSE ↓</th><td>0.058427</td><td>0.028173</td><td>3,903</td></tr>
+      <tr><th scope="row">Area spectral angle ↓</th><td>4.33607°</td><td>2.65962°</td><td>3,903</td></tr>
     </tbody>
   </table></div>
   <p>Arrows mark the preferred direction. MAE and RMSE use reflectance units; medians weight scenes equally. The <a href="#definitions">comparisons</a> use different pipeline stages.</p>
   <blockquote><p><strong>These numbers describe image pairs.</strong> The pipeline used these observations to choose a visit and calibrate the target. An independent SISR evaluation needs a trained model, separate scenes and a stated filtering policy.</p></blockquote>
 </section>
 <section id="outcomes" data-nav="Before and after">
-  <p class="eyebrow">Empirical check · 3,928 selected pairs</p>
+  <p class="eyebrow">Empirical check · 3,903 selected pairs</p>
   <h2>What changed after alignment and color matching?</h2>
-  <p class="lead">The chart uses all 3,928 pairs. Select a metric and split to compare before/after distributions and medians.</p>
+  <p class="lead">The chart uses all 3,903 pairs. Select a metric and split to compare before/after distributions and medians.</p>
 
   <div class="oh-controls" role="group" aria-label="Outcome chart controls">
     <label>Measurement
@@ -179,21 +181,21 @@
 </section>
 <section id="score" data-nav="Overall quality score">
   <h2>Choose a quality cutoff</h2>
-  <p>Cutoff <strong>0.60</strong> selects 1,795/3,928 pairs, including 1,421 training pairs. Choose a split and cutoff. <strong>Single band</strong> shows disjoint categories. All pairs remain in the release.</p>
+  <p>Cutoff <strong>0.60</strong> selects 1,770/3,903 pairs, including 1,421 training pairs. Choose a split and cutoff. <strong>Single band</strong> shows disjoint categories. All pairs remain in the release.</p>
   <div class="quality-retention" id="quality-retention" hidden></div>
-  <noscript><img src="quality-retention.svg" alt="At 0.60, 1,795 pairs remain. At 0.80, 952 remain."></noscript>
+  <noscript><img src="quality-retention.svg" alt="At 0.60, 1,770 pairs remain. At 0.80, 938 remain."></noscript>
   <p>Local builds may export CSV/SVG summaries. Hosted Parquet score fields are canonical.</p>
   <h3>What each score guarantees</h3>
   <p>Both upper bands require reliable registration and color fitting, ≥90% clear overlap, ≤14 days and ≤0.5 LR-pixel P90 shift. The highest qualifying band is assigned.</p>
   <div class="table-wrap"><table class="numbers">
     <thead><tr><th>Category</th><th>Score</th><th>Median shift<br>SPOT pixels</th><th>Mean spectral angle</th><th>Four-band proxy MAE</th><th>Pairs in band</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Tight</th><td>0.80–1.00</td><td>≤ 1.5</td><td>≤ 3°</td><td>≤ 0.020</td><td>952</td></tr>
-      <tr><th scope="row">Balanced</th><td>0.60 to &lt;0.80</td><td>≤ 2.0</td><td>≤ 4°</td><td>≤ 0.030</td><td>843</td></tr>
+      <tr><th scope="row">Tight</th><td>0.80–1.00</td><td>≤ 1.5</td><td>≤ 3°</td><td>≤ 0.020</td><td>938</td></tr>
+      <tr><th scope="row">Balanced</th><td>0.60 to &lt;0.80</td><td>≤ 2.0</td><td>≤ 4°</td><td>≤ 0.030</td><td>832</td></tr>
       <tr><th scope="row">Review</th><td>&lt;0.60</td><td colspan="3">All remaining pairs, including 319 scored zero</td><td>2,133</td></tr>
     </tbody>
   </table></div>
-  <p>The <a href="guide.html#quality-selection">Python loader</a> takes an inclusive minimum. Use <code>min_quality="balanced"</code> for Balanced and Tight, <code>min_quality=0</code> for all pairs, or <code>quality_category="balanced"</code> for just the 843 middle-band pairs. Each selection is restricted to the requested split. <a href="notebooks/02_quality_and_landcover.ipynb" download>Reproduce the curves in Notebook 02 ↓</a></p>
+  <p>The <a href="guide.html#quality-selection">Python loader</a> takes an inclusive minimum. Use <code>min_quality="balanced"</code> for Balanced and Tight, <code>min_quality=0</code> for all pairs, or <code>quality_category="balanced"</code> for just the 832 middle-band pairs. Each selection is restricted to the requested split. <a href="notebooks/02_quality_and_landcover.ipynb" download>Reproduce the curves in Notebook 02 ↓</a></p>
   <p>Failed spatial or spectral limits cap the score. Review reaches 0.501, Balanced spans 0.672–0.737 and Tight starts at 0.901. Flat curve segments select the same pairs.</p>
   <details><summary>How the score is calculated</summary>
     <p>Spatial and spectral agreement each contribute 40%; timing and structure contribute 10% each. These are design weights. A score of 0.90 is not a probability.</p>
@@ -210,16 +212,16 @@
 </section>
 <section id="flags" data-nav="Quality flags">
   <h2>How the legacy flags relate to the score</h2>
-  <p>These legacy gates remain useful diagnostics alongside the score. A missing measurement fails its check, and a scene can have several flags, so the counts overlap. The bars and table below use the v1.1.0 release and its 3,928 pairs.</p>
+  <p>These legacy gates remain useful diagnostics alongside the score. A missing measurement fails its check, and a scene can have several flags, so the counts overlap. The bars and table below use the v1.1.0 release and its 3,903 pairs.</p>
   <figure>
     <img src="figures/quality-flags.svg" width="660" height="388" alt="Image pairs per quality flag. The table below lists every count.">
-    <figcaption>Each bar uses all 3,928 selected pairs as the denominator. The green bar counts pairs with no flags. Run <code>worldstrat-realigned report</code> for the graph on your own build.</figcaption>
+    <figcaption>Each bar uses all 3,903 selected pairs as the denominator. The green bar counts pairs with no flags. Run <code>worldstrat-realigned report</code> for the graph on your own build.</figcaption>
   </figure>
   <div class="table-wrap"><table>
     <thead><tr><th>Flag</th><th>Reason</th><th>Scenes</th></tr></thead>
     <tbody>
-      <tr><th scope="row"><code>median_shift</code></th><td>Median residual above 1 HR pixel or missing</td><td>2,994</td></tr>
-      <tr><th scope="row"><code>spectral_angle</code></th><td>Mean angle above 2° or missing</td><td>2,514</td></tr>
+      <tr><th scope="row"><code>median_shift</code></th><td>Median residual above 1 HR pixel or missing</td><td>2,977</td></tr>
+      <tr><th scope="row"><code>spectral_angle</code></th><td>Mean angle above 2° or missing</td><td>2,504</td></tr>
       <tr><th scope="row"><code>local_shift</code></th><td>90th percentile above 0.5 LR pixels or missing</td><td>1,052</td></tr>
       <tr><th scope="row"><code>temporal_gap</code></th><td>More than 40 days between observations</td><td>572</td></tr>
       <tr><th scope="row"><code>limited_clear_area</code></th><td>Less than 90% clear overlap</td><td>415</td></tr>
@@ -227,7 +229,7 @@
       <tr><th scope="row"><code>uncertain_radiometry</code></th><td>Unreliable <a href="alignment.html#radiometry">color fit</a></td><td>241</td></tr>
     </tbody>
   </table></div>
-  <p>All pairs remain available. <code>quality_pass</code> is the legacy all-gates boolean. Use score bands for training and check <a href="guide.html#splits">split overlaps</a> before evaluation. 310 pairs have no legacy flags; 26 are Review.</p>
+  <p>All pairs remain available. <code>quality_pass</code> is the legacy all-gates boolean. Use score bands for training and check <a href="guide.html#splits">split overlaps</a> before evaluation. 305 pairs have no legacy flags; 26 are Review.</p>
 </section>
 <section id="reproduce" data-nav="Reproduce the scores">
   <h2>Check your own build</h2>

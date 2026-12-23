@@ -64,13 +64,13 @@
           y1: y,
           x2: width - right,
           y2: y,
-          stroke: '#e4ebf0',
+          stroke: 'var(--line)',
           'stroke-width': 1,
         }),
       );
       addText(left - 8, y + 4, metric.format(metric.max * fraction), {
         'text-anchor': 'end',
-        fill: '#6c7b86',
+        fill: 'var(--muted)',
         'font-size': 11,
       });
     }
@@ -80,15 +80,15 @@
       const value = row[metricName];
       const baseline = top + innerHeight;
       if (value == null) {
-        addText(x, baseline - 5, '—', { 'text-anchor': 'middle', fill: '#64748b' });
+        addText(x, baseline - 5, '—', { 'text-anchor': 'middle', fill: 'var(--muted)' });
       } else {
         const y = baseline - (innerHeight * value) / metric.max;
-        const color = row.selected ? '#1565c0' : row.quality_category === 'tight' ? '#2d875d' : row.quality_category === 'balanced' ? '#b57622' : '#8a6f45';
+        const color = row.selected ? 'var(--orange)' : row.quality_category === 'tight' ? '#2d875d' : row.quality_category === 'balanced' ? '#b57622' : '#8a6f45';
         const point = svgElement('circle', {
           cx: x,
           cy: y,
           r: row.selected ? 6 : 4,
-          fill: '#fff',
+          fill: row.selected ? color : 'var(--surface)',
           stroke: color,
           'stroke-width': row.selected ? 3 : 2,
         });
@@ -109,12 +109,12 @@
       }
       addText(x, height - 19, row.n, {
         'text-anchor': 'middle',
-        fill: '#4e5e6a',
+        fill: 'var(--muted)',
         'font-size': 11,
       });
     });
 
-    addText(left, 14, metric.label, { fill: '#536470', 'font-size': 12 });
+    addText(left, 14, metric.label, { fill: 'var(--muted)', 'font-size': 12 });
     const selected = rows.find((row) => row.selected);
     note.textContent = `Visit ${selected.n} is selected. Its ${metric.label} is ${metric.format(selected[metricName])}. It ranks ${selected.selection_rank} of 16.`;
     if (metricName === 'sam_deg') note.textContent += ' Dashes mark missing angles.';

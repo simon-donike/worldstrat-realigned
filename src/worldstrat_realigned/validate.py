@@ -557,7 +557,7 @@ def _check_record(release: Path, row: Mapping[str, Any], cache=None) -> dict[str
 def validate(
     root: str | Path,
     *,
-    expected_count: int | None = 3928,
+    expected_count: int | None = source.RELEASE_SIZE,
     workers: int = 4,
     replay_cache: str | Path | None = None,
 ) -> dict[str, Any]:
@@ -592,6 +592,9 @@ def validate(
         errors.append("metadata_duplicate_id")
     if expected_count is not None and len(metadata) != expected_count:
         errors.append(f"metadata_count:{len(metadata)}!={expected_count}")
+    elif expected_count == source.RELEASE_SIZE and "id" in metadata:
+        if set(metadata["id"]) != set(source.RELEASE_IDS):
+            errors.append("metadata_release_ids_mismatch")
     has_keys = {"tile", "n"}.issubset(revisits.columns)
     if not has_keys:
         errors.append("revisits_missing_tile_or_n")

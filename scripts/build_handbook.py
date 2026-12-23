@@ -19,7 +19,7 @@ PAGES = [
         "Getting started",
         "Overview",
         "WorldStrat Realigned",
-        "Version 1.1.0 pairs 3,928 Sentinel-2 observations with higher-resolution SPOT targets for single-image super-resolution. Each pair comes with a score from 0 to 1.",
+        "Version 1.1.0 pairs 3,903 Sentinel-2 observations with higher-resolution SPOT targets for single-image super-resolution. Each pair comes with a score from 0 to 1.",
         ["overview.css", "overview.js"],
     ),
     (
@@ -163,7 +163,9 @@ def render():
     template = Template((SOURCE / "layout.html").read_text())
     icons = {k: icon(k) for k in PATHS}
     icons["github"] = (SOURCE / "github.svg").read_text()
-    result = {"worldstrat.bib": (DOCS / "worldstrat.bib").read_text()}
+    result = {
+        name: (DOCS / name).read_text() for name in ("worldstrat.bib", "mark.svg")
+    }
     search = []
     for i, (slug, group, title, heading, intro, assets) in enumerate(PAGES):
         body = (SOURCE / f"{slug}.content.html").read_text()
@@ -189,7 +191,11 @@ def render():
         result[slug + ".html"] = template.substitute(
             **icons,
             lab_attribute=" data-handbook-lab" if slug == "lab" else "",
-            heading=heading,
+            heading=(
+                heading.replace("Realigned", "<em>Realigned</em>")
+                if slug == "index"
+                else heading
+            ),
             title=title,
             group=group,
             current=title,
@@ -232,7 +238,7 @@ def build(output=None):
             shutil.copytree(bundled / directory, target / directory, dirs_exist_ok=True)
         for pattern in ("*.js", "*.css", "*.svg", "*.csv"):
             for resource in bundled.glob(pattern):
-                if resource.name != "search-index.js":
+                if resource.name not in ("search-index.js", "mark.svg"):
                     shutil.copyfile(resource, target / resource.name)
     # Keep the downloadable notebooks beside the rendered handbook. The
     # repository root is the source of truth so the site cannot serve stale

@@ -62,8 +62,6 @@ def verify_sources(root, *, limit=None, workers=4, native=True):
             raise IOError(f"Invalid source table: {name}")
     scenes = source.catalogue(cache)
     tiles = source.ids(scenes, limit)
-    if len(tiles) != (limit or 3928):
-        raise ValueError("Unexpected WorldStrat tile count")
     hr = source.index(
         cache, source.HR, ("_pan.tiff", "_ps.tiff", "_rgbn.tiff"), offline=True
     )
@@ -80,7 +78,7 @@ def verify_sources(root, *, limit=None, workers=4, native=True):
                 print(f"Verified sources for {i}/{len(tiles)} scenes", flush=True)
     # Subset checks never replace a complete inventory.
     stem = "sources" if native else "sources-pairs"
-    if limit is not None and limit < 3928:
+    if limit is not None and limit < source.RELEASE_SIZE:
         stem += f"-{limit}"
     out = cache / f"{stem}.parquet"
     temp = out.with_suffix(".parquet.part")

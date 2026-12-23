@@ -2,9 +2,15 @@
 
 import csv
 import json
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
+
+import numpy as np
+import pandas as pd
+import pytest
+import rasterio
 
 from scripts import build_handbook
 
@@ -42,9 +48,13 @@ def test_handbook_is_reproducible_and_standalone(tmp_path):
             assert path.read_bytes() == (BOOK / path.relative_to(tmp_path)).read_bytes()
     assert not (tmp_path / "site.js").exists()
     assert not (tmp_path / "data.js").exists()
+    assert (tmp_path / "mark.svg").read_bytes() == (DOCS / "mark.svg").read_bytes()
     pages = {path: Page(path) for path in tmp_path.glob("*.html")}
     assert len(pages) == len(build_handbook.PAGES)
     for page in pages.values():
+        assets = [url.path for url in page.references]
+        assert "brand.css" in assets
+        assert assets.count("mark.svg") == 2  # Favicon and header logo.
         for url in page.references:
             target = (tmp_path / url.path).resolve() if url.path else page.path
             assert target.is_relative_to(tmp_path), (page.path, url)
@@ -65,6 +75,7 @@ def read_data(path):
 
 def test_marketing_links_and_legacy_bookmarks():
     home = Page(DOCS / "index.html")
+    assert any(url.path == "handbook/brand.css" for url in home.references)
     for url in home.references:
         target = (DOCS / url.path).resolve() if url.path else home.path
         assert target.is_relative_to(DOCS) and target.is_file(), url
@@ -75,6 +86,31 @@ def test_marketing_links_and_legacy_bookmarks():
         old_page = (DOCS / f"{slug}.html").read_text()
         assert old_page == build_handbook.redirect(slug)
         assert "location.search + location.hash" in old_page
+
+
+def test_download_links_and_notebooks_share_the_public_release():
+    hub = "https://huggingface.co/datasets/simon-donike/worldstrat-realigned"
+    doi = "https://doi.org/10.5281/zenodo.25525586"
+    guide = (BOOK / "guide.html").read_text()
+    readme = (DOCS.parent / "README.md").read_text()
+    for text in ((DOCS / "index.html").read_text(), guide, readme):
+        assert hub in text and doi in text
+    revision = re.search(re.escape(hub) + r"/tree/([0-9a-f]{40})", guide)
+    assert revision and revision.group() in readme
+    for path in (BOOK / "notebooks").glob("*.ipynb"):
+        cells = json.loads(path.read_text())["cells"]
+        colab = (
+            "https://colab.research.google.com/github/simon-donike/"
+            f"worldstrat-realigned/blob/main/notebooks/{path.name}"
+        )
+        for text in ((DOCS / "index.html").read_text(), guide, readme, path.read_text()):
+            assert colab in text
+        first_code = next(c for c in cells if c["cell_type"] == "code")
+        assert first_code["id"] == "colab-setup"
+        setup = next(c for c in cells if c["id"] == "step-01")
+        code = "".join(setup["source"])
+        assert revision.group(1) in code
+        assert 'os.environ.get("WORLDSTRAT_RELEASE")' in code
 
 
 def test_notebook_downloads_work_from_both_sites(tmp_path):
@@ -95,6 +131,69 @@ def test_notebook_downloads_work_from_both_sites(tmp_path):
                 compile("".join(cell["source"]), str(path), "exec")
 
 
+@pytest.mark.parametrize(
+    "cropland, expected_map",
+    [(50, "strict"), (30, "pilot"), (29, None)],
+)
+def test_cropland_preview_preserves_the_query(tmp_path, capsys, cropland, expected_map):
+    import matplotlib.pyplot as plt
+
+    path = BOOK / "notebooks" / "02_quality_and_landcover.ipynb"
+    cells = {
+        c["id"]: "".join(c["source"]) for c in json.loads(path.read_text())["cells"]
+    }
+
+    def scene(name, pct, score, split="train"):
+        return dict(
+            id=name,
+            source="Landcover",
+            split=split,
+            quality_score=score,
+            worldcover_valid_fraction=0.95,
+            clear_fraction=1.0,
+            sam_deg=2.0,
+            worldcover_percentages_json=json.dumps({"40": pct}),
+            worldcover=f"{name}.tif",
+            qa="qa.tif",
+        )
+
+    # A higher scoring preview must never displace a strict match or use validation data.
+    pairs = pd.DataFrame(
+        [
+            scene("strict", cropland, 0.60),
+            scene("pilot", min(cropland, 30), 0.80),
+            scene("excluded", 80, 0.99, "val"),
+        ]
+    )
+    if expected_map:
+        for name, pixels in [
+            (f"{expected_map}.tif", [[40, 10], [10, 40]]),
+            ("qa.tif", [[0, 0], [1, 1]]),
+        ]:
+            with rasterio.open(
+                tmp_path / name,
+                "w",
+                driver="GTiff",
+                width=2,
+                height=2,
+                count=1,
+                dtype="uint8",
+                transform=rasterio.transform.from_origin(0, 20, 10, 10),
+            ) as dst:
+                dst.write(np.array(pixels, dtype="uint8"), 1)
+
+    ns = dict(pairs=pairs, json=json, np=np, plt=plt, release_file=tmp_path.joinpath)
+    exec(cells["step-06"], ns)
+    exec(cells["step-08"], ns)
+    if "fig" in ns:
+        plt.close(ns["fig"])
+    assert ("fig" in ns) == (expected_map is not None)
+    assert ns["ranked"].id.tolist() == (["strict"] if cropland == 50 else [])
+    output = capsys.readouterr().out
+    assert ("30% for the map only" in output) == (expected_map == "pilot")
+    assert ("Skipping the map" in output) == (expected_map is None)
+
+
 def test_handbook_examples_and_chart_totals():
     for scene in ("776198", "776629", "766638", "750496"):
         for bands in ("rgb", "nir"):
@@ -107,7 +206,7 @@ def test_handbook_examples_and_chart_totals():
     assert [row["n"] for row in visits if row["selected"]] == [1]
     assert sum(row["quality_pass"] for row in visits) == 2
     data = read_data(BOOK / "outcomes-data.js")
-    assert data["n"] == 3928
+    assert data["n"] == 3903
     for metric in data["metrics"].values():
         groups = metric["groups"]
         assert (
@@ -127,7 +226,7 @@ def test_published_retention_curves_match_the_download():
     assert payload["defaultMin"] == 0.60
     assert payload["categories"] == {"review": 0, "balanced": 0.60, "tight": 0.80}
     splits = payload["splits"]
-    assert [splits["all"][i] for i in (0, 60, 80)] == [3928, 1795, 952]
+    assert [splits["all"][i] for i in (0, 60, 80)] == [3903, 1770, 938]
     assert [splits["train"][i] for i in (0, 60, 80)] == [3109, 1421, 761]
     assert splits["train"][72] == 908
     counts = splits["all"]

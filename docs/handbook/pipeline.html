@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
   <title>Build pipeline · WorldStrat Realigned Docs</title>
   <meta name="description" content="How WorldStrat scenes become paired GeoTIFFs, masks and Parquet tables.">
-  <link rel="icon" href="layers.svg" type="image/svg+xml">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="handbook.css">
   <link rel="stylesheet" href="pipeline.css">
   <script defer src="pipeline.js"></script>
@@ -17,7 +19,7 @@
 <header class="masthead">
   <div class="topbar">
     <button class="menu-button icon-button" aria-label="Toggle chapters" aria-controls="chapters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-    <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt=""> WorldStrat <span>Realigned</span> <small>Docs</small></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
       <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -47,7 +49,7 @@
   <main id="main">
     <div class="breadcrumb"><span>Dataset construction</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Build pipeline</div>
     <h1>From source images to pairs</h1>
-    <p class="intro">How WorldStrat scenes become paired GeoTIFFs, masks and Parquet tables.</p>
+    <p class="intro">WorldStrat Realigned is an independent derivative of <a href="https://worldstrat.github.io/">WorldStrat v1.1</a>. How WorldStrat scenes become paired GeoTIFFs, masks and Parquet tables.</p>
     <details class="mobile-outline"><summary>On this page</summary><a href="#pipeline-map">Pipeline overview</a><a href="#pipeline-inputs">Source archives</a><a href="#pipeline-grids">Image grids</a><a href="#pipeline-mask">Validity masks</a><a href="#pipeline-correction">Geometry and color</a><a href="#pipeline-selection">Visit ranking</a><a href="#pipeline-encode">Raster encoding</a><a href="#pipeline-index">Release checks</a><a href="#pipeline-example">Worked example</a></details>
     <article>
       <section id="pipeline-map" data-nav="Pipeline overview">
@@ -157,7 +159,7 @@ uv run worldstrat-realigned validate --replay --workers 4</code></pre>
   <div class="ws-file-grid"><div><b><code>metadata.parquet</code></b><span>34 fields for filtering and loading selected pairs</span></div><div><b><code>metadata_full.parquet</code></b><span>All 128 selected-pair fields, including transforms, calibration and hashes</span></div><div><b><code>revisits.parquet</code></b><span>All 16 candidates per scene with shared diagnostics</span></div><div><b><code>checksums.sha256</code></b><span>Digest list for every release file</span></div></div>
   <p>Retention plots and JSONL mirrors are local aids, omitted from the minimal hosted package. The score and category fields remain canonical. The <a href="manifest.html#fields">manifest reference</a> describes compact and full indexes.</p>
   <p>Validation checks dimensions, CRS, transforms, COG layout, compression, masks, hashes and WorldCover summaries. With the source cache, <code>validate --replay</code> rebuilds inputs and compares target pixels. A valid baseline has zero pair and replay errors.</p>
-  <p>Run <code>sha256sum -c checksums.sha256</code> from the downloaded dataset directory to check the files against their published digests.</p>
+  <p>Run <code>sha256sum -c checksums.sha256</code> in the downloaded dataset directory to verify the files. If you extracted v1.1.0 into <code>release/</code>, run <code>worldstrat-realigned validate --root .</code> from its parent directory to check the tables and rasters.</p>
 </section>
 
 <section id="pipeline-example" data-nav="Worked example">

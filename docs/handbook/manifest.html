@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
   <title>Pair manifest · WorldStrat Realigned Docs</title>
   <meta name="description" content="Filter by land cover, rank by quality and look up fields in the 34-column pair index, the full diagnostic record and the revisit table.">
-  <link rel="icon" href="layers.svg" type="image/svg+xml">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="handbook.css">
   <script defer src="search-index.js"></script>
   <script defer src="reader.js"></script>
@@ -15,7 +17,7 @@
 <header class="masthead">
   <div class="topbar">
     <button class="menu-button icon-button" aria-label="Toggle chapters" aria-controls="chapters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-    <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt=""> WorldStrat <span>Realigned</span> <small>Docs</small></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
       <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -45,7 +47,7 @@
   <main id="main">
     <div class="breadcrumb"><span>Reference</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Pair manifest</div>
     <h1>Pair manifest</h1>
-    <p class="intro">Filter by land cover, rank by quality and look up fields in the 34-column pair index, the full diagnostic record and the revisit table.</p>
+    <p class="intro">WorldStrat Realigned is an independent derivative of <a href="https://worldstrat.github.io/">WorldStrat v1.1</a>. Filter by land cover, rank by quality and look up fields in the 34-column pair index, the full diagnostic record and the revisit table.</p>
     <details class="mobile-outline"><summary>On this page</summary><a href="#scene">One real pair</a><a href="#filter">Query the manifest</a><a href="#land-cover">Class percentages</a><a href="#quality">Quality and ranking</a><a href="#selection-vs-filter">Selection versus filtering</a><a href="#fields">Field reference</a></details>
     <article>
       <section id="scene" data-nav="One real pair">
@@ -53,7 +55,7 @@
   <p><strong>Landcover-750496</strong> is 52.60% herbaceous wetland, 25.33% tree cover and 9.90% permanent water. The manifest stores this mix with the WorldStrat labels.</p>
   <figure><img src="figures/manifest.webp" width="1500" height="710" alt="Landcover-750496. Herbaceous wetland 52.60%, trees 25.33%, shrubland 12.16%, permanent water 9.90% and grassland 0.01%. Quality score 0.958 with 94.8% clear overlap.">
   <figcaption>Left to right, the calibrated SPOT target, the aligned ESA WorldCover map and the share of each mapped class. The residual is measured in Sentinel-2 pixels. Visit 1 was captured on 14 May 2020, one day after SPOT.</figcaption></figure>
-  <p><code>metadata.parquet</code> indexes 3,928 selected pairs. <code>metadata_full.parquet</code> has the same rows plus diagnostics. <code>revisits.parquet</code> has all 62,848 candidates. Join pair <code>id</code> to revisit <code>tile</code> and <code>n</code>. JSONL mirrors are local-build aids and are omitted from the hosted release. Browse scores, dates and maps in the <a href="https://worldstrat-realigned.opensr.eu/#compare">scene explorer</a>; cutoffs are in <a href="metrics.html#score">Quality</a>.</p>
+  <p><code>metadata.parquet</code> indexes 3,903 selected pairs. <code>metadata_full.parquet</code> has the same rows plus diagnostics. <code>revisits.parquet</code> has all 62,448 candidates. Join pair <code>id</code> to revisit <code>tile</code> and <code>n</code>. JSONL mirrors are local-build aids and are omitted from the hosted release. Browse scores, dates and maps in the <a href="https://worldstrat-realigned.opensr.eu/#compare">scene explorer</a>; cutoffs are in <a href="metrics.html#score">Quality</a>.</p>
 </section>
 <section id="filter" data-nav="Query the manifest">
   <h2>Find the best matches for your task</h2>
@@ -106,12 +108,12 @@ if not fields.empty:
   <div class="table-wrap"><table class="numbers">
     <thead><tr><th>Class</th><th>Code</th><th>All pairs</th><th>Score ≥ 0.60</th></tr></thead>
     <tbody>
-      <tr><th><span class="swatch" style="background:#17553c"></span>Tree cover</th><td>10</td><td>1,233</td><td>417</td></tr>
+      <tr><th><span class="swatch" style="background:#17553c"></span>Tree cover</th><td>10</td><td>1,228</td><td>412</td></tr>
       <tr><th><span class="swatch" style="background:#d58838"></span>Shrubland</th><td>20</td><td>121</td><td>81</td></tr>
-      <tr><th><span class="swatch" style="background:#b1ce61"></span>Grassland</th><td>30</td><td>622</td><td>400</td></tr>
-      <tr><th><span class="swatch" style="background:#f6d673"></span>Cropland</th><td>40</td><td>668</td><td>379</td></tr>
-      <tr><th><span class="swatch" style="background:#d24d3c"></span>Built-up</th><td>50</td><td>842</td><td>346</td></tr>
-      <tr><th><span class="swatch" style="background:#c5ad94"></span>Bare / sparse vegetation</th><td>60</td><td>221</td><td>128</td></tr>
+      <tr><th><span class="swatch" style="background:#b1ce61"></span>Grassland</th><td>30</td><td>616</td><td>394</td></tr>
+      <tr><th><span class="swatch" style="background:#f6d673"></span>Cropland</th><td>40</td><td>660</td><td>371</td></tr>
+      <tr><th><span class="swatch" style="background:#d24d3c"></span>Built-up</th><td>50</td><td>837</td><td>341</td></tr>
+      <tr><th><span class="swatch" style="background:#c5ad94"></span>Bare / sparse vegetation</th><td>60</td><td>220</td><td>127</td></tr>
       <tr><th><span class="swatch" style="background:#e7f2ff"></span>Snow and ice</th><td>70</td><td>49</td><td>5</td></tr>
       <tr><th><span class="swatch" style="background:#244a85"></span>Permanent water bodies</th><td>80</td><td>73</td><td>10</td></tr>
       <tr><th><span class="swatch" style="background:#62c7b6"></span>Herbaceous wetland</th><td>90</td><td>29</td><td>15</td></tr>
@@ -180,9 +182,9 @@ print("Included by default", saved.quality_score &gt;= 0.60)</code></pre>
       <tr><th scope="row"><code>id</code></th><td>Stable WorldStrat scene identifier.</td><td>Pairs</td></tr>
       <tr><th scope="row"><code>tile</code></th><td>Stable tile identifier retained for joining selected pairs and revisit candidates.</td><td>Both</td></tr>
       <tr><th scope="row"><code>version</code></th><td>Processing release version.</td><td>Pairs</td></tr>
-      <tr><th scope="row"><code>source</code>, <code>joint_class</code></th><td>Source family and combined land-cover label.</td><td>Both</td></tr>
-      <tr><th scope="row"><code>IPCC Class</code>, <code>LCCS</code>, <code>LCCS class</code></th><td>WorldStrat IPCC class and LCCS numeric code and name.</td><td>Both</td></tr>
-      <tr><th scope="row"><code>SMOD</code>, <code>SMOD Class</code></th><td>Degree-of-urbanisation numeric code and name.</td><td>Both</td></tr>
+      <tr><th scope="row"><code>source</code>, <code>joint_class</code></th><td>Sampling source and combined land-cover label. The <a href="https://papers.nips.cc/paper_files/paper/2022/file/a6fe99561d9eb9c90b322afe664587fd-Supplemental-Datasets_and_Benchmarks.pdf#page=9">WorldStrat team</a> supplemented its land-cover sample with locations from UNHCR, Amnesty International and ASMSpotter.</td><td>Both</td></tr>
+      <tr><th scope="row"><code>IPCC Class</code>, <code>LCCS</code>, <code>LCCS class</code></th><td>IPCC class and LCCS code and name. WorldStrat derived these labels from <a href="https://cds.climate.copernicus.eu/licences/satellite-land-cover">ESA CCI Land Cover</a> at the scene centre.</td><td>Both</td></tr>
+      <tr><th scope="row"><code>SMOD</code>, <code>SMOD Class</code></th><td>Degree-of-urbanisation code and name from the <a href="https://doi.org/10.2905/42E8BE89-54FF-464E-BE7B-BF9E64DA5218">Global Human Settlement Layer (GHSL), GHS-SMOD R2019A</a> produced by the European Commission’s Joint Research Centre (JRC).</td><td>Both</td></tr>
       <tr><th scope="row"><code>source_splits</code></th><td>Every original split label retained as a list, including repeats.</td><td>Both</td></tr>
       <tr><th scope="row"><code>split</code></th><td>Resolved split. A missing or conflicting assignment is <code>unknown</code>.</td><td>Both</td></tr>
       <tr><th scope="row"><code>split_status</code></th><td><code>assigned</code>, <code>missing</code> or <code>conflict</code>. An explicit <code>unknown</code> source label stays <code>unknown</code>.</td><td>Both</td></tr>

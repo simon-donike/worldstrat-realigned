@@ -6,7 +6,7 @@
   padding: 18px 20px;
   margin: 24px 0;
   background: var(--soft);
-  border-left: 4px solid var(--accent);
+  border-left: 4px solid var(--orange);
 }
 [data-handbook-lab] .lab-callout strong {
   color: var(--accent);
@@ -103,12 +103,12 @@
   display: block;
   height: 100%;
   border-radius: 8px;
-  background: var(--accent);
+  background: var(--orange);
   transition: width 0.25s ease;
 }
 [data-handbook-lab] .lab-bar-row:nth-child(1) i,
 [data-handbook-lab] .lab-error-track i.before {
-  background: #bd7a32;
+  background: var(--outline);
 }
 [data-handbook-lab] .lab-note,
 [data-handbook-lab] .lab-footnote {
@@ -132,12 +132,9 @@
   cursor: pointer;
 }
 [data-handbook-lab] .lab-toggle button.is-active {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--soft);
-}
-[data-handbook-lab] .lab-error-track i.after {
-  background: var(--accent);
+  color: white;
+  border-color: var(--chart-bg);
+  background: var(--chart-bg);
 }
 [data-handbook-lab] .lab-replay-grid {
   display: grid;
@@ -147,7 +144,7 @@
 }
 [data-handbook-lab] .lab-replay-grid > div {
   padding: 15px;
-  border-top: 3px solid var(--accent);
+  border-top: 3px solid var(--orange);
   background: var(--soft);
 }
 [data-handbook-lab] .lab-replay-index {

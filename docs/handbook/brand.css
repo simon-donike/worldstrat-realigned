@@ -1,0 +1,47 @@
+/* Shared by the explorer and the standalone handbook. */
+:root {
+  --ink: #1a1e18;
+  --bg: #f7f6f0;
+  --muted: #585e55;
+  --line: #c8ccc1;
+  --soft: #e8e9df;
+  --outline: #93998c;
+  --orange: #f04d19;
+  --accent: #be3a0c;
+  --chart-bg: #19221b;
+  --select-bg: #303c32;
+  --sans: 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --bar-height: 74px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .22em;
+  font: 650 20px/1.5 var(--sans);
+  letter-spacing: -.06em;
+  white-space: nowrap;
+}
+.brand img {
+  margin-right: 5px;
+}
+.brand span {
+  font-weight: 450;
+  color: var(--muted);
+}
+h1 em {
+  color: var(--orange);
+  font-style: normal;
+}
+@media (max-width: 680px) {
+  :root {
+    --bar-height: 62px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .brand img {
+    width: 29px;
+    height: 29px;
+  }
+}

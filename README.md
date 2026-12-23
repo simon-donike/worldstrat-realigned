@@ -1,10 +1,25 @@
 # WorldStrat Realigned
 
-Version **1.1.0** pairs 3,928 Sentinel-2 observations (10 m, 12 bands) with SPOT targets (1.5 m, RGB and near-infrared) for single-image super-resolution. We register and color-match SPOT before export. The loader reads the stored rasters and crops or resizes them on request. Paired imagery is for [non-commercial use](NOTICE.md).
+[![DOI 10.5281/zenodo.25525586](https://zenodo.org/badge/DOI/10.5281/zenodo.25525586.svg)](https://doi.org/10.5281/zenodo.25525586)
 
-[Explore the imagery](https://worldstrat-realigned.opensr.eu/) · [Handbook](https://worldstrat-realigned.opensr.eu/handbook/) · [Build guide](https://worldstrat-realigned.opensr.eu/handbook/guide.html)
+WorldStrat Realigned is an independent derivative of [WorldStrat v1.1](https://worldstrat.github.io/).
+
+Version **1.1.0** pairs 3,903 Sentinel-2 observations (10 m, 12 bands) with SPOT targets (1.5 m, RGB and near-infrared) for single-image super-resolution. We register and color-match SPOT before export. The loader reads the stored rasters and crops or resizes them on request. Paired imagery is for [non-commercial use](NOTICE.md).
+
+The scenes cover about 9,628 km² worldwide, counting overlapping areas once. The nominal resolution ratio is 6.67×.
+
+[Hugging Face](https://huggingface.co/datasets/simon-donike/worldstrat-realigned) · [Zenodo (31.1 GB)](https://doi.org/10.5281/zenodo.25525586) · [Explore the imagery](https://worldstrat-realigned.opensr.eu/) · [Handbook](https://worldstrat-realigned.opensr.eu/handbook/) · [Build guide](https://worldstrat-realigned.opensr.eu/handbook/guide.html)
 
 [![Sentinel-2 and aligned SPOT on either side of the same road, captured one day apart.](docs/handbook/figures/pair.webp)](https://worldstrat-realigned.opensr.eu/?scene=Landcover-730059#compare)
+
+## Open in Colab
+
+Choose **Runtime → Run all** in a CPU runtime. The notebooks install the loader and download only the files they use.
+
+| Notebook | What you’ll see | Run online |
+| --- | --- | --- |
+| [Load matching crops](notebooks/01_load_worldstrat_realigned.ipynb) | Compare cutoffs, inspect a pair and build a 4× PyTorch batch. | [Open in Colab ↗](https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/01_load_worldstrat_realigned.ipynb) |
+| [Explore data quality](notebooks/02_quality_and_landcover.ipynb) | Plot retention curves, select one band or a minimum score, and check a pair against all 16 visits. | [Open in Colab ↗](https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/02_quality_and_landcover.ipynb) |
 
 ## Try one scene
 
@@ -30,9 +45,9 @@ PY
 
 | Median across measured scenes | Before | After | Scenes |
 | --- | ---: | ---: | ---: |
-| Residual shift in Sentinel-2 pixels | 0.621 | **0.215** | 3,766 |
-| Spectral angle on the registered image | 3.984° | **2.675°** | 3,928 |
-| Four-band mean absolute error on the 10 m grid | 0.04233 | **0.01706** | 3,928 |
+| Residual shift in Sentinel-2 pixels | 0.621 | **0.215** | 3,741 |
+| Spectral angle on the registered image | 3.989° | **2.685°** | 3,903 |
+| Four-band mean absolute error on the 10 m grid | 0.04236 | **0.01708** | 3,903 |
 
 [Metric definitions](https://worldstrat-realigned.opensr.eu/handbook/metrics.html#definitions) · [Registration and calibration](https://worldstrat-realigned.opensr.eu/handbook/alignment.html)
 
@@ -42,28 +57,29 @@ PY
 
 | Minimum score | Pairs in this band | Pairs kept at or above minimum | Train kept | Pairs excluded |
 | --- | ---: | ---: | ---: | ---: |
-| Review · 0.00 | 2,133 | 3,928 | 3,109 | 0 |
-| **Balanced · 0.60** | 843 | **1,795** | **1,421** | **2,133** |
-| Tight · 0.80 | 952 | 952 | 761 | 2,976 |
+| Review · 0.00 | 2,133 | 3,903 | 3,109 | 0 |
+| **Balanced · 0.60** | 832 | **1,770** | **1,421** | **2,133** |
+| Tight · 0.80 | 938 | 938 | 761 | 2,965 |
 
 For [evaluation](https://worldstrat-realigned.opensr.eu/handbook/guide.html#benchmark), use `benchmark=True` with `split="train"`, `"val"` or `"test"`. This applies the 0.60 cutoff and excludes flagged cross-split overlaps, leaving 1,407 train, 166 validation and 170 test pairs.
 
-Filter by [quality](https://worldstrat-realigned.opensr.eu/handbook/metrics.html#score) or land cover in [`metadata.parquet`](https://worldstrat-realigned.opensr.eu/handbook/manifest.html#fields). `metadata_full.parquet` adds transforms, calibration coefficients and checksums. `revisits.parquet` covers all 62,848 visits.
+Filter by [quality](https://worldstrat-realigned.opensr.eu/handbook/metrics.html#score) or land cover in [`metadata.parquet`](https://worldstrat-realigned.opensr.eu/handbook/manifest.html#fields). `metadata_full.parquet` adds transforms, calibration coefficients and checksums. `revisits.parquet` covers all 62,448 visits.
 
-## Run the notebooks locally or in Colab
+## Run the notebooks locally
 
-Set `LOCAL_RELEASE` in the setup cell or point `WORLDSTRAT_RELEASE` at the directory containing `metadata.parquet`. In Colab, mount that directory first. See the [notebook guide](https://worldstrat-realigned.opensr.eu/handbook/guide.html#colab) for setup instructions.
+The notebooks fetch individual files from [Hugging Face](https://huggingface.co/datasets/simon-donike/worldstrat-realigned/tree/6e02a2a1fc618bc4c06e6bbc441b2614e6a50c54). For offline use, extract the index and all 27 image ZIPs from [Zenodo](https://doi.org/10.5281/zenodo.25525586) to one directory. Set `WORLDSTRAT_RELEASE` to that directory. See the [download and verification instructions](https://worldstrat-realigned.opensr.eu/handbook/guide.html#colab).
 
-| Notebook | What you’ll see | Preview |
-| --- | --- | --- |
-| [Load matching crops](notebooks/01_load_worldstrat_realigned.ipynb) | Compare cutoffs, inspect a pair and build a 4× PyTorch batch. | [Open in Colab ↗](https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/01_load_worldstrat_realigned.ipynb) |
-| [Explore data quality](notebooks/02_quality_and_landcover.ipynb) | Plot retention curves, select one band or a minimum score, and check a pair against all 16 visits. | [Open in Colab ↗](https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/02_quality_and_landcover.ipynb) |
+From the repository root, run
+
+```bash
+uv run --with jupyterlab --with huggingface_hub jupyter lab notebooks/
+```
 
 ## Citation and data rights
 
 > **Please cite both datasets and the original paper.**
 >
-> Simon Donike. *WorldStrat Realigned* v1.1.0. Universitat de València, [OpenSR](https://opensr.eu/). Reserved Zenodo DOI `10.5281/zenodo.25525586`.
+> *WorldStrat Realigned* v1.1.0 by Simon Donike, University of Valencia ([OpenSR](https://opensr.eu/)). [Zenodo DOI 10.5281/zenodo.25525586](https://doi.org/10.5281/zenodo.25525586).
 >
 > Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis. [*The WorldStrat Dataset* v1.1](https://doi.org/10.5281/zenodo.15382551) (2025) and [*Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution*](https://doi.org/10.52202/068431-1884) (NeurIPS 2022).
 

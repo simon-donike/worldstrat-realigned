@@ -7,7 +7,7 @@ message: "Please cite both WorldStrat Realigned and the original WorldStrat v1.1
 authors:
   - family-names: Donike
     given-names: Simon
-    affiliation: "Universitat de València"
+    affiliation: "University of Valencia"
 repository-code: "https://github.com/simon-donike/worldstrat-realigned"
 url: "https://worldstrat-realigned.opensr.eu/"
 abstract: "Developed within the OpenSR project. A single-image super-resolution adaptation of WorldStrat v1.1. Each observed Sentinel-2 input is paired with a spatially registered and spectrally matched SPOT target. Includes quality diagnostics, masks and ESA WorldCover composition. SPOT derivatives are for non-commercial use."

@@ -39,7 +39,7 @@
 </section>
 <section id="pair" data-nav="What’s in a pair?">
   <h2>What’s in a pair?</h2>
-  <p>Each of the <strong>3,928 scenes</strong> has one low-resolution input, one registered target and masks for both grids. The sensors can observe the scene on different days. Even a well-aligned pair can contain real changes on the ground.</p>
+  <p>Each of the <strong>3,903 scenes</strong> has one low-resolution input, one registered target and masks for both grids. The sensors can observe the scene on different days. Even a well-aligned pair can contain real changes on the ground.</p>
   <div class="pair-files">
     <div><code>lr</code><p><strong>Sentinel-2 input</strong> Twelve Level-2A bands on the original WorldStrat grid. The build leaves the samples unchanged.</p></div>
     <div><code>hr</code><p><strong>SPOT target</strong> Red, green, blue and near infrared, registered and color-matched to the selected input. Divide the stored integers by 10,000 to recover reflectance.</p></div>
@@ -51,7 +51,7 @@
 </section>
 <section id="construction" data-nav="How pairs are built">
   <h2>How pairs are built</h2>
-  <p>The build scores <strong>62,848 candidate visits</strong>, 16 per scene, and keeps them in the revisit table. The selected pair then passes through four stages:</p>
+  <p>The revisit table contains <strong>62,448 candidate visits</strong>, 16 per scene. The selected pair then passes through four stages:</p>
   <ol class="reading-list">
     <li><a href="selection.html#masking">Mask unusable pixels</a><p>Identify clouds, shadows and missing coverage before matching.</p></li>
     <li><a href="alignment.html#registration">Register and calibrate SPOT</a><p>Match image structure at a common resolution, then fit a color correction for each band. Inspect the result in the <a href="lab.html">image lab</a>.</p></li>
@@ -61,13 +61,14 @@
 </section>
 <section id="using" data-nav="Choosing a subset">
   <h2>Choosing a subset</h2>
-  <p>All <strong>3,928 pairs</strong> remain available. The default score minimum of 0.60 selects 1,795 pairs overall, including 1,421 training pairs. Set it to 0 to include the 2,133 Review pairs.</p>
+  <p>The release contains <strong>3,903 pairs</strong>. The default score minimum of 0.60 selects 1,770 pairs overall, including 1,421 training pairs. Set it to 0 to include the 2,133 Review pairs.</p>
   <p><a href="metrics.html#score">Try a cutoff on each split</a>, <a href="guide.html#quality-selection">choose a band in Python</a> or <a href="guide.html#colab">download the two notebooks</a>. Changing the filter always keeps the original visit choice.</p>
   <p>The <a href="manifest.html#default-fields">default manifest</a> has 34 fields per pair. The full table keeps all 128 fields for diagnostics, while the revisit table records every candidate. The same scene ID connects all three.</p>
-  <p>For local use, start with the <a href="guide.html#pilot">64-scene pilot</a> or <a href="guide.html#load">load a batch</a>. Read the <a href="guide.html#credits">source licenses</a> before sharing imagery.</p>
+  <p>Get the data from <a href="https://huggingface.co/datasets/simon-donike/worldstrat-realigned">Hugging Face</a> or <a href="https://doi.org/10.5281/zenodo.25525586">Zenodo (DOI 10.5281/zenodo.25525586)</a>. To build it locally, start with the <a href="guide.html#pilot">64-scene pilot</a> or <a href="guide.html#load">load a batch</a>. Read the <a href="guide.html#credits">source licenses</a> before sharing imagery.</p>
 </section>
 
 <section id="release-status" data-nav="Release notes">
   <h2>Dataset v1.1.0</h2>
+  <p>Each scene covers 2.5&nbsp;km². The 3,903 footprints add up to 9,757.5&nbsp;km², or about 9,628&nbsp;km² after counting overlapping areas once. The nominal scale factor from 10&nbsp;m to 1.5&nbsp;m is 6.67×. Use the per-scene scale factors in the <a href="manifest.html#fields">manifest</a> for exact pixel coordinates.</p>
   <p>The <a href="guide.html#benchmark">evaluation subset</a> has 1,743 pairs after filtering by score and split overlap. For citation details, see <a href="guide.html#citation">WorldStrat Realigned and the original WorldStrat dataset</a>.</p>
 </section>

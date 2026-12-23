@@ -6,6 +6,7 @@ import hashlib
 import json
 import shutil
 import tempfile
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -16,12 +17,7 @@ from rasterio.transform import Affine
 
 from . import pipeline, source, worldcover
 from .manifest import PAIR_FIELDS
-from .quality import (
-    CATEGORY_MINIMUMS,
-    DEFAULT_MIN_QUALITY,
-    quality_category,
-    quality_score,
-)
+from .quality import DEFAULT_MIN_QUALITY, quality_category, quality_score
 from .retention import write_retention
 
 
@@ -158,17 +154,34 @@ def _sha256(path: Path) -> str:
 
 
 def _data_card(rows: list[dict[str, Any]], n_revisits: int) -> str:
+    figures = (
+        "https://raw.githubusercontent.com/simon-donike/worldstrat-realigned/"
+        "5920f11a4e1a99f5f8593e1a11868b640a6cdd29/docs/handbook/figures"
+    )
     full_count = len(set(PAIR_FIELDS).union(*(row.keys() for row in rows)))
-    splits = {}
-    for row in rows:
-        splits[row["split"]] = splits.get(row["split"], 0) + 1
-    categories = {
-        label: sum(row.get("quality_category") == label for row in rows)
-        for label in CATEGORY_MINIMUMS
-    }
-    kept = sum(row.get("quality_score", 0) >= DEFAULT_MIN_QUALITY for row in rows)
+    splits = Counter(row["split"] for row in rows)
+    categories = Counter(row.get("quality_category") for row in rows)
+    above_cutoff = [
+        row
+        for row in rows
+        if float(row.get("quality_score") or 0) >= DEFAULT_MIN_QUALITY
+    ]
+    kept = Counter(row["split"] for row in above_cutoff)
+    benchmark = Counter(
+        row["split"]
+        for row in above_cutoff
+        if row["split"] in ("train", "val", "test")
+        and row.get("cross_split_overlap") is False
+    )
     versions = sorted(
         {str(row.get("version")) for row in rows if row.get("version") is not None}
+    )
+    # This DOI identifies the published v1.1.0 release only.
+    doi = "10.5281/zenodo.25525586"
+    doi_link = (
+        f"[Zenodo DOI {doi}](https://doi.org/{doi}). "
+        if rows and all(row.get("version") == "1.1.0" for row in rows)
+        else ""
     )
     sam = [
         float(row["sam_deg"])
@@ -183,20 +196,11 @@ def _data_card(rows: list[dict[str, Any]], n_revisits: int) -> str:
     years = sorted({str(r["lowres_date"])[:4] for r in rows if r.get("lowres_date")})
     sentinel_years = ", ".join(years) or "2017–2022"
     mapped = sum(bool(r.get("worldcover_valid_fraction")) for r in rows)
-    benchmark = {
-        split: sum(
-            r.get("split") == split
-            and float(r.get("quality_score") or 0) >= DEFAULT_MIN_QUALITY
-            and r.get("cross_split_overlap") is False
-            for r in rows
-        )
-        for split in ("train", "val", "test")
-    }
-    benchmark_total = sum(benchmark.values())
     stats = (
-        f"Median SAM: {np.median(sam):.3f} degrees. Median clear fraction: {np.median(clear):.3f}."
+        f"Across all pairs, the median spectral angle is {np.median(sam):.3f}° "
+        f"and the median clear overlap is {np.median(clear):.1%}."
         if sam and clear
-        else "Quality statistics are reported in metadata.parquet."
+        else "See `metadata.parquet` for measurements by scene."
     )
     if any(row.get("projection_method") for row in rows):
         raise ValueError(
@@ -229,195 +233,236 @@ configs:
 
 # WorldStrat Realigned
 
-Each pair contains a 12-band Sentinel-2 L2A observation (10 m) and a registered,
-radiometrically matched SPOT 6/7 RGB-NIR target (1.5 m). The files retain the
-native scene dimensions from [WorldStrat v1.1](https://doi.org/10.5281/zenodo.15382551).
+WorldStrat Realigned is an **independent derivative of [WorldStrat v1.1](https://worldstrat.github.io/)** for single-image super-resolution.
 
-**Non-commercial use for the paired imagery.** Includes material © Airbus DS
-2013–2021. See [license and attribution](#license-and-attribution) and the
-[disclaimer](#disclaimer-and-responsible-use) before use.
-The [field reference](https://worldstrat-realigned.opensr.eu/handbook/manifest.html)
-and [Colab notebooks](https://github.com/simon-donike/worldstrat-realigned/tree/main/notebooks)
-show how to choose a subset and load matching crops.
+For each of **{len(rows):,} scenes**, we select one of 16 **Sentinel-2** visits (10 m, 12 bands)
+and pair it with a **SPOT 6/7** target (1.5 m, RGB and near-infrared). We align SPOT
+to the Sentinel-2 image and match the colors in the four shared bands.
+
+[Explore the imagery](https://worldstrat-realigned.opensr.eu/) · [GitHub](https://github.com/simon-donike/worldstrat-realigned) · [Notebooks](https://github.com/simon-donike/worldstrat-realigned/tree/main/notebooks) · [Field reference](https://worldstrat-realigned.opensr.eu/handbook/manifest.html#fields) · [Citation](#citation)
+
+[![A road crosses the same fields in Sentinel-2 on the left and aligned SPOT on the right.]({figures}/pair.webp)](https://worldstrat-realigned.opensr.eu/?scene=Landcover-730059#compare)
+
+*The satellites captured [Landcover-730059](https://worldstrat-realigned.opensr.eu/?scene=Landcover-730059#compare) one day apart. Follow the road across the join to see how the two images line up.*
+
+**Paired imagery and SPOT previews are for [non-commercial use](#license-and-attribution).**
+SPOT imagery © Airbus DS 2013–2021. Sentinel-2, the original labels and ESA WorldCover retain their separate CC BY 4.0 terms.
+See [responsible use](#disclaimer-and-responsible-use) before sharing site-level results.
 
 ## Load one pair
 
-Install the [Python loader](https://github.com/simon-donike/worldstrat-realigned)
-and `huggingface_hub`. This example resolves the repository revision once,
-then downloads the index, notices and four files for one training scene.
-Reuse the printed SHA to reproduce the same selection.
+With Python 3.12 or 3.13, install the [loader](https://github.com/simon-donike/worldstrat-realigned) and Hub client.
+
+```bash
+pip install huggingface_hub "git+https://github.com/simon-donike/worldstrat-realigned.git@v1.1.0"
+```
+
+This example downloads the index, notices and four GeoTIFFs for the training scene shown above.
+It reads a 128 × 128 Sentinel-2 crop and resizes the same SPOT footprint to 512 × 512.
 
 ```python
-from pathlib import Path
-
 import pandas as pd
 from huggingface_hub import HfApi, hf_hub_download
 from worldstrat_realigned.dataset import read_pair
 
 repo = "simon-donike/worldstrat-realigned"
 revision = HfApi().dataset_info(repo).sha
-print(revision)
+print(revision)  # Save this SHA to reproduce the download.
 
 def fetch(path):
     return hf_hub_download(repo, path, repo_type="dataset", revision=revision)
 
 for name in ("NOTICE.md", "LICENSE.txt", "CITATION.cff"):
     fetch(name)
+
 pairs = pd.read_parquet(fetch("metadata.parquet"))
-train = pairs.loc[
-    pairs["split"].eq("train") & pairs["quality_score"].ge(0.60)
-    & pairs["cross_split_overlap"].eq(False)
-]
-row = train[train.source == "Landcover"].sort_values("id").iloc[0].to_dict()
+row = pairs.loc[pairs["id"].eq("Landcover-730059")].iloc[0].to_dict()
 for key in ("lr", "hr", "qa", "worldcover"):
     row[key] = fetch(row[key])
-sample = read_pair(Path("."), row, window=(0, 0, 128, 128), crop_size_hr=512)
+
+sample = read_pair(".", row, window=(0, 0, 128, 128), crop_size_hr=512)
 print(sample["lr"].shape, sample["hr"].shape)  # (12, 128, 128) (4, 512, 512)
 ```
+
+The files keep their native dimensions. Omit `crop_size_hr` to read native SPOT pixels.
+See the [training guide](https://worldstrat-realigned.opensr.eu/handbook/guide.html#load) for batched crops and masks.
+
+## Choose a training or evaluation split
+
+Use the **`split` column in `metadata.parquet`**. Keep crops and visits from the same
+scene together. The Hub split `scenes` contains all assignments.
+
+| Split | All pairs | Score ≥ {DEFAULT_MIN_QUALITY:.2f} | Benchmark |
+| --- | ---: | ---: | ---: |
+| `train` | {splits["train"]:,} | {kept["train"]:,} | {benchmark["train"]:,} |
+| `val` | {splits["val"]:,} | {kept["val"]:,} | {benchmark["val"]:,} |
+| `test` | {splits["test"]:,} | {kept["test"]:,} | {benchmark["test"]:,} |
+| `unknown` | {splits["unknown"]:,} | {kept["unknown"]:,} | 0 |
+| **Total** | **{len(rows):,}** | **{kept.total():,}** | **{benchmark.total():,}** |
+
+- **For training**, `make_dataloader` starts at `quality_score >= {DEFAULT_MIN_QUALITY:.2f}`.
+  The `WorldStratRealigned` dataset class includes all scores by default.
+- **For the [recommended benchmark](https://worldstrat-realigned.opensr.eu/handbook/guide.html#benchmark)**,
+  pass `benchmark=True` with `split="train"`, `"val"` or `"test"`. This applies the
+  same cutoff, excludes `unknown` and requires `cross_split_overlap == False`.
+
+Nearby scenes can still be correlated. Check how a cutoff changes the mix of land cover and population strata.
+
+## How to read the quality score
+
+`quality_score` ranks matches from 0 to 1. Higher scores mean closer agreement
+between the observations. {stats}
+
+| Band | Score | Pairs in band | What to expect |
+| --- | --- | ---: | --- |
+| Tight | 0.80–1.00 | {categories["tight"]:,} | Closest matches in position and color |
+| Balanced | 0.60 to below 0.80 | {categories["balanced"]:,} | Meets the default training cutoff |
+| Review | Below 0.60 | {categories["review"]:,} | Check dates, masks and alignment before use |
+
+`min_quality="balanced"` includes both Balanced and Tight. Use `quality_category="balanced"`
+for the middle band alone, `min_quality="tight"` for Tight alone or `min_quality=0` for all pairs.
+
+[![Orange Sentinel-2 contours over the original and registered SPOT images of a bend in a road.]({figures}/registration.webp)](https://worldstrat-realigned.opensr.eu/handbook/alignment.html)
+
+*In Landcover-778433, registration reduced the median shift from 0.414 to 0.105 Sentinel-2
+pixels. The pair still falls in Review because the images are 19 days apart and only 74% of the overlap is clear.*
+
+<details>
+<summary>How the pipeline chooses one visit and scores the match</summary>
+
+For each SPOT scene, we choose the Tight visit closest in time, then the closest Balanced
+visit if none are Tight. Ties go to the lower visit number. If all visits fall in Review,
+we take the highest score, breaking ties by clearer coverage, closer date and lower visit number.
+We check the clear mask again after alignment.
+
+Both upper bands require reliable registration and radiometry, at least 90% clear overlap,
+at most 14 days between observations and a 90th-percentile shift of at most 0.5 Sentinel-2 pixels.
+We use the highest band that meets every limit. The mean absolute error (MAE) and spectral
+angle compare the four shared bands on evaluation pixels.
+
+| Band | Median shift | Spectral angle | Four-band proxy MAE |
+| --- | ---: | ---: | ---: |
+| Tight | ≤ 1.5 SPOT pixels | ≤ 3° | ≤ 0.020 |
+| Balanced | ≤ 2.0 SPOT pixels | ≤ 4° | ≤ 0.030 |
+
+Within a band, we multiply the clear fraction by a weighted geometric mean of geometry (40%),
+spectral agreement (40%), timing (10%) and correlation (10%), then scale the result to the
+band's range. The score does not estimate a probability. Missing measurements,
+unreliable fits, invalid dates, cloud model errors or no clear overlap give a score of zero.
+`quality_pass` tracks legacy flags and can disagree with the score.
+
+[Scoring formula](https://worldstrat-realigned.opensr.eu/handbook/metrics.html#score) · [Retention by cutoff](https://worldstrat-realigned.opensr.eu/handbook/quality-retention.svg) · [Counts by split (CSV)](https://worldstrat-realigned.opensr.eu/handbook/quality-retention.csv)
+
+</details>
+
+## Files and bands
+
+Start with `metadata.parquet`. Each path is relative to the dataset root.
+
+| File | Hub config / split | Contents |
+| --- | --- | --- |
+| `metadata.parquet` | `pairs` / `scenes` | {len(rows):,} pairs, {len(PAIR_FIELDS)} fields including paths, dates, split, quality and land cover |
+| `metadata_full.parquet` | `pairs_full` / `scenes` | Same rows in the same order, {full_count} fields including transforms, calibration and checksums |
+| `revisits.parquet` | `revisits` / `visits` | {n_revisits:,} candidate visits with measurements and a `selected` flag |
+
+Join pair `id` to visit `tile` to compare all candidates. Match `n` as well to find the
+selected visit. Missing or conflicting split assignments become `unknown`. The full table
+records the original labels in `source_splits` and the reason in `split_status`.
+
+Each pair has four tiled Cloud-Optimized GeoTIFFs.
+
+| Key | Grid | What to read |
+| --- | --- | --- |
+| `lr` | 10 m | Sentinel-2 L2A, 12 bands of float32 reflectance in B01, B02, B03, B04, B05, B06, B07, B08, B8A, B09, B11, B12 order |
+| `hr` | 1.5 m | SPOT red, green, blue and near-infrared, roughly matching B04, B03, B02 and B08. Divide raw uint16 values by 10,000 once. `read_pair` already does this. |
+| `qa` | 10 m | Bit 0 marks invalid input, bit 1 cloud, bit 2 shadow and bit 3 SPOT support below 98% |
+| `worldcover` | 10 m | ESA WorldCover 2021 class codes, with 0 for missing coverage |
+
+Use both internal validity masks. A zero value alone cannot identify invalid pixels.
+For training, combine clear `qa` pixels with `hr_valid` over the same footprint.
+Bright surfaces can exceed 1.0. The eight other Sentinel-2 bands have no SPOT counterpart.
+
+<details>
+<summary>How to interpret the radiometric measurements</summary>
+
+SPOT combines 6 m multispectral measurements and 1.5 m panchromatic detail. We use
+the paired Sentinel-2 observation to calibrate the target. It can only approximate
+what Sentinel-2 would measure at 1.5 m.
+
+In the full table, `clipped_fraction` counts values outside the stored range [0, 6.5535].
+`area_mae_before` and `area_mae_after` compare raw SPOT values divided by 10,000 and
+the encoded target to Sentinel-2 after area averaging on the same clear pixels.
+These full-scene diagnostics include fitting regions. `sam_deg` and `mae` describe
+the matched low-resolution proxy on evaluation pixels.
+
+</details>
+
+## Land cover
+
+[![Aligned SPOT wetland scene beside its WorldCover map and a breakdown of the five mapped classes.]({figures}/manifest.webp)](https://worldstrat-realigned.opensr.eu/handbook/manifest.html#scene)
+
+*In Landcover-750496, herbaceous wetland covers 52.60% of the scene. Trees account for
+another 25.33%. Use the class percentages when a single label hides that mix.*
+
+**{mapped:,} of {len(rows):,} pairs** have mapped pixels. We sample the 2021 map by nearest neighbor
+on the Sentinel-2 grid, regardless of the image date.
+
+- `worldcover_valid_fraction` gives the mapped share of the whole scene.
+- `worldcover_percentages_json` gives each class's percentage of mapped pixels, including cloudy areas.
+- `worldcover_majority_name` gives the most frequent class. Ties go to the smaller code.
+  The full table adds `worldcover_majority_class` and source tile IDs.
+  With no coverage the majority is null and all percentages are zero.
 
 ## Citation
 
 > **Please cite both datasets and the original paper.**
-> Donike, Simon. *WorldStrat Realigned*, v{", ".join(versions) if versions else "unknown"}.
-> Universitat de València, OpenSR. Cite the exact revision you used.
-> Cornebise, Julien, Ivan Oršolić and Freddie Kalaitzis.
+>
+> *WorldStrat Realigned* v{", ".join(versions) if versions else "unknown"} by Simon Donike, University of Valencia ([OpenSR](https://opensr.eu/)).
+> {doi_link}Cite the exact revision you used.
+>
+> Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis.
 > [*The WorldStrat Dataset*, v1.1](https://doi.org/10.5281/zenodo.15382551) (2025) and
 > [*Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution*](https://doi.org/10.52202/068431-1884) (NeurIPS 2022).
 
-Cite [ESA WorldCover](https://doi.org/10.5281/zenodo.7254221) when using land-cover maps or percentages.
-
-## Release summary
-
-- Pairs: **{len(rows)}**
-- Candidate revisits retained in `revisits.parquet`: **{n_revisits}**
-- At the default training cutoff of {DEFAULT_MIN_QUALITY:.2f} or above: **{kept}** pairs across all splits
-- Mutually exclusive quality categories: `{json.dumps(categories)}`
-- Split counts: `{json.dumps(splits, sort_keys=True)}`
-- Assets: tiled Cloud-Optimized GeoTIFFs, three Parquet indexes
-- Processing version: `{", ".join(versions) if versions else "unknown"}`
-- Recommended benchmark: **{benchmark_total} pairs** after requiring `split` in
-  `train`, `val` or `test`, `quality_score >= {DEFAULT_MIN_QUALITY:.2f}` and
-  `cross_split_overlap == false`. Counts are train **{benchmark["train"]}**,
-  val **{benchmark["val"]}**, test **{benchmark["test"]}**. Do not split crops
-  or visits randomly.
-
-{stats}
-
-Use `metadata.parquet` (configuration `pairs`, split `scenes`) to filter and load scenes.
-Its {len(PAIR_FIELDS)} fields include the four file paths, split and overlap warning,
-dates, location, land cover and quality measurements. `metadata_full.parquet`
-(`pairs_full`, split `scenes`) contains the same rows in the same order. Its {full_count} fields
-include processing diagnostics, transforms, calibration coefficients and file
-checksums. Match the pair `id` to `tile` in
-`revisits.parquet` (`revisits`, split `visits`) and use `n` to identify the selected visit.
-
-Each configuration is a table of records. The paths are relative to the
-dataset root. Filter the **`split` column** before training, even if a Hub
-client calls the entire table `train`. For a conservative evaluation, exclude
-`unknown` and rows with `cross_split_overlap=true` from all partitions.
-Use `benchmark=True` with an explicit training, validation or test split in
-the local loader. Nearby scenes can still be correlated. Quality filtering
-can change the representation of land cover and population strata.
-
-The four HR bands correspond approximately to Sentinel-2 B04, B03, B02 and B08. The other
-eight Sentinel-2 bands remain LR-only because SPOT does not provide equivalent
-spectral channels.
-
-## Quality and QA
-
-Each scene contributes one pair. We take the closest Tight visit in time,
-then the closest Balanced visit if no Tight one exists. Ties use the lower
-visit number. Otherwise we keep the highest scoring Review visit, breaking
-ties by clearer coverage, closer date and lower visit number. We check the
-final warped clear mask before committing the winner. The full time stack
-has measurements in `revisits.parquet`, with one selected visit per scene.
-
-`quality_score` is a match index from 0 to 1, with higher values indicating
-better agreement. Use `min_quality="balanced"` (the loader default) to include
-Balanced and Tight, `min_quality="tight"` for Tight only or `min_quality=0`
-for all. Use `quality_category="balanced"` for the middle band alone.
-See [kept and dropped curves](https://worldstrat-realigned.opensr.eu/handbook/quality-retention.svg) and [counts for each
-split](https://worldstrat-realigned.opensr.eu/handbook/quality-retention.csv) at inclusive cutoffs every 0.01.
-
-| Category | Score | Median shift (SPOT px) | SAM | Four-band proxy MAE |
-| --- | --- | --- | --- | --- |
-| Tight | 0.80 to 1.00 | ≤ 1.5 | ≤ 3° | ≤ 0.020 |
-| Balanced | 0.60 to below 0.80 | ≤ 2.0 | ≤ 4° | ≤ 0.030 |
-| Review | below 0.60 | Remaining pairs | | |
-
-Both upper bands require reliable registration and radiometry, ≥90% clear
-overlap, ≤14 days apart and p90 shift ≤0.5 Sentinel-2 pixels. Use the highest
-band whose limits all hold. The band protects against one good measurement
-hiding a poor one. Within bounds L and U the score is
-`L + (U − L) × clear_fraction × G^0.4 × S^0.4 × T^0.1 × N^0.1`.
-For `f(x) = 1/(1+x²)`, geometry G uses f of the larger of median HR shift / 1.5
-and p90 LR shift / 0.5. Spectral agreement S uses f of the larger of SAM / 3°
-and MAE / 0.020. T is f of the absolute day gap / 14. N is post-registration
-correlation clipped to [0,1]. Missing measurements, unreliable fits, invalid
-dates, cloud model errors or no clear overlap score zero. This is a fixed
-ordering, not a probability. See the [score definition](https://worldstrat-realigned.opensr.eu/handbook/metrics.html#score).
-
-`quality_pass` records absence of legacy flags and can disagree with the score.
-QA raster bits are bit 0 invalid LR, bit 1 cloud, bit 2 shadow and bit 3 HR
-support below 98%. For training, combine clear QA pixels with the HR validity mask.
-
-## Land cover
-
-`worldcover` points to a single-band UInt8 GeoTIFF on the Sentinel-2 grid.
-It samples the 2021 map by nearest neighbor regardless of acquisition date.
-{mapped} of {len(rows)} pairs have mapped pixels. Code 0 means no data.
-`worldcover_majority_class` and `worldcover_majority_name` identify the most
-frequent class, with ties going to the smaller code. Decode
-`worldcover_percentages_json` as a map from class codes to percentages of
-mapped pixels across the entire patch, including cloudy areas.
-`worldcover_valid_fraction` gives the mapped share of the patch. With no
-coverage the majority is null and all percentages are zero. The numeric
-majority code and source tile IDs are in `metadata_full.parquet`.
-
-The sidecars adapt [ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221)
-by Zanaga et al. (2022), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
-(2021) processed by ESA WorldCover consortium.
+If you use the land-cover maps or percentages, also cite Zanaga et al. (2022),
+[ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221).
 
 ## License and attribution
 
-Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis created
-[WorldStrat](https://worldstrat.github.io/). Please cite their
-[NeurIPS 2022 paper](https://doi.org/10.52202/068431-1884) and the
-[v1.1 data release](https://doi.org/10.5281/zenodo.15382551), Zenodo, June 2025.
-The [independent processing code](https://github.com/simon-donike/worldstrat-realigned)
-selects one observation, applies registration and radiometric corrections to
-the SPOT target and derives QA masks and measurements.
+WorldStrat Realigned © Simon Donike to the extent he holds rights in the original dataset
+contributions. This independent adaptation implies no endorsement by the WorldStrat
+authors or data providers.
 
-WorldStrat Realigned © Simon Donike to the extent he holds rights in the
-original dataset contributions. This independent adaptation implies no endorsement by the source
-authors or data providers. The SPOT-derived HR imagery includes material
-© Airbus DS 2013–2021 under
-[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
-Use the paired derivative for non-commercial purposes. Contains modified
-Copernicus Sentinel data {sentinel_years}, processed by Sentinel Hub.
-WorldStrat provides Sentinel-2 imagery and labels under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The paired product's
-license leaves the separate CC BY permissions intact. See `LICENSE.txt`
-for the original terms and `NOTICE.md` in the distribution for component
-credits. When sharing, retain attribution, copyright and license notices,
+- **SPOT imagery, targets and previews.** Includes material © Airbus DS 2013–2021 under
+  [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Use the paired imagery
+  for non-commercial purposes. Commercial use of SPOT material requires separate permission
+  or another legal basis.
+- **Sentinel-2 and original WorldStrat labels.** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  Contains modified Copernicus Sentinel data {sentinel_years}, processed by Sentinel Hub.
+- **Land-cover maps and proportions.** Adapted from ESA WorldCover under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
+  (2021) processed by ESA WorldCover consortium.
+
+See [LICENSE.txt](./LICENSE.txt) for the original terms and [NOTICE.md](./NOTICE.md)
+for component credits. When sharing, retain attribution, copyright and license notices,
 source links, disclaimers and prior change notices. Identify your own changes.
-Commercial use of SPOT material requires separate permission or another
-legal basis. Where scene classification is unavailable, the build
-uses the [CloudSEN12 model](https://huggingface.co/isp-uv-es/cloudsen12_models)
-for cloud and shadow masking. The model weights are excluded.
 
-## Reading the rasters
+<details>
+<summary>Source labels, site selection and cloud masks</summary>
 
-Read LR as float32 reflectance in B01, B02, B03, B04, B05, B06, B07, B08,
-B8A, B09, B11, B12 order. Divide raw uint16 HR samples by 10,000 once.
-Use both internal validity masks. Zero alone does not identify invalid pixels.
-Bright surfaces can exceed 1.0. In the full table, `clipped_fraction` counts values
-outside the stored range [0, 6.5535]. The area_mae_before and area_mae_after
-fields compare raw SPOT DN divided by 10,000 and the encoded target to
-Sentinel-2 after area averaging on the same clear pixels. These full-scene
-diagnostics include fitting regions. The separate sam_deg and mae fields
-describe the matched low-resolution proxy on evaluation pixels.
+WorldStrat derived the LCCS and IPCC classes from [ESA CCI Land Cover](https://cds.climate.copernicus.eu/licences/satellite-land-cover)
+and the settlement classes from the
+[Global Human Settlement Layer (GHSL), GHS-SMOD R2019A](https://doi.org/10.2905/42E8BE89-54FF-464E-BE7B-BF9E64DA5218)
+produced by the European Commission’s Joint Research Centre (JRC).
+The [WorldStrat team](https://papers.nips.cc/paper_files/paper/2022/file/a6fe99561d9eb9c90b322afe664587fd-Supplemental-Datasets_and_Benchmarks.pdf#page=9)
+also used locations from UNHCR, Amnesty International and ASMSpotter to select scenes.
+
+Where scene classification is unavailable, the build uses the
+[CloudSEN12 model](https://huggingface.co/isp-uv-es/cloudsen12_models) for cloud and
+shadow masking. The dataset excludes the model weights.
+
+</details>
 
 ## Disclaimer and responsible use
 
@@ -431,15 +476,7 @@ describes sensitive locations in this georeferenced sample. Consider the
 risks before sharing site-level results. Labels do not establish who is
 present. Copyright licenses do not clear privacy or other third-party rights.
 
-SPOT combines 6 m multispectral measurements and 1.5 m panchromatic detail.
-The HR values approximate the paired observation. They do not measure true
-Sentinel-2 surface reflectance at 1.5 m. The selected observation is also
-used to calibrate its target. Split labels are stored in the split column.
-Missing or conflicting assignments use `unknown`. In the full table,
-`source_splits` keeps every original label and `split_status` records the reason.
-
-See `metadata_full.parquet` for exact
-per-scene provenance and `checksums.sha256` for asset integrity.
+See `metadata_full.parquet` for per-scene provenance and `checksums.sha256` for file integrity.
 """
 
 

@@ -74,17 +74,17 @@
   shape-rendering: crispEdges;
 }
 .oh-bars .before {
-  fill: #b9c5d5;
+  fill: var(--outline);
 }
 .oh-bars .after {
-  fill: var(--accent);
+  fill: var(--orange);
   opacity: 0.86;
 }
 .oh-legend-before {
-  fill: #b9c5d5;
+  fill: var(--outline);
 }
 .oh-legend-after {
-  fill: var(--accent);
+  fill: var(--orange);
 }
 .oh-legend-text {
   fill: var(--ink);

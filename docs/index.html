@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f6f0">
   <title>WorldStrat Realigned · Satellite image pairs</title>
-  <meta name="description" content="Explore 3,928 Sentinel-2 and SPOT pairs. Compare registration and color, try quality cutoffs by split and load a training subset.">
+  <meta name="description" content="WorldStrat Realigned is an independent derivative of WorldStrat v1.1 with 3,903 Sentinel-2 and SPOT pairs. Compare native SPOT and aligned SPOT, try quality cutoffs by split and load a training subset.">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="handbook/brand.css">
   <link rel="stylesheet" href="handbook/quality-retention.css">
-  <link rel="stylesheet" href="style.css?v=1.1.0d">
-  <script src="data.js?v=1.1.0e"></script>
-  <script defer src="site.js?v=1.1.0d"></script>
+  <link rel="stylesheet" href="style.css?v=1.1.0h">
+  <script src="data.js?v=1.1.0f"></script>
+  <script defer src="site.js?v=1.1.0f"></script>
   <script defer src="handbook/quality-retention-ui.js"></script>
 </head>
 <body id="top">
@@ -30,8 +31,8 @@
     <h1 id="name">WorldStrat <em>Realigned</em></h1>
   </div>
   <div class="intro">
-    <p>Compare 10&nbsp;m Sentinel-2 with 1.5&nbsp;m SPOT before and after alignment and color matching.</p>
-    <div class="hero-links"><a href="handbook/index.html">Read the handbook →</a><a href="#quality">Try a quality cutoff ↓</a></div>
+    <p>WorldStrat Realigned is an independent derivative of <a href="https://worldstrat.github.io/">WorldStrat v1.1</a>. Compare 10&nbsp;m Sentinel-2 with aligned SPOT and native SPOT, both at 1.5&nbsp;m.</p>
+    <div class="hero-links"><a href="#access">Get the dataset ↓</a><a href="#quality">Try a quality cutoff ↓</a></div>
   </div>
 </section>
 <section class="wrap explorer" id="compare" aria-label="Scene explorer">
@@ -40,6 +41,11 @@
       <button data-mode="input" aria-pressed="true">Compare</button>
       <button data-mode="registration" aria-pressed="false">Alignment</button>
       <button data-mode="radiometry" aria-pressed="false">Color</button>
+    </div>
+    <div id="cover-controls" hidden>
+      <label><input id="show-cover" type="checkbox"> WorldCover</label>
+      <input id="cover-opacity" type="range" min="0" max="100" value="50" aria-label="WorldCover opacity" disabled>
+      <a href="#cover-panel">Legend ↓</a>
     </div>
     <div id="bands" hidden>
       <div class="band-choice" role="group" aria-label="Color composite" aria-describedby="band-key">
@@ -50,18 +56,19 @@
   </div>
   <div id="viewer" class="viewer" style="--focus-y:16%">
     <div class="stack">
-      <img id="after" alt="Aligned SPOT at native resolution" draggable="false" fetchpriority="high" src="images/04-after.webp?v=1.1.0c">
-      <img id="native" alt="Native SPOT source at 1.5 m" draggable="false" fetchpriority="high" src="images/04-native.webp?v=1.1.0c">
+      <img id="center-image" alt="Aligned SPOT at 1.5 m" draggable="false" fetchpriority="high" src="images/04-after.webp?v=1.1.0c">
+      <img id="after" alt="Native SPOT at 1.5 m" draggable="false" fetchpriority="high" src="images/04-native.webp?v=1.1.0c">
       <img id="before" alt="Sentinel-2 observation at 10 m" draggable="false" fetchpriority="high" src="images/04-lr.webp?v=1.1.0c">
+      <canvas id="cover-layer" width="900" height="900" hidden role="img" aria-label="ESA WorldCover 2021 land cover"></canvas>
     </div>
-    <div class="labels"><b id="left">Sentinel-2 · 10 m</b><b id="middle">Native SPOT · 1.5 m</b><b id="right">Aligned SPOT · 1.5 m</b></div>
+    <div class="labels"><b id="left">Sentinel-2 · 10 m</b><b id="middle">Aligned SPOT · 1.5 m</b><b id="right">Native SPOT · 1.5 m</b></div>
     <div class="divider" aria-hidden="true"><span>↔</span></div>
-    <input id="compare-slider" class="split-input" type="range" min="7" max="93" value="50" step="0.1" aria-label="Move the native SPOT strip">
+    <input id="compare-slider" class="split-input" type="range" min="7" max="93" value="50" step="0.1" aria-label="Move the aligned SPOT strip">
     <button id="zoom" aria-pressed="false" aria-label="Toggle two times magnification">2×</button>
     <span class="scene" id="scene"></span>
   </div>
   <div class="footprint-overlay" id="footprint-overlay" hidden>
-    <svg class="footprint-inset" viewBox="-20 -20 140 140" aria-label="Registered extent of the SPOT scene on the Sentinel-2 grid" role="img">
+    <svg class="footprint-inset" viewBox="-20 -20 140 140" aria-label="Aligned SPOT footprint on the Sentinel-2 grid" role="img">
       <defs>
         <marker id="arrow-head" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 7 3 0 6Z" fill="#ff8756"/></marker>
       </defs>
@@ -79,12 +86,12 @@
     <div class="motion">
       <label for="alignment">Preview the correction <output id="applied" for="alignment">100%</output></label>
       <input id="alignment" type="range" min="0" max="100" value="100" aria-label="Fraction of registration applied to the footprint diagram">
-      <div><span>Original</span><span id="offset-scale"></span><span>Registered</span></div>
+      <div><span>Native SPOT</span><span id="offset-scale"></span><span>Aligned SPOT</span></div>
     </div>
   </div>
   <div class="under">
     <div>
-      <p id="description" aria-live="polite">Drag the native SPOT strip across the scene.</p>
+      <p id="description" aria-live="polite">Drag the aligned SPOT strip across the scene.</p>
       <p id="band-key" hidden>False color shows near-infrared in red, so vegetation often stands out against roofs and roads.</p>
     </div>
     <div class="controls"><button id="prev" aria-label="Previous scene">←</button><span id="counter"></span><button id="next" aria-label="Next scene">→</button></div>
@@ -95,7 +102,7 @@
   </div>
   <div class="strip" id="strip" role="group" aria-label="Choose a landscape"></div>
   <dl id="detail"></dl>
-  <p class="fine" id="credit"><strong id="pair-quality"></strong> <span id="preview-source">The published pair is on the left and right. The center shows original WorldStrat SPOT.</span> <a href="#quality">Filter by score →</a></p>
+  <p class="fine" id="credit"><strong id="pair-quality"></strong> <span id="preview-source">The published pair combines Sentinel-2 on the left with aligned SPOT in the center. Native SPOT is on the right.</span> <a href="#quality">Filter by score →</a></p>
   <section class="scene-card" id="scene-card" hidden aria-labelledby="card-heading">
     <div class="card-title">
       <p class="eyebrow"><i></i> Pair manifest · <span id="record-id"></span></p>
@@ -131,8 +138,8 @@
       <p>We select one of 16 <a href="https://worldstrat.github.io/">WorldStrat</a> visits and keep all 12 Sentinel-2 L2A bands on the 10 m grid. <a href="handbook/pipeline.html#pipeline-map">See the inputs →</a></p>
     </article>
     <article>
-      <h3>SPOT target</h3>
-      <p>We register SPOT and match its RGB and near-infrared bands to Sentinel-2 before export. The loader reads that file directly. <a href="handbook/lab.html#lab-registration">See registration in the lab →</a></p>
+      <h3>Aligned SPOT target</h3>
+      <p>We align native SPOT and match its RGB and near-infrared bands to Sentinel-2 before export. The loader reads that file directly. <a href="handbook/lab.html#lab-registration">See registration in the lab →</a></p>
     </article>
     <article>
       <h3>Masks and land cover</h3>
@@ -145,19 +152,21 @@
   <div class="quality-copy">
     <p class="eyebrow"><i></i> Training selection</p>
     <h2 id="quality-heading">Filter by quality</h2>
-    <p class="lead" id="quality-overview">All 3,928 pairs stay available. The default score cutoff of 0.60 keeps 1,795 pairs across all splits, including 1,421 training pairs.</p>
+    <p class="lead" id="quality-overview">All 3,903 pairs stay available. The default score cutoff of 0.60 keeps 1,770 pairs across all splits, including 1,421 training pairs.</p>
     <table id="band-counts">
       <caption>Each pair belongs to one band</caption>
       <thead><tr><th>Band</th><th>Score</th><th>All splits</th><th>Train</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Tight</th><td>0.80–1.00</td><td id="total-tight">952</td><td id="train-tight">761</td></tr>
-        <tr><th scope="row">Balanced</th><td>0.60 to &lt;0.80</td><td id="total-balanced">843</td><td id="train-balanced">660</td></tr>
+        <tr><th scope="row">Tight</th><td>0.80–1.00</td><td id="total-tight">938</td><td id="train-tight">761</td></tr>
+        <tr><th scope="row">Balanced</th><td>0.60 to &lt;0.80</td><td id="total-balanced">832</td><td id="train-balanced">660</td></tr>
         <tr><th scope="row">Review</th><td>Below 0.60</td><td id="total-review">2,133</td><td id="train-review">1,688</td></tr>
       </tbody>
     </table>
     <p><strong>Minimum score</strong> keeps pairs at or above the cutoff. <strong>Single band</strong> selects one category.</p>
     <p>Within each band, geometry and spectral agreement carry 40% each. The date gap and image correlation carry 10% each. Clear overlap scales the result within the band.</p>
+    <p id="benchmark">Each pair’s metadata includes a <code>split</code> field (train, val, test, or unknown).</p>
     <div class="quality-links">
+      <a href="handbook/guide.html#benchmark">Evaluation protocol →</a>
       <a href="handbook/metrics.html#score">Scoring rules and examples →</a>
       <a href="handbook/guide.html#quality-selection">Load a subset →</a>
       <a href="handbook/quality-retention.csv" download id="curve-download">Counts by split ↓ CSV</a>
@@ -165,22 +174,7 @@
     </div>
   </div>
   <div class="quality-retention" id="quality-retention" hidden></div>
-  <noscript><img src="handbook/quality-retention.svg" alt="The default selection keeps 45.7% of the pairs. Tight keeps 24.2%."></noscript>
-</section>
-<section class="wrap benchmark-section" id="benchmark" aria-labelledby="benchmark-heading">
-  <div>
-    <p class="eyebrow"><i></i> Recommended evaluation</p>
-    <h2 id="benchmark-heading">Evaluation subset</h2>
-  </div>
-  <div class="benchmark-copy">
-    <p>Start with the 1,795 pairs that score at least 0.60. For the recommended benchmark, exclude 30 pairs with unknown splits and 22 with overlapping footprints across known splits. That leaves 1,743 pairs. Use <code>benchmark=True</code> with a known split to apply both checks. The default training loader applies only the score cutoff.</p>
-    <div class="benchmark-counts" role="list" aria-label="Recommended benchmark counts">
-      <div role="listitem"><strong>1,407</strong><span>train</span></div>
-      <div role="listitem"><strong>166</strong><span>validation</span></div>
-      <div role="listitem"><strong>170</strong><span>test</span></div>
-    </div>
-    <a href="handbook/guide.html#benchmark">Read the benchmark protocol →</a>
-  </div>
+  <noscript><img src="handbook/quality-retention.svg" alt="The default cutoff retains 1,770 of 3,903 pairs. The Tight cutoff retains 938."></noscript>
 </section>
 <section class="results" id="results"><div class="wrap">
   <p class="eyebrow"><i></i> <span id="stage">Measured results</span></p>
@@ -193,9 +187,9 @@
 <section id="method" class="wrap method">
   <div><p class="eyebrow"><i></i> Processing</p><h2>From visits <br>to one pair</h2><a class="manual-link" href="handbook/pipeline.html#pipeline-map">Read the dataset pipeline →</a>
     <p class="lead">Each SPOT scene has 16 candidate visits. The selection rules pick one for export.</p>
-    <p class="fine"><code>revisits.parquet</code> records all 62,848 candidates. <a class="manual-link" href="handbook/selection.html#candidate-chart">Compare the 16 visits for one scene →</a></p></div>
+    <p class="fine"><code>revisits.parquet</code> records all 62,448 candidates. <a class="manual-link" href="handbook/selection.html#candidate-chart">Compare the 16 visits for one scene →</a></p></div>
   <ol>
-    <li><h3>Check all 16 visits</h3><p>Mask clouds, shadows and missing pixels. Register SPOT to each candidate and calibrate the common red, green, blue and near-infrared bands.</p></li>
+    <li><h3>Check all 16 visits</h3><p>Mask clouds, shadows and missing pixels. Align native SPOT to each candidate and calibrate the common red, green, blue and near-infrared bands.</p></li>
     <li><h3>Check time and clear overlap</h3><p>Balanced and Tight both require reliable registration and color fitting, dates within 14 days, at least 90% clear overlap and a 90th-percentile shift of at most 0.5 Sentinel-2 pixels.</p></li>
     <li><h3>Check spatial and spectral agreement</h3><p>Tight allows a median shift of up to 1.5 SPOT pixels, a spectral angle of 3° and a four-band proxy MAE of 0.020. Balanced allows up to 2 pixels, 4° and 0.030. Every limit must hold.</p></li>
     <li><h3>Choose the closest qualifying date</h3><p>Take the nearest Tight visit in time, then the nearest Balanced visit if none is Tight. If all visits fall in Review, keep the highest-scoring one. Recheck the final warped footprint before saving.</p></li>
@@ -205,20 +199,30 @@
   <div>
     <p class="eyebrow"><i></i> Dataset access</p>
     <h2 id="access-heading">Use WorldStrat Realigned</h2>
-    <p>The v1.1.0 upload is in progress. You can build a local sample now.</p>
+    <p>The 3,903 pairs cover about 9,628&nbsp;km² worldwide, counting overlapping areas once. Read individual scenes from Hugging Face or download the full dataset from Zenodo. Both include the same rasters, masks and indexes.</p>
   </div>
   <div>
+    <a href="https://huggingface.co/datasets/simon-donike/worldstrat-realigned">Browse on Hugging Face <span>↗</span></a>
+    <a href="https://doi.org/10.5281/zenodo.25525586">Download v1.1.0 on Zenodo · 31.1 GB <span>↗</span></a>
+    <div class="notebook-actions">
+      <strong>01 · Load paired images</strong>
+      <a href="https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/01_load_worldstrat_realigned.ipynb" aria-label="Open notebook 1 in Colab">Open in Colab <span>↗</span></a>
+      <a href="handbook/notebooks/01_load_worldstrat_realigned.ipynb" download aria-label="Download notebook 1">Download <span>↓ .ipynb</span></a>
+    </div>
+    <div class="notebook-actions">
+      <strong>02 · Explore quality and land cover</strong>
+      <a href="https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/02_quality_and_landcover.ipynb" aria-label="Open notebook 2 in Colab">Open in Colab <span>↗</span></a>
+      <a href="handbook/notebooks/02_quality_and_landcover.ipynb" download aria-label="Download notebook 2">Download <span>↓ .ipynb</span></a>
+    </div>
+    <a href="handbook/guide.html#colab">Setup and download instructions <span>→</span></a>
     <a href="handbook/guide.html#pilot">Build a pilot locally <span>→</span></a>
-    <a href="handbook/guide.html#colab">Notebook setup and Colab <span>→</span></a>
-    <a href="handbook/notebooks/01_load_worldstrat_realigned.ipynb" download>01 · Load paired images <span>↓ .ipynb</span></a>
-    <a href="handbook/notebooks/02_quality_and_landcover.ipynb" download>02 · Explore quality and land cover <span>↓ .ipynb</span></a>
     <a href="handbook/guide.html#credits">Citations and licenses <span>→</span></a>
   </div>
 </section>
 </main>
 <footer id="sources"><div class="wrap">
-  <div class="links"><a href="handbook/guide.html#credits">Citations and licenses</a><a href="https://worldstrat.github.io/">Original project ↗</a><a href="https://doi.org/10.5281/zenodo.15382551">WorldStrat v1.1 data ↗</a><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/a6fe99561d9eb9c90b322afe664587fd-Abstract-Datasets_and_Benchmarks.html">NeurIPS paper ↗</a><a href="worldstrat.bib" download>Download BibTeX ↓</a><a href="https://github.com/simon-donike/worldstrat-realigned">Processing code ↗</a><a href="#top">Back to top ↑</a></div>
-  <p>Simon Donike developed WorldStrat Realigned at the Universitat de València within the <a href="https://opensr.eu/">OpenSR project</a>. It is an independent derivative of <a href="https://doi.org/10.5281/zenodo.15382551">WorldStrat v1.1</a> by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis and its <a href="https://doi.org/10.52202/068431-1884">paper</a>. Please cite both datasets and the original paper.</p>
+  <div class="links"><a href="https://doi.org/10.5281/zenodo.25525586">WorldStrat Realigned DOI 10.5281/zenodo.25525586 ↗</a><a href="handbook/guide.html#citation">Citations and licenses</a><a href="https://worldstrat.github.io/">Original project ↗</a><a href="https://doi.org/10.5281/zenodo.15382551">WorldStrat v1.1 data ↗</a><a href="https://proceedings.neurips.cc/paper_files/paper/2022/hash/a6fe99561d9eb9c90b322afe664587fd-Abstract-Datasets_and_Benchmarks.html">NeurIPS paper ↗</a><a href="worldstrat.bib" download>Download BibTeX ↓</a><a href="https://github.com/simon-donike/worldstrat-realigned">Processing code ↗</a><a href="#top">Back to top ↑</a></div>
+  <p>Simon Donike developed WorldStrat Realigned at the University of Valencia within the <a href="https://opensr.eu/">OpenSR project</a>. It is an independent derivative of <a href="https://doi.org/10.5281/zenodo.15382551">WorldStrat v1.1</a> by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis and its <a href="https://doi.org/10.52202/068431-1884">paper</a>. Please cite both datasets and the original paper.</p>
   <p>SPOT imagery includes material © Airbus DS 2013–2021. Its derivatives are for non-commercial use under <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Contains modified Copernicus Sentinel data <span id="sentinel-years">2017–2022</span>, processed by Sentinel Hub. WorldStrat distributes Sentinel-2 imagery and labels under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Previews include cropping, resampling, registration, radiometric adjustments, display stretches, contours and WebP compression. <a href="https://zenodo.org/records/15382551/files/LICENSE.txt">Source license</a>.</p>
   <p>Land-cover maps adapt <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021 v200</a> by Zanaga et al. under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</p>
   <p>Methods draw on <a href="https://doi.org/10.1109/LGRS.2026.3703947">SEN2NEON</a>, <a href="https://doi.org/10.1038/s41597-024-04214-y">SEN2NAIP</a> and <a href="https://doi.org/10.3390/data7070096">SEN2VENµS</a>. We use <a href="https://doi.org/10.1038/s41597-022-01878-2">CloudSEN12</a> for cloud and shadow masking when the scene classification layer is missing.</p>

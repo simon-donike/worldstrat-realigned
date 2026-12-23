@@ -1,6 +1,6 @@
 # WorldStrat Realigned · Data rights and attribution
 
-Simon Donike developed WorldStrat Realigned at the Universitat de València within the [OpenSR project](https://opensr.eu/). It is an independent adaptation of [WorldStrat v1.1](https://doi.org/10.5281/zenodo.15382551) by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis. The original team and data providers have not endorsed this adaptation. Please credit the [paper](https://doi.org/10.52202/068431-1884) and the original dataset alongside this derivative.
+Simon Donike developed WorldStrat Realigned at the University of Valencia within the [OpenSR project](https://opensr.eu/). It is an independent adaptation of [WorldStrat v1.1](https://doi.org/10.5281/zenodo.15382551) by Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis. The original team and data providers have not endorsed this adaptation. Please credit the [paper](https://doi.org/10.52202/068431-1884) and the original dataset alongside this derivative.
 
 **Use the paired imagery for non-commercial purposes only.** The [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en) restriction follows the SPOT content into the aligned targets, previews and other adaptations that incorporate it. A new DOI does not change the upstream licenses.
 
@@ -13,6 +13,8 @@ WorldStrat Realigned © Simon Donike to the extent he holds rights in the origin
 | Land-cover rasters, maps and proportions | Adapted from Zanaga et al. (2022), [ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221). We sampled class codes on the Sentinel-2 grid and summarized mapped areas. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.
+
+WorldStrat’s LCCS and IPCC classes come from [ESA CCI Land Cover](https://cds.climate.copernicus.eu/licences/satellite-land-cover). Its settlement classes come from the [Global Human Settlement Layer (GHSL), GHS-SMOD R2019A](https://doi.org/10.2905/42E8BE89-54FF-464E-BE7B-BF9E64DA5218) produced by the European Commission’s Joint Research Centre (JRC). The [WorldStrat team](https://papers.nips.cc/paper_files/paper/2022/file/a6fe99561d9eb9c90b322afe664587fd-Supplemental-Datasets_and_Benchmarks.pdf#page=9) also used locations from UNHCR, Amnesty International and ASMSpotter to select scenes.
 
 We derived QA masks, registration diagnostics, radiometric fits and ranking scores for these pairs. The package-level non-commercial notice covers use of the combined product. Independently licensed components retain the permissions above. See the [original license file](https://zenodo.org/records/15382551/files/LICENSE.txt), included unchanged in the data distribution, and the [upstream licensing statement](https://github.com/worldstrat/worldstrat#licences). The sources are provided without warranty.
 

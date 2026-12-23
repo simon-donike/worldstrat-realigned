@@ -5,6 +5,8 @@ import os
 import re
 from pathlib import Path
 
+from .source import RELEASE_SIZE
+
 DEFAULT_ROOT = Path(
     os.environ.get("WORLDSTRAT_ROOT", "~/data/worldstrat-realigned")
 ).expanduser()
@@ -93,8 +95,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if getattr(args, "workers", 1) < 1:
         parser.error("workers must be positive")
-    if getattr(args, "limit", None) is not None and not 1 <= args.limit <= 3928:
-        parser.error("limit must be between 1 and 3928")
+    if getattr(args, "limit", None) is not None and not 1 <= args.limit <= RELEASE_SIZE:
+        parser.error(f"limit must be between 1 and {RELEASE_SIZE}")
     source_root = args.root.expanduser().resolve()
     try:
         root = run_root(source_root, getattr(args, "run", None))
@@ -143,7 +145,7 @@ def main(argv=None):
 
         r = validate(
             root,
-            expected_count=args.limit or 3928,
+            expected_count=args.limit or RELEASE_SIZE,
             workers=args.workers,
             replay_cache=source_root / "cache" if args.replay else None,
         )

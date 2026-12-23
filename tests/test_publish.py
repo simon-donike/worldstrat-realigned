@@ -6,7 +6,17 @@ import pyarrow.parquet as pq
 
 from worldstrat_realigned import pipeline
 from worldstrat_realigned.manifest import PAIR_FIELDS, read_pair_indexes
-from worldstrat_realigned.publish import publish
+from worldstrat_realigned.publish import _data_card, publish
+
+
+def test_zenodo_doi_is_specific_to_the_published_version():
+    doi = "https://doi.org/10.5281/zenodo.25525586"
+    released = {"split": "train", "version": "1.1.0"}
+    future = {"split": "train", "version": "1.2.0"}
+    assert doi in _data_card([released], 16)
+    assert doi not in _data_card([future], 16)
+    assert doi not in _data_card([released, future], 32)
+    assert doi not in _data_card([{"split": "train"}], 16)
 
 
 def test_default_fields_match_the_public_reference():
@@ -65,7 +75,16 @@ def test_publish_union_and_mirror(tmp_path):
         "quality_category"
     ].to_pylist() == ["review", "review"]
     card = (release / "README.md").read_text()
-    citation = card.split("## Citation\n", 1)[1].split("## Release summary", 1)[0]
+    intro = card.split("# WorldStrat Realigned\n\n", 1)[1].split("\n\n", 1)[0]
+    assert "independent derivative of [WorldStrat v1.1]" in intro
+    images = re.findall(
+        r"!\[[^\]]+\]\(https://raw\.githubusercontent\.com/simon-donike/"
+        r"worldstrat-realigned/[0-9a-f]{40}/(docs/handbook/figures/[^)]+)\)",
+        card,
+    )
+    assert len(set(images)) >= 2
+    assert all((Path(__file__).parents[1] / path).is_file() for path in images)
+    citation = card.split("## Citation\n", 1)[1].split("\n## ", 1)[0]
     for term in (
         "cite both",
         "Donike",
@@ -85,7 +104,9 @@ def test_publish_union_and_mirror(tmp_path):
         ("pairs_full", "scenes", "metadata_full.parquet"),
         ("revisits", "visits", "revisits.parquet"),
     ]
-    assert "Recommended benchmark: **0 pairs**" in card
+    assert "| `train` | 1 | 0 | 0 |" in card
+    assert "| `val` | 1 | 0 | 0 |" in card
+    assert "| **Total** | **2** | **0** | **0** |" in card
     for notice in (
         "© Airbus DS 2013–2021",
         "© Simon Donike",
@@ -97,7 +118,7 @@ def test_publish_union_and_mirror(tmp_path):
         "NOTICE.md",
         "without warranties",
         "sensitive locations",
-        "cross_split_overlap=true",
+        "cross_split_overlap == False",
     ):
         assert notice in card
 

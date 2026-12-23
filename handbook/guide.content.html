@@ -1,15 +1,37 @@
 <section id="colab" data-nav="Colab and hosting">
   <h2>Start with a pair or the whole manifest</h2>
-  <p>Download a notebook and set <code>LOCAL_RELEASE</code> to the directory containing <code>metadata.parquet</code>. Use the <a href="#pilot">pilot</a> first if storage is limited.</p>
+  <p>Open either notebook in Colab and choose <strong>Runtime → Run all</strong>. A CPU runtime is enough. The first cell installs the loader. Both notebooks fetch only the files they use from <a href="https://huggingface.co/datasets/simon-donike/worldstrat-realigned/tree/6e02a2a1fc618bc4c06e6bbc441b2614e6a50c54">the v1.1.0 revision on Hugging Face</a>.</p>
   <div class="notebook-list">
-    <a href="notebooks/01_load_worldstrat_realigned.ipynb" download><strong>01 &nbsp; Load paired images ↓</strong><span>Compare score cutoffs, inspect a scene and its WorldCover map, then create a two-pair PyTorch batch.</span></a>
-    <a href="notebooks/02_quality_and_landcover.ipynb" download><strong>02 &nbsp; Explore quality ↓</strong><span>Reproduce the retention curves, compare minimums and exact categories, select cropland and check one winner against all 16 visits.</span></a>
+    <div>
+      <strong>01 &nbsp; Load paired images</strong>
+      <span>Inspect a scene and its WorldCover map, then create a two-pair PyTorch batch.</span>
+      <a href="https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/01_load_worldstrat_realigned.ipynb" aria-label="Open notebook 1 in Colab">Open in Colab ↗</a>
+      <a href="notebooks/01_load_worldstrat_realigned.ipynb" download aria-label="Download notebook 1">Download .ipynb ↓</a>
+    </div>
+    <div>
+      <strong>02 &nbsp; Explore quality and land cover</strong>
+      <span>Plot retention curves, select cropland and compare one scene’s 16 visits.</span>
+      <a href="https://colab.research.google.com/github/simon-donike/worldstrat-realigned/blob/main/notebooks/02_quality_and_landcover.ipynb" aria-label="Open notebook 2 in Colab">Open in Colab ↗</a>
+      <a href="notebooks/02_quality_and_landcover.ipynb" download aria-label="Download notebook 2">Download .ipynb ↓</a>
+    </div>
   </div>
-  <p>In Colab, mount the release directory and run the setup cell. Record your data revision and selection settings.</p>
+  <p>For a local Jupyter session, run this from the repository root.</p>
+  <pre><code class="language-bash">uv run --with jupyterlab --with huggingface_hub jupyter lab notebooks/</code></pre>
+  <h3>Download the full dataset</h3>
+  <p>Save the index ZIP, all 27 image ZIPs and <code>SHA256SUMS</code> from <a href="https://doi.org/10.5281/zenodo.25525586">Zenodo</a> in one folder. Allow about 63&nbsp;GB for both the archives and extracted files. Each numbered ZIP contains complete scenes. The index includes all three Parquet files, the licenses and the list of file checksums.</p>
+  <pre><code class="language-bash">sha256sum -c SHA256SUMS
+mkdir -p release
+for archive in worldstrat-realigned-*.zip
+do
+  unzip -q "$archive" -d release
+done
+export WORLDSTRAT_RELEASE="$PWD/release"
+(cd "$WORLDSTRAT_RELEASE" &amp;&amp; sha256sum -c checksums.sha256)</code></pre>
+  <p>Run the notebooks in that environment or set <code>LOCAL_RELEASE</code> to the directory containing <code>metadata.parquet</code>.</p>
 </section>
 <section id="build" data-nav="Full build">
-  <h2>Build the full dataset</h2>
-  <p>WorldStrat Realigned downloads Sentinel-2 visits, SPOT targets and metadata, then writes a self-contained release. The build is CPU-only. Install <a href="https://docs.astral.sh/uv/">uv</a> and run this from the repository root:</p>
+  <h2>Build from WorldStrat source files</h2>
+  <p>The downloader and builder use the same 3,903 scene IDs, in the same order, as the published <code>metadata.parquet</code>. A pilot takes the first scenes in that order. The build is CPU-only. Install <a href="https://docs.astral.sh/uv/">uv</a> and run this from the repository root:</p>
   <blockquote><p><strong>First time?</strong> Start with the <a href="#pilot">64-scene pilot</a>. Allow about 60 GB of downloads and 120 GB of working space for a full build. SPOT derivatives are for <a href="#credits">non-commercial use</a>.</p></blockquote>
   <pre><code class="language-bash">git clone https://github.com/simon-donike/worldstrat-realigned.git
 cd worldstrat-realigned
@@ -69,9 +91,9 @@ print(batch["id"])</code></pre>
   <div class="table-wrap"><table class="numbers">
     <thead><tr><th>Minimum</th><th>Train</th><th>Validation</th><th>Test</th><th>Unknown</th><th>Total</th></tr></thead>
     <tbody>
-      <tr><th scope="row">All · 0.00</th><td>3,109</td><td>387</td><td>383</td><td>49</td><td>3,928</td></tr>
-      <tr><th scope="row">Balanced · 0.60</th><td>1,421</td><td>168</td><td>176</td><td>30</td><td>1,795</td></tr>
-      <tr><th scope="row">Tight · 0.80</th><td>761</td><td>85</td><td>90</td><td>16</td><td>952</td></tr>
+      <tr><th scope="row">All · 0.00</th><td>3,109</td><td>387</td><td>383</td><td>24</td><td>3,903</td></tr>
+      <tr><th scope="row">Balanced · 0.60</th><td>1,421</td><td>168</td><td>176</td><td>5</td><td>1,770</td></tr>
+      <tr><th scope="row">Tight · 0.80</th><td>761</td><td>85</td><td>90</td><td>2</td><td>938</td></tr>
     </tbody>
   </table></div>
   <p>Use <code>min_quality</code> for an inclusive cutoff and <code>quality_category</code> for exactly one band. Pass only one selector at a time. This example reads metadata without opening any rasters.</p>
@@ -160,9 +182,9 @@ print(crop["hr"][:, valid_hr].shape)</code></pre>
   <h2>Read the release files</h2>
   <p>The loader uses <code>pairs</code> by default. <code>pairs_full</code> adds diagnostics and <code>revisits</code> contains all candidate visits. The <code>split</code> column is authoritative.</p>
   <div class="table-wrap"><table><thead><tr><th>Configuration</th><th>File</th><th>Rows</th><th>Meaning</th></tr></thead><tbody>
-    <tr><th><code>pairs</code></th><td><code>metadata.parquet</code></td><td>3,928</td><td>Compact selected-scene index</td></tr>
-    <tr><th><code>pairs_full</code></th><td><code>metadata_full.parquet</code></td><td>3,928</td><td>Selected scenes with full diagnostics</td></tr>
-    <tr><th><code>revisits</code></th><td><code>revisits.parquet</code></td><td>62,848</td><td>16 candidate visits per scene</td></tr>
+    <tr><th><code>pairs</code></th><td><code>metadata.parquet</code></td><td>3,903</td><td>Compact selected-scene index</td></tr>
+    <tr><th><code>pairs_full</code></th><td><code>metadata_full.parquet</code></td><td>3,903</td><td>Selected scenes with full diagnostics</td></tr>
+    <tr><th><code>revisits</code></th><td><code>revisits.parquet</code></td><td>62,448</td><td>16 candidate visits per scene</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><table><thead><tr><th>Path</th><th>Purpose</th></tr></thead><tbody>
     <tr><th><code>metadata.parquet</code></th><td>One selected pair per tile with <a href="manifest.html#fields">34 fields</a> for filtering and loading</td></tr>
@@ -193,7 +215,7 @@ if len(train):
     patch = read_pair(root, train.iloc[0], window=(8, 8, 96, 96))
     clear_built_up = (patch["worldcover"] == 50) &amp; (patch["qa"] == 0)
     print(clear_built_up.sum())</code></pre>
-  <p><code>worldcover_valid_fraction</code> gives mapped coverage. In the full release, 3,906 patches have complete coverage; 22 Antarctic patches have none.</p>
+  <p><code>worldcover_valid_fraction</code> gives mapped coverage. The map covers 3,881 patches completely. The 22 Antarctic patches have no coverage.</p>
   <details><summary>WorldCover class codes</summary>
     <p>10 tree cover, 20 shrubland, 30 grassland, 40 cropland, 50 built-up, 60 bare or sparse vegetation, 70 snow and ice, 80 permanent water, 90 herbaceous wetland, 95 mangroves and 100 moss and lichen. See the <a href="https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200#bands">class table</a> for the map legend.</p>
   </details>
@@ -201,16 +223,16 @@ if len(train):
 
 <section id="splits" data-nav="Split assignments">
   <h2>Filter before you train</h2>
-  <p>Both pair tables keep all 3,928 pairs and the same <code>train</code>, <code>val</code>, <code>test</code> and <code>unknown</code> labels. Filter on <code>quality_score</code> before training.</p>
+  <p>Both pair tables keep all 3,903 pairs and the same <code>train</code>, <code>val</code>, <code>test</code> and <code>unknown</code> labels. Filter on <code>quality_score</code> before training.</p>
   <div class="table-wrap"><table><thead><tr><th>Split</th><th>All scenes</th><th>Filter expression</th></tr></thead><tbody>
     <tr><th>Train</th><td>3,109</td><td><code>split == "train"</code></td></tr>
     <tr><th>Validation</th><td>387</td><td><code>split == "val"</code></td></tr>
     <tr><th>Test</th><td>383</td><td><code>split == "test"</code></td></tr>
-    <tr><th>Unknown</th><td>49</td><td><code>split == "unknown"</code></td></tr>
+    <tr><th>Unknown</th><td>24</td><td><code>split == "unknown"</code></td></tr>
   </tbody></table></div>
-  <p>WorldStrat v1.1 has 38 unassigned and 11 conflicting scenes; all 49 use <code>split="unknown"</code>. Use <code>cross_split_overlap</code> to exclude footprints intersecting another split.</p>
+  <p>The 24 scenes with missing or conflicting assignments use <code>split="unknown"</code>. Use <code>cross_split_overlap</code> to exclude footprints intersecting another split.</p>
   <h3 id="benchmark" data-nav="Evaluation subset">Reproduce the recommended evaluation subset</h3>
-  <p>By default the training loader and retention curves apply the score cutoff alone. For evaluation, also require a known split and exclude footprints flagged for overlap with another split. Starting from the 1,795 pairs at 0.60, that removes 30 unknown assignments and 22 flagged pairs across the three known splits. The remaining <strong>1,743 pairs</strong> comprise 1,407 train, 166 validation and 170 test scenes.</p>
+  <p>By default the training loader and retention curves apply the score cutoff alone. For evaluation, also require a known split and exclude footprints flagged for overlap with another split. Of the 1,770 pairs at 0.60, 5 have unknown assignments and 22 in known splits have flagged overlaps. The remaining <strong>1,743 pairs</strong> comprise 1,407 train, 166 validation and 170 test scenes.</p>
   <p>Pass <code>benchmark=True</code> to <code>WorldStratRealigned</code> or <code>make_dataloader</code> with a known split. This option includes its own score cutoff. Use it alone, without <code>min_quality</code>, <code>quality_category</code> or <code>quality_only</code>.</p>
   <pre><code class="language-python">from worldstrat_realigned.cli import DEFAULT_ROOT
 from worldstrat_realigned.dataset import WorldStratRealigned, make_dataloader
@@ -240,7 +262,7 @@ python3 -m http.server 8800 --bind 127.0.0.1 --directory docs</code></pre>
   <h2>Cite WorldStrat Realigned</h2>
   <blockquote>
     <p><strong>Please cite both datasets and the original paper.</strong></p>
-    <p>Simon Donike. <em>WorldStrat Realigned</em> v1.1.0. Universitat de València, OpenSR. Reserved Zenodo DOI <code>10.5281/zenodo.25525586</code>.</p>
+    <p><em>WorldStrat Realigned</em> v1.1.0 by Simon Donike, University of Valencia (<a href="https://opensr.eu/">OpenSR</a>). <a href="https://doi.org/10.5281/zenodo.25525586">Zenodo DOI 10.5281/zenodo.25525586</a>.</p>
     <p>Julien Cornebise, Ivan Oršolić and Freddie Kalaitzis. <a href="https://doi.org/10.5281/zenodo.15382551"><em>The WorldStrat Dataset</em> v1.1</a> (2025) and <a href="https://doi.org/10.52202/068431-1884"><em>Open High-Resolution Satellite Imagery: The WorldStrat Dataset – With Application to Super-Resolution</em></a> (NeurIPS 2022).</p>
   </blockquote>
   <p><a href="worldstrat.bib" download>Download BibTeX</a> · <a href="https://github.com/simon-donike/worldstrat-realigned/blob/main/CITATION.cff">CITATION.cff</a></p>

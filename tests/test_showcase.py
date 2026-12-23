@@ -55,8 +55,9 @@ def test_published_gallery_has_matching_images_and_captions():
     assert opening["id"] == "Landcover-771274"
     assert opening["qualityCategory"] == "tight"
     html = (docs / "index.html").read_text()
-    for stage in ("lr", "native", "after"):
-        assert f'src="{opening["path"]}-{stage}.webp' in html
+    for layer, stage in (("before", "lr"), ("center-image", "after"), ("after", "native")):
+        image = html.split(f'<img id="{layer}"', 1)[1].split(">", 1)[0]
+        assert f'src="{opening["path"]}-{stage}.webp' in image
     assert f'--focus-y:{opening["focusY"]}%' in html
     for scene in scenes:
         assert (scene["title"], scene["landmark"]) == SHOWCASE[scene["id"]]
@@ -98,8 +99,10 @@ def test_explorer_opens_on_release_rasters_and_only_changes_bands_manually():
     html = (docs / "index.html").read_text()
     script = (docs / "site.js").read_text()
     assert 'data-mode="input" aria-pressed="true"' in html
-    assert "input: ['lr', 'native', 'after'" in script
-    assert "registration: ['initial', 'registered'" in script
+    assert "input: ['lr', 'after', 'native'" in script
+    assert 'id="middle">Aligned SPOT' in html
+    assert 'id="right">Native SPOT' in html
+    assert "registration: ['initial', 'registered', 'Native SPOT', 'Aligned SPOT'" in script
     assert "radiometry: ['before', 'after'" in script
     viewer = html.split('id="viewer"', 1)[1].split('id="footprint-overlay"', 1)[0]
     assert viewer.count('type="range"') == 1

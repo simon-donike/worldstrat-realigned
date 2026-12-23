@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
   <title>Registration and color · WorldStrat Realigned Docs</title>
   <meta name="description" content="How we register SPOT to Sentinel-2 and calibrate the four shared bands.">
-  <link rel="icon" href="layers.svg" type="image/svg+xml">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="handbook.css">
   <script defer src="search-index.js"></script>
   <script defer src="reader.js"></script>
@@ -15,7 +17,7 @@
 <header class="masthead">
   <div class="topbar">
     <button class="menu-button icon-button" aria-label="Toggle chapters" aria-controls="chapters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-    <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt=""> WorldStrat <span>Realigned</span> <small>Docs</small></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
       <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -45,7 +47,7 @@
   <main id="main">
     <div class="breadcrumb"><span>Dataset construction</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Registration and color</div>
     <h1>Registration and color</h1>
-    <p class="intro">How we register SPOT to Sentinel-2 and calibrate the four shared bands.</p>
+    <p class="intro">WorldStrat Realigned is an independent derivative of <a href="https://worldstrat.github.io/">WorldStrat v1.1</a>. How we register SPOT to Sentinel-2 and calibrate the four shared bands.</p>
     <details class="mobile-outline"><summary>On this page</summary><a href="#alignment-overview">The two grids</a><a href="#masking">Clouds and shadows</a><a href="#proxy">Sensor resolution</a><a href="#registration">Geometric registration</a><a href="#radiometry">Color calibration</a><a href="#selection">Revisit selection</a><a href="#replay">Replay and sources</a></details>
     <article>
       <section id="alignment-overview" data-nav="The two grids">
@@ -89,7 +91,7 @@
   <p>The algorithm measures normalized cross-correlation (NCC) on the valid overlap before and after the matrix transform. It discards the transform if correlation decreases, falls below 0.15 or cannot be measured. With at least nine usable fitting matches and six check points, a translation or affine matrix can then receive a regularized 9 × 9 local inverse-displacement field. Field gradients are bounded to 0.5 pixels between neighboring grid nodes. The field must reduce check-set median by more than 10% and 0.01 pixels, reduce its 90th percentile, and improve overlap NCC by more than 0.0005. The accepted warp is applied once to SPOT with cubic interpolation. Invalid borders are propagated through the HR mask.</p>
   <p>Registration is reliable with ≥3 fitting matches and check points, post-warp NCC &gt;0.35, median residual &lt;0.6 LR pixels, p90 &lt;1.5 LR pixels and central shift &lt;15 LR pixels. Pair quality is stricter: median ≤1 HR pixel and p90 ≤0.5 LR pixels.</p>
   <p>The manifest stores <code>warp_matrix</code> as a row-major forward affine, optional <code>inverse_field_lr</code> as a 9 × 9 × 2 field in LR pixels, and <code>dx_lr</code>/<code>dy_lr</code> as the central correction. Positive x points right and positive y points down. The local field is flattened in row-major order. It adds offsets to the inverse affine sampling coordinates on the destination grid.</p>
-  <blockquote><p><strong>How often does the extra flexibility help?</strong> Of 3,928 selected visits, 2,276 used translation, 238 affine and 1,082 a local field. Another 17 used phase alone and 315 retained the published placement. <a href="https://worldstrat-realigned.opensr.eu/#compare">Inspect the Alignment tab</a> to see the central displacement and the footprint diagram.</p></blockquote>
+  <blockquote><p><strong>How often does the extra flexibility help?</strong> Of 3,903 selected visits, 2,264 used translation, 237 affine and 1,070 a local field. Another 17 used phase alone and 315 retained the published placement. <a href="https://worldstrat-realigned.opensr.eu/#compare">Inspect the Alignment tab</a> to see the central displacement and the footprint diagram.</p></blockquote>
 </section>
 
 <section id="radiometry" data-nav="Color calibration">
@@ -111,7 +113,7 @@
   <p>The pipeline scores all 16 revisits independently. It chooses the closest <strong>Tight</strong> visit by absolute day difference. If none qualifies, it chooses the closest <strong>Balanced</strong> visit. An equal time gap favors the lower visit number. Both categories require reliable fits, at least 90% clear overlap, a gap of at most 14 days and a 90th-percentile residual of at most 0.5 LR pixels. The <a href="metrics.html#score">score definition</a> gives the median shift, spectral angle and brightness error limits.</p>
   <p>If all visits are <strong>Review</strong>, the highest score wins, then clearer overlap, shorter gap and lower visit number. This keeps one pair per scene and may select outside 14 days.</p>
   <p>The pipeline checks the leading visit against the actual warped SPOT footprint. If the reduced clear area changes the ranking it checks the new leader before saving the pair. Encoding scales reflectance by 10,000 and rounds to UInt16. Bright values above 1.0 survive up to 6.5535. The manifest records out-of-range values in <code>clipped_fraction</code>.</p>
-  <p>The default cutoff of 0.60 includes 1,795 pairs across all splits. Of these, 1,421 are train, 168 validation, 176 test and 30 <a href="guide.html#splits">unknown</a>. All 3,928 remain available. See the <a href="selection.html#scoring">revisit example</a> and check for cross-split overlaps before evaluation.</p>
+  <p>The default cutoff of 0.60 includes 1,770 pairs across all splits. Of these, 1,421 are train, 168 validation, 176 test and 5 <a href="guide.html#splits">unknown</a>. All 3,903 remain available. See the <a href="selection.html#scoring">revisit example</a> and check for cross-split overlaps before evaluation.</p>
 </section>
 <section id="replay" data-nav="Replay and sources">
   <h2>Replay a build</h2>

@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
   <title>Overview · WorldStrat Realigned Docs</title>
-  <meta name="description" content="Version 1.1.0 pairs 3,928 Sentinel-2 observations with higher-resolution SPOT targets for single-image super-resolution. Each pair comes with a score from 0 to 1.">
-  <link rel="icon" href="layers.svg" type="image/svg+xml">
+  <meta name="description" content="Version 1.1.0 pairs 3,903 Sentinel-2 observations with higher-resolution SPOT targets for single-image super-resolution. Each pair comes with a score from 0 to 1.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="handbook.css">
   <link rel="stylesheet" href="overview.css">
   <script defer src="overview.js"></script>
@@ -17,7 +19,7 @@
 <header class="masthead">
   <div class="topbar">
     <button class="menu-button icon-button" aria-label="Toggle chapters" aria-controls="chapters" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-    <a class="brand" href="index.html"><img src="layers.svg" width="32" height="32" alt="">WorldStrat Realigned<span>Docs</span></a>
+    <a class="brand" href="index.html"><img src="mark.svg" width="36" height="36" alt=""> WorldStrat <span>Realigned</span> <small>Docs</small></a>
     <button class="find" aria-label="Search documentation" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6"/></svg><span>Search documentation</span><kbd>Ctrl K</kbd></button>
     <nav class="utility" aria-label="Project links">
       <a href="https://worldstrat-realigned.opensr.eu/">Image explorer <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
@@ -46,8 +48,8 @@
   </nav>
   <main id="main">
     <div class="breadcrumb"><span>Getting started</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg> Overview</div>
-    <h1>WorldStrat Realigned</h1>
-    <p class="intro">Version 1.1.0 pairs 3,928 Sentinel-2 observations with higher-resolution SPOT targets for single-image super-resolution. Each pair comes with a score from 0 to 1.</p>
+    <h1>WorldStrat <em>Realigned</em></h1>
+    <p class="intro">WorldStrat Realigned is an independent derivative of <a href="https://worldstrat.github.io/">WorldStrat v1.1</a>. Version 1.1.0 pairs 3,903 Sentinel-2 observations with higher-resolution SPOT targets for single-image super-resolution. Each pair comes with a score from 0 to 1.</p>
     <details class="mobile-outline"><summary>On this page</summary><a href="#compare">Inspect a pair</a><a href="#pair">What’s in a pair?</a><a href="#construction">How pairs are built</a><a href="#using">Choosing a subset</a><a href="#release-status">Release notes</a></details>
     <article>
       <section id="compare" data-nav="Inspect a pair">
@@ -91,7 +93,7 @@
 </section>
 <section id="pair" data-nav="What’s in a pair?">
   <h2>What’s in a pair?</h2>
-  <p>Each of the <strong>3,928 scenes</strong> has one low-resolution input, one registered target and masks for both grids. The sensors can observe the scene on different days. Even a well-aligned pair can contain real changes on the ground.</p>
+  <p>Each of the <strong>3,903 scenes</strong> has one low-resolution input, one registered target and masks for both grids. The sensors can observe the scene on different days. Even a well-aligned pair can contain real changes on the ground.</p>
   <div class="pair-files">
     <div><code>lr</code><p><strong>Sentinel-2 input</strong> Twelve Level-2A bands on the original WorldStrat grid. The build leaves the samples unchanged.</p></div>
     <div><code>hr</code><p><strong>SPOT target</strong> Red, green, blue and near infrared, registered and color-matched to the selected input. Divide the stored integers by 10,000 to recover reflectance.</p></div>
@@ -103,7 +105,7 @@
 </section>
 <section id="construction" data-nav="How pairs are built">
   <h2>How pairs are built</h2>
-  <p>The build scores <strong>62,848 candidate visits</strong>, 16 per scene, and keeps them in the revisit table. The selected pair then passes through four stages:</p>
+  <p>The revisit table contains <strong>62,448 candidate visits</strong>, 16 per scene. The selected pair then passes through four stages:</p>
   <ol class="reading-list">
     <li><a href="selection.html#masking">Mask unusable pixels</a><p>Identify clouds, shadows and missing coverage before matching.</p></li>
     <li><a href="alignment.html#registration">Register and calibrate SPOT</a><p>Match image structure at a common resolution, then fit a color correction for each band. Inspect the result in the <a href="lab.html">image lab</a>.</p></li>
@@ -113,14 +115,15 @@
 </section>
 <section id="using" data-nav="Choosing a subset">
   <h2>Choosing a subset</h2>
-  <p>All <strong>3,928 pairs</strong> remain available. The default score minimum of 0.60 selects 1,795 pairs overall, including 1,421 training pairs. Set it to 0 to include the 2,133 Review pairs.</p>
+  <p>The release contains <strong>3,903 pairs</strong>. The default score minimum of 0.60 selects 1,770 pairs overall, including 1,421 training pairs. Set it to 0 to include the 2,133 Review pairs.</p>
   <p><a href="metrics.html#score">Try a cutoff on each split</a>, <a href="guide.html#quality-selection">choose a band in Python</a> or <a href="guide.html#colab">download the two notebooks</a>. Changing the filter always keeps the original visit choice.</p>
   <p>The <a href="manifest.html#default-fields">default manifest</a> has 34 fields per pair. The full table keeps all 128 fields for diagnostics, while the revisit table records every candidate. The same scene ID connects all three.</p>
-  <p>For local use, start with the <a href="guide.html#pilot">64-scene pilot</a> or <a href="guide.html#load">load a batch</a>. Read the <a href="guide.html#credits">source licenses</a> before sharing imagery.</p>
+  <p>Get the data from <a href="https://huggingface.co/datasets/simon-donike/worldstrat-realigned">Hugging Face</a> or <a href="https://doi.org/10.5281/zenodo.25525586">Zenodo (DOI 10.5281/zenodo.25525586)</a>. To build it locally, start with the <a href="guide.html#pilot">64-scene pilot</a> or <a href="guide.html#load">load a batch</a>. Read the <a href="guide.html#credits">source licenses</a> before sharing imagery.</p>
 </section>
 
 <section id="release-status" data-nav="Release notes">
   <h2>Dataset v1.1.0</h2>
+  <p>Each scene covers 2.5&nbsp;km². The 3,903 footprints add up to 9,757.5&nbsp;km², or about 9,628&nbsp;km² after counting overlapping areas once. The nominal scale factor from 10&nbsp;m to 1.5&nbsp;m is 6.67×. Use the per-scene scale factors in the <a href="manifest.html#fields">manifest</a> for exact pixel coordinates.</p>
   <p>The <a href="guide.html#benchmark">evaluation subset</a> has 1,743 pairs after filtering by score and split overlap. For citation details, see <a href="guide.html#citation">WorldStrat Realigned and the original WorldStrat dataset</a>.</p>
 </section>
 

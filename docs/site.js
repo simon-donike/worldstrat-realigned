@@ -2,9 +2,9 @@
 
 const $ = id => document.getElementById(id);
 const modes = {
-  input: ['lr', 'native', 'after', 'Sentinel-2 · 10 m', 'Native SPOT · 1.5 m', 'Aligned SPOT · 1.5 m', 'Drag the native SPOT strip across the scene.'],
-  registration: ['initial', 'registered', 'Native SPOT', 'Registered SPOT', 'Orange lines mark Sentinel-2 edges. Drag the divider to see which roads and roofs move into place.'],
-  radiometry: ['before', 'after', 'Registered SPOT', 'Color-matched SPOT', 'Both images are aligned. Drag the divider to see how calibration changes the colors.']
+  input: ['lr', 'after', 'native', 'Sentinel-2 · 10 m', 'Aligned SPOT · 1.5 m', 'Native SPOT · 1.5 m', 'Drag the aligned SPOT strip across the scene.'],
+  registration: ['initial', 'registered', 'Native SPOT', 'Aligned SPOT', 'Orange lines mark Sentinel-2 edges. Drag the divider to see which roads and roofs move into place.'],
+  radiometry: ['before', 'after', 'Aligned SPOT · Before color matching', 'Aligned SPOT · After color matching', 'Both images are aligned. Drag the divider to see how calibration changes the colors.']
 };
 const label = scene => scene.title || scene.label || scene.id;
 const fmt = (v, unit='', digits=2) => Number.isFinite(v) ? v.toFixed(digits) + unit : '—';
@@ -18,9 +18,7 @@ const text = (tag, value) => {
 function renderQuality(data) {
   const stats = data.retention;
   if (data.version) $('release-version').textContent = '· v' + data.version;
-  // The release notes and evaluation counts refer to the full v1.1.0 build.
   if (data.stage === 'pilot' || !stats) {
-    $('benchmark').hidden = true;
     $('curve-download').textContent = 'Full release ↓ CSV';
     $('curve-figure').textContent = 'Full release curves ↗';
   }
@@ -53,7 +51,7 @@ function renderResults(data) {
   }
   const total = data.count.toLocaleString('en');
   $('stage').textContent = (data.stage === 'pilot' ? 'Pilot' : 'Full release') +
-    (data.version ? ' · v' + data.version : '') + ' · Before and after';
+    (data.version ? ' · v' + data.version : '') + ' · Native SPOT and aligned SPOT';
   $('coverage').textContent = 'We compared ' + data.candidates.toLocaleString('en') +
     ' Sentinel-2 visits and selected one for each of ' + total + ' SPOT scenes. These medians cover all quality bands. ' +
     'We could measure local shifts in ' + data.measured.toLocaleString('en') + ' scenes.';
@@ -80,7 +78,33 @@ function renderResults(data) {
   }
 }
 
+const coverMap = $('cover-map');
+const layer = $('cover-layer');
+const showCover = $('show-cover');
+const opacity = $('cover-opacity');
+
+function updateCover() {
+  opacity.disabled = !showCover.checked;
+  layer.hidden = !showCover.checked || coverMap.hidden || !coverMap.naturalWidth;
+  layer.style.opacity = opacity.valueAsNumber / 100;
+}
+showCover.onchange = opacity.oninput = updateCover;
+coverMap.onload = () => {
+  // Gallery previews stretch the full Sentinel-2 grid onto a square SPOT frame
+  // before the viewer applies its responsive crop and zoom.
+  const context = layer.getContext('2d');
+  context.clearRect(0, 0, layer.width, layer.height);
+  context.imageSmoothingEnabled = false;
+  context.drawImage(coverMap, 0, 0, layer.width, layer.height);
+  updateCover();
+};
+coverMap.onerror = () => {
+  layer.hidden = $('cover-controls').hidden = true;
+};
+
 function renderManifest(s) {
+  layer.hidden = true;
+  $('cover-controls').hidden = coverMap.hidden = !s.cover?.map;
   const panel = $('scene-card');
   panel.hidden = !s.cover && !Number.isFinite(s.qualityScore);
   if (panel.hidden) return;
@@ -100,11 +124,9 @@ function renderManifest(s) {
   $('record-angle').textContent = fmt(s.samAfter, '°');
   $('cover-panel').hidden = !s.cover;
   if (!s.cover) return;
-  const map = $('cover-map');
-  map.hidden = !s.cover.map;
   if (s.cover.map) {
-    map.src = s.path + '-cover.png?v=1.1.0c';
-    map.alt = 'WorldCover on the Sentinel-2 grid for ' + s.id;
+    coverMap.src = s.path + '-cover.png?v=1.1.0c';
+    coverMap.alt = 'WorldCover on the Sentinel-2 grid for ' + s.id;
   }
   $('cover-legend').replaceChildren(...s.cover.classes.map(([code, name, share, color]) => {
     const row = document.createElement('div');
@@ -270,13 +292,13 @@ function explorer(scenes) {
     slider.max = 100 - Number(slider.min);
     slider.value = positions[selectedMode];
     viewer.style.setProperty('--half-strip', slider.min + '%');
-    slider.setAttribute('aria-label', compare ? 'Move the native SPOT strip' : 'Set boundary between ' + left + ' and ' + right);
-    $('native').hidden = !compare;
+    slider.setAttribute('aria-label', compare ? 'Move the aligned SPOT strip' : 'Set boundary between ' + left + ' and ' + right);
+    $('center-image').hidden = !compare;
     $('before').src = files[0];
-    if (compare) $('native').src = files[1];
+    if (compare) $('center-image').src = files[1];
     $('after').src = compare ? files[2] : files[1];
     $('before').alt = label(s)+' – '+left+', '+color;
-    $('native').alt = label(s)+' – '+middle+', '+color;
+    $('center-image').alt = label(s)+' – '+middle+', '+color;
     $('after').alt = label(s)+' – '+right+', '+color+(s.landmark ? '. '+s.landmark : '');
     $('bands').hidden = $('band-key').hidden = !s.hasNir;
     bandButtons.forEach(button => button.setAttribute('aria-pressed',
@@ -289,12 +311,13 @@ function explorer(scenes) {
     // A band switch must not reset the footprint slider or re-announce
     // unchanged scene metadata.
     if (shownScene === s && shownMode === selectedMode) return;
+    if (shownScene !== s) renderManifest(s);
     shownScene = s;
     shownMode = selectedMode;
     $('preview-source').textContent = {
-      input: 'The left and right panels show the published pair. The center shows original WorldStrat SPOT.',
+      input: 'The published pair combines Sentinel-2 on the left with aligned SPOT in the center. Native SPOT is on the right.',
       registration: 'Both views show SPOT before color matching. The orange contours are guides.',
-      radiometry: 'The right panel shows the published SPOT target.'
+      radiometry: 'The published target is the aligned SPOT image on the right.'
     }[selectedMode];
     viewer.style.setProperty('--focus-y', (s.focusY ?? 50) + '%');
     for (const [id, caption] of [['left',left], ['middle',middle], ['right',right]]) {
@@ -304,7 +327,6 @@ function explorer(scenes) {
     }
     updatePosition();
     $('description').textContent = s.landmark && compare ? s.landmark+' '+note : note;
-    renderManifest(s);
     $('id').textContent = s.id;
     $('coords').textContent = coord(s.lat,'N','S')+'  '+coord(s.lon,'E','W');
     const badge = $('scene');

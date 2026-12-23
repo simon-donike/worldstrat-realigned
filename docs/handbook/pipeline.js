@@ -19,7 +19,7 @@
       const area = overlap(row, Math.floor(k / 20)) * overlap(col, k % 20);
       if (area === 9) full++;
       else if (area > 0) partial++;
-      pixel.style.background = 'rgba(36, 79, 224,' + area / 9 + ')';
+      pixel.style.setProperty('--coverage', area / 9);
     });
     result.textContent =
       'Cell ' +

@@ -16,6 +16,22 @@ import pytest
 from worldstrat_realigned import source
 
 
+def test_published_scene_selection_and_pilots():
+    # SHA-256 of the public v1.1.0 metadata.parquet ID column, one ID per line.
+    scenes = dict.fromkeys(reversed(source.RELEASE_IDS))
+    scenes["extra"] = []
+    selected = source.ids(scenes)
+    assert len(set(selected)) == len(selected) == 3903
+    digest = hashlib.sha256(("\n".join(selected) + "\n").encode()).hexdigest()
+    assert digest == "6b0d7c98044786cc4dc90b2dfd93c32196636f57f9981b7aa5245b9122af7417"
+    assert source.ids(scenes, 64) == selected[:64]
+    with pytest.raises(ValueError, match="limit"):
+        source.ids(scenes, len(selected) + 1)
+    del scenes[selected[-1]]
+    with pytest.raises(ValueError, match="missing"):
+        source.ids(scenes)
+
+
 def _archive() -> tuple[bytes, dict[str, zipfile.ZipInfo]]:
     payloads = {
         "hr_dataset/tile-a/tile-a_pan.tiff": b"PAN-A\x00" * 19,

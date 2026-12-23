@@ -1,5 +1,5 @@
 .quality-retention {
-  background: var(--chart-bg, #162239);
+  background: var(--chart-bg);
   color: #fff;
   border-radius: 10px;
   padding: clamp(18px, 3vw, 32px);
@@ -24,7 +24,7 @@
   width: 100%;
   min-width: 0;
   color: #fff;
-  background: var(--select-bg, #27364f);
+  background: var(--select-bg);
   border: 1px solid #ffffff55;
   border-radius: 5px;
   padding: 8px 10px;
@@ -47,7 +47,7 @@
 .quality-retention-preset[aria-pressed='true'] {
   background: #ff935c;
   border-color: #ff935c;
-  color: var(--chart-bg, #162239);
+  color: var(--chart-bg);
 }
 .quality-retention-controls label span {
   display: flex;
@@ -133,7 +133,7 @@
   stroke-dasharray: 4 4;
 }
 .quality-retention-dot {
-  fill: var(--chart-bg, #162239);
+  fill: var(--chart-bg);
   stroke: #fff;
   stroke-width: 3;
 }

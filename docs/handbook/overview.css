@@ -43,7 +43,7 @@
   top: 13px;
   font-size: 13px;
   font-weight: 600;
-  background: #111827cf;
+  background: #19221bcf;
   color: white;
   border-radius: 5px;
   padding: 5px 9px;
@@ -53,7 +53,7 @@
   font-size: 12px;
   font-weight: 450;
   margin-left: 7px;
-  color: #e2e8f0;
+  color: #d9ded6;
 }
 .tools,
 .choose-scene,
@@ -90,19 +90,21 @@
   cursor: pointer;
 }
 .modes {
-  background: #eef1f6;
-  padding: 3px;
+  border: 1px solid var(--line);
+  padding: 2px;
   border-radius: 7px;
 }
 .modes button {
   border-radius: 5px;
-  color: #515e72;
+  color: var(--muted);
   padding: 4px 11px;
 }
-.modes [aria-pressed='true'] {
-  background: white;
-  color: var(--ink);
-  box-shadow: 0 1px 3px #16254026;
+.modes button:hover {
+  background: var(--soft);
+}
+.modes button[aria-pressed='true'] {
+  background: var(--chart-bg);
+  color: white;
 }
 .zoom {
   border-left: 1px solid var(--line);
@@ -116,7 +118,7 @@
   border-radius: 5px;
 }
 .zoom button:disabled {
-  color: #a4afbd;
+  color: var(--outline);
   cursor: default;
 }
 .zoom button:hover:not(:disabled) {

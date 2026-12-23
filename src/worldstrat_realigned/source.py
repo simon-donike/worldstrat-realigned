@@ -19,6 +19,11 @@ import requests
 
 BASE = "https://zenodo.org/api/records/15382551/files/"
 SPLIT = "stratified_train_val_test_split.csv"
+# Published metadata.parquet IDs, in the release's stratified pilot order.
+RELEASE_IDS = tuple(
+    Path(__file__).with_name("scene_ids.txt").read_text("utf-8").splitlines()
+)
+RELEASE_SIZE = len(RELEASE_IDS)
 CHECKSUMS = {
     "metadata.csv": "1a66ac42b9a688be18debd0d95633fa1",
     SPLIT: "874612b59bbf7987f7de7edd48a30c70",
@@ -162,22 +167,16 @@ def catalogue(cache):
 
 
 def ids(scenes, limit=None):
-    """Fixed shuffle stratified by source and IPCC class for a diverse prefix."""
-    groups = defaultdict(list)
-    for name in sorted(scenes):
-        r = scenes[name][0]
-        groups[r["source"], r["IPCC Class"]].append(name)
-    rng = random.Random(42)
-    for values in groups.values():
-        rng.shuffle(values)
-    keys = sorted(groups)
-    result = []
-    while keys:
-        rng.shuffle(keys)
-        for k in keys:
-            result.append(groups[k].pop())
-        keys = [k for k in keys if groups[k]]
-    return result[:limit]
+    """Select the published scenes, or a reproducible prefix for a pilot."""
+    if limit is not None and not 1 <= limit <= RELEASE_SIZE:
+        raise ValueError(f"limit must be between 1 and {RELEASE_SIZE}")
+    selected = RELEASE_IDS[:limit]
+    for tile in selected:
+        if tile not in scenes:
+            raise ValueError(
+                f"Published scene {tile} missing from WorldStrat catalogue"
+            )
+    return list(selected)
 
 
 class Slice(io.BytesIO):
